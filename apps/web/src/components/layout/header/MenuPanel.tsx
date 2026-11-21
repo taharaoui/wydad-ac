@@ -10,8 +10,8 @@ import { SmartLink } from './SmartLink';
 import { useFocusTrap } from './useFocusTrap';
 
 const PANEL_ID = 'menu-level';
-/** Width of each column on lg+ */
-const COL = 'lg:w-[460px]';
+/** Width of each column on lg+: two columns stay well under half of a laptop screen */
+const COL = 'lg:w-[380px]';
 
 /** Children of the node reached by following `path` from the root */
 function nodesAt(menu: MenuNode[], path: string[]): MenuNode[] {
@@ -126,7 +126,7 @@ export function MenuPanel({ menu, open, onClose, trigger }: { menu: MenuNode[]; 
         }`}
       >
         {/* Main column */}
-        <div className={`flex h-full w-screen max-w-full flex-col bg-white text-wydad-charcoal sm:w-[460px] ${COL}`}>
+        <div className={`flex h-full w-screen max-w-full flex-col bg-white text-wydad-charcoal sm:w-[420px] ${COL}`}>
           <div className="flex h-20 shrink-0 items-center gap-6 px-5 sm:h-24 sm:px-8">
             <button
               type="button"
