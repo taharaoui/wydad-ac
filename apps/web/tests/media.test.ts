@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import imageLoader from '../src/lib/image-loader';
+import { isProxiedHost, mediaSrc } from '../src/lib/media';
+import { GET } from '../src/app/api/media/route';
+
+test('images never go through the metered Vercel optimizer (402 regression)', () => {
+  for (const src of ['/images/membership/gold-bounou.jpg', 'https://media.goal-api.com/badges/1.jpg', 'https://i.ytimg.com/vi/x/hqdefault.jpg']) {
+    assert.equal(imageLoader({ src, width: 640 }), src);
+  }
+});
+
+test('Instagram and Facebook CDN images are relayed through /api/media', () => {
+  const ig = 'https://scontent-iad3-1.cdninstagram.com/v/t51/1.jpg?oe=1&_nc=2';
+  assert.equal(mediaSrc(ig), `/api/media?url=${encodeURIComponent(ig)}`);
+  assert.ok(mediaSrc('https://scontent.xx.fbcdn.net/a.jpg').startsWith('/api/media?url='));
+  assert.ok(!isProxiedHost('cdninstagram.com.evil.example'));
+  assert.ok(!isProxiedHost('evilfbcdn.net'));
+});
+
+test('the media relay refuses any other host', async () => {
+  for (const url of ['https://example.com/a.jpg', 'http://scontent.cdninstagram.com/a.jpg', 'not a url', 'https://cdninstagram.com.evil.example/a.jpg']) {
+    const res = await GET(new Request(`http://localhost/api/media?url=${encodeURIComponent(url)}`));
+    assert.equal(res.status, 400, url);
+  }
+});
