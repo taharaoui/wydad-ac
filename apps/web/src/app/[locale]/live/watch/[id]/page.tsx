@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, id } = await params;
   const found = await getEpisode(id, locale);
   if (!found) return {};
-  return { title: found.episode.title, openGraph: { images: found.episode.thumbnail ? [found.episode.thumbnail] : undefined } };
+  return { title: found.episode.title, ...(found.episode.thumbnail && { openGraph: { images: [found.episode.thumbnail] } }) };
 }
 
 /** One video: player (or the demo notice), its show and hosts, then more videos */
