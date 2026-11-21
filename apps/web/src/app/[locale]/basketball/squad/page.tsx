@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { BASKETBALL_POSITIONS, BASKETBALL_SQUAD } from '@/lib/basketball';
+import { BASKETBALL_POSITIONS, BASKETBALL_SQUAD, type BasketballPlayer, type BasketballPosition } from '@/lib/basketball';
+import { getCmsSquad } from '@/lib/cms/club';
 import { PendingNotice, SectionPage } from '@/components/basketball/SectionPage';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,9 +14,18 @@ export default async function BasketballSquadPage({ params }: { params: Promise<
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'basketball' });
-  const players = [...BASKETBALL_SQUAD].sort(
-    (a, b) => BASKETBALL_POSITIONS.indexOf(a.position) - BASKETBALL_POSITIONS.indexOf(b.position) || (a.number ?? 999) - (b.number ?? 999),
+  // Players entered in the CMS, else the bundled list
+  const cms = (await getCmsSquad({ sport: 'basketball' })).map(
+    (p): BasketballPlayer => ({
+      id: p.id,
+      name: locale === 'ar' && p.name_ar ? p.name_ar : p.name,
+      number: p.number,
+      position: (BASKETBALL_POSITIONS as string[]).includes(p.position ?? '') ? (p.position as BasketballPosition) : null,
+      photo: p.photo,
+    }),
   );
+  const rank = (p: BasketballPlayer) => (p.position ? BASKETBALL_POSITIONS.indexOf(p.position) : BASKETBALL_POSITIONS.length);
+  const players = [...(cms.length ? cms : BASKETBALL_SQUAD)].sort((a, b) => rank(a) - rank(b) || (a.number ?? 999) - (b.number ?? 999));
 
   return (
     <SectionPage active="squad" title={t('squad')} season={t('season')}>
@@ -40,7 +50,7 @@ export default async function BasketballSquadPage({ params }: { params: Promise<
                   </span>
                 )}
               </div>
-              <p className="mt-3 font-condensed text-xs font-bold uppercase tracking-[0.12em] text-wydad-red">{t(`pos_${p.position}`)}</p>
+              {p.position && <p className="mt-3 font-condensed text-xs font-bold uppercase tracking-[0.12em] text-wydad-red">{t(`pos_${p.position}`)}</p>}
               <p className="font-condensed text-2xl font-extrabold uppercase leading-tight text-fg">{p.name}</p>
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BASKETBALL_STAFF } from '@/lib/basketball';
+import { getStaff } from '@/lib/cms/club';
 import { PendingNotice, SectionPage } from '@/components/basketball/SectionPage';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +14,9 @@ export default async function BasketballStaffPage({ params }: { params: Promise<
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'basketball' });
   const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
-  const staff = [...BASKETBALL_STAFF].sort((a, b) => Number(!!b.head) - Number(!!a.head));
+  // Staff published in the CMS for the basketball team, else the bundled list
+  const cms = await getStaff('basketball');
+  const staff = [...(cms.length ? cms : BASKETBALL_STAFF)].sort((a, b) => Number(!!b.head) - Number(!!a.head));
 
   return (
     <SectionPage active="staff" title={t('staff')} season={t('season')}>

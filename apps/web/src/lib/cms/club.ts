@@ -148,6 +148,41 @@ export async function getCmsPlayerPhotos(externalIds: string[]): Promise<Record<
   });
 }
 
+// ── Squads entered in the CMS (teams TheStatsAPI doesn't cover: Espoirs, basketball) ──
+
+export interface CmsPlayer {
+  id: string;
+  name: string;
+  name_ar?: string;
+  number: number | null;
+  /** Position key (goalkeeper…, point_guard…), null when not given */
+  position: string | null;
+  photo?: string;
+}
+
+/** Published players of a sport, or of one team by slug, in the order set in the CMS */
+export async function getCmsSquad(filter: { sport: Tables<'players'>['sport'] } | { team: string }): Promise<CmsPlayer[]> {
+  return cmsRead('players', [] as CmsPlayer[], async (db) => {
+    let query = db.from('players').select('id, name, name_ar, number, position, photo_url').order('sort').order('name');
+    if ('team' in filter) {
+      const team = unwrap(await db.from('teams').select('id').eq('slug', filter.team).maybeSingle());
+      if (!team) return [];
+      query = query.eq('team_id', team.id);
+    } else {
+      query = query.eq('sport', filter.sport);
+    }
+    const rows = unwrap(await query) ?? [];
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      name_ar: r.name_ar ?? undefined,
+      number: r.number,
+      position: r.position,
+      photo: r.photo_url ?? undefined,
+    }));
+  });
+}
+
 // ── Section highlights ──
 
 export interface ResolvedHighlight {

@@ -28,6 +28,7 @@
     "gold_title_2": "du Wydad.",
     "gold_text": "Une carte d’or numérotée, réservée à quelques membres : loge privée, hospitalité premium et accès au cœur de l’équipe.",
     "gold_cta": "Découvrir la Gold Membership",
+    "teams_title": "Nos équipes",
     "newsletter_title": "Ne ratez rien du Wydad",
     "newsletter_text": "Infos du club, matchs et Wydad Live chaque semaine dans votre boîte mail."
   },
@@ -629,6 +630,7 @@
     "team_choice": "Équipe",
     "espoirs_squad_pending": "L’effectif des Espoirs sera affiché ici dès sa publication.",
     "espoirs_fixtures_pending": "Le calendrier des Espoirs (U23) n’est pas encore publié par la source de données. Les matchs s’afficheront ici automatiquement dès leur publication.",
+    "espoirs_staff_pending": "Le staff des Espoirs (U23) sera présenté ici dès l’annonce officielle du club.",
     "staff_gallery_title": "Le staff à l’entraînement",
     "staff_gallery_text": "Le nouveau staff technique de l’équipe première au travail.",
     "staff_gallery_alt": "Membre du staff technique du Wydad à l’entraînement"

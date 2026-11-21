@@ -167,8 +167,8 @@ export function NewsPreview({ items, locale, title }: NewsPreviewProps) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-        {/* Lead item */}
-        <CardLink card={lead} className="group relative block aspect-[4/5] overflow-hidden bg-surface-secondary sm:aspect-square lg:self-start">
+        {/* Lead item: on large screens it runs the full height of the grid beside it */}
+        <CardLink card={lead} className="group relative block aspect-[4/5] overflow-hidden bg-surface-secondary sm:aspect-square lg:aspect-auto lg:min-h-[560px]">
           <Cover card={lead} sizes="(min-width: 1024px) 50vw, 100vw" />
           <Badge icon={lead.icon} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />

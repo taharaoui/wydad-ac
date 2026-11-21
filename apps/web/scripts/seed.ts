@@ -14,7 +14,7 @@ import { STAFF, STAFF_PHOTOS } from '../src/lib/staff';
 import { BASKETBALL_FIXTURES, BASKETBALL_TICKETS, DISLOG_LEAGUE } from '../src/lib/basketball';
 import { MATCH_NOTES } from '../src/lib/match-notes';
 import { MENU, BAR_LINKS, type MenuNode, type NavLink } from '../src/lib/navigation-config';
-import { FOOTER_CLUB_LINKS, FOOTER_SERVICE_LINKS, HOME_SECTION_KEYS, PARTNERS, SOCIAL_LINKS } from '../src/lib/site-defaults';
+import { ESPOIRS_TEAM_SLUG, FOOTER_CLUB_LINKS, FOOTER_SERVICE_LINKS, HOME_SECTION_KEYS, PARTNERS, SOCIAL_LINKS } from '../src/lib/site-defaults';
 import { SECTION_PAGES } from '../src/lib/sections';
 import { NewsCategoryEnum } from '../src/types/news';
 
@@ -157,6 +157,8 @@ for (const m of BASKETBALL_FIXTURES) for (const t of [m.home_team, m.away_team])
 for (const [extId, t] of teams) {
   insert('teams', { slug: `basketball-${extId}`, sport: 'basketball', name: t.name, short_name: t.short_name, external_id: t.external_id, is_wydad: extId === 'tm_805667' }, '(slug)');
 }
+// Players of the Espoirs (U23) are attached to this team in the CMS
+insert('teams', { slug: ESPOIRS_TEAM_SLUG, sport: 'football', name: 'Wydad AC Espoirs (U23)', short_name: 'WAC U23', external_id: null, is_wydad: true }, '(slug)');
 for (const m of BASKETBALL_FIXTURES) {
   insert(
     'matches',

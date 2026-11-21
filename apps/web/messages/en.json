@@ -28,6 +28,7 @@
     "gold_title_2": "circle.",
     "gold_text": "A numbered gold card for a very few members: a private box, premium hospitality and access to the heart of the team.",
     "gold_cta": "Discover the Gold Membership",
+    "teams_title": "Our teams",
     "newsletter_title": "Never miss a thing",
     "newsletter_text": "Club news, matches and Wydad Live every week in your inbox."
   },
@@ -629,6 +630,7 @@
     "team_choice": "Team",
     "espoirs_squad_pending": "The Espoirs squad will appear here once published.",
     "espoirs_fixtures_pending": "The Espoirs (U23) fixtures aren’t published by the data source yet. Matches will appear here automatically once they are.",
+    "espoirs_staff_pending": "The Espoirs (U23) staff will be presented here as soon as the club announces it.",
     "staff_gallery_title": "The staff at training",
     "staff_gallery_text": "The first team’s new coaching staff at work.",
     "staff_gallery_alt": "Member of Wydad’s coaching staff at training"

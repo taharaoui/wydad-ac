@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Position } from '@/types';
@@ -10,8 +10,11 @@ export interface SquadPlayer {
   id: string;
   name: string;
   number: number | null;
-  position: Position;
+  /** Null for a CMS player whose position wasn't given */
+  position: Position | null;
   photo?: string;
+  /** Has a profile page at /team/{id} (TheStatsAPI players); CMS players don't */
+  profile?: boolean;
 }
 
 const POSITIONS: Position[] = ['goalkeeper', 'defender', 'midfielder', 'forward'];
@@ -26,6 +29,17 @@ function splitName(name: string): [string, string] {
   let start = words.length - 1;
   while (start > 1 && PARTICLES.has(words[start - 1].toLowerCase())) start--;
   return [words.slice(0, start).join(' '), words.slice(start).join(' ')];
+}
+
+/** The card links to the player's profile when there is one */
+function PlayerLink({ player, children }: { player: SquadPlayer; children: ReactNode }) {
+  return player.profile === false ? (
+    <div className="group block">{children}</div>
+  ) : (
+    <Link href={`/team/${player.id}`} className="group block">
+      {children}
+    </Link>
+  );
 }
 
 /** Position filter + player cards on a slanted backdrop, after psg.fr/mens-football/squad. */
@@ -81,7 +95,7 @@ export function SquadGrid({ players }: { players: SquadPlayer[] }) {
           const [first, last] = splitName(p.name);
           return (
             <li key={p.id}>
-              <Link href={`/team/${p.id}`} className="group block">
+              <PlayerLink player={p}>
                 <div className="relative aspect-[5/6] overflow-hidden">
                   {/* Slanted backdrop */}
                   <div className="absolute inset-x-[6%] bottom-0 h-[78%] -skew-x-[8deg] bg-surface-secondary transition-colors group-hover:bg-wydad-logo/15 rtl:skew-x-[8deg]" aria-hidden />
@@ -106,14 +120,14 @@ export function SquadGrid({ players }: { players: SquadPlayer[] }) {
                   )}
                 </div>
                 <div className="mt-3">
-                  <p className="font-condensed text-xs font-bold uppercase tracking-[0.12em] text-wydad-red">{tHeader(`pos_${p.position}`)}</p>
+                  {p.position && <p className="font-condensed text-xs font-bold uppercase tracking-[0.12em] text-wydad-red">{tHeader(`pos_${p.position}`)}</p>}
                   {first && <p className="mt-1 text-sm text-fg-secondary">{first}</p>}
                   <p className="font-condensed text-2xl font-extrabold uppercase leading-tight text-fg transition-colors group-hover:text-wydad-red">
                     {p.number != null && <span className="sr-only">{p.number} </span>}
                     {last}
                   </p>
                 </div>
-              </Link>
+              </PlayerLink>
             </li>
           );
         })}

@@ -55,5 +55,8 @@ export const FOOTER_SERVICE_LINKS: NavLink[] = [
 ];
 
 /** Home page sections in their default order (home_sections in the CMS) */
-export const HOME_SECTION_KEYS = ['fixtures', 'news', 'standings', 'brand', 'newsletter', 'instagram'] as const;
+export const HOME_SECTION_KEYS = ['fixtures', 'news', 'teams', 'standings', 'brand', 'newsletter', 'instagram'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+
+/** Slug of the CMS team that holds the Espoirs (U23) players (teams table) */
+export const ESPOIRS_TEAM_SLUG = 'wydad-espoirs';

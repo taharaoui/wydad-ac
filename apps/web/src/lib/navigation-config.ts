@@ -74,6 +74,7 @@ export const SECTIONS: MenuNode[] = [
         key: 'espoirs',
         children: [
           { key: 'squad', href: '/team/espoirs' },
+          { key: 'staff', href: '/team/espoirs/staff' },
           { key: 'fixtures_results', href: '/team/espoirs/fixtures' },
         ],
       },

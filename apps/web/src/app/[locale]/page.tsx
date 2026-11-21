@@ -13,6 +13,7 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { FEATURED_COLLECTION, getBrandProducts } from '@/lib/brand-store';
 import { BrandRail } from '@/components/home/BrandRail';
 import { InstagramStories } from '@/components/home/InstagramStories';
+import { TeamsHub } from '@/components/home/TeamsHub';
 import { getInstagram } from '@/lib/instagram';
 import { getManualFixtures, recent as recentOf, upcoming as upcomingOf } from '@/lib/cms/club';
 import { getHomeSections } from '@/lib/cms/site';
@@ -103,6 +104,11 @@ export default async function HomePage({
         </section>
       </ScrollReveal>
     ),
+    teams: (title) => (
+      <ScrollReveal delay={100}>
+        <TeamsHub title={title} />
+      </ScrollReveal>
+    ),
     newsletter: (title) => (
       <ScrollReveal delay={100}>
         <div className="pb-16">
@@ -124,6 +130,8 @@ export default async function HomePage({
       {/* 1. Hero — full-bleed, outside the container */}
       {/* Score refresh at kick-off, half-time and full time of the next Wydad game */}
       {upcoming[0] && <MatchAutoRefresh kickoff={upcoming[0].kickoff} finished={false} />}
+      {/* The hero leads with news; the page's title is the club's name, for screen readers and search */}
+      <h1 className="sr-only">{tCommon('club_name')}</h1>
       <HeroSection items={heroItems} locale={locale} />
 
       {sections.map(({ key, title }) => (
