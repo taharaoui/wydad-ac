@@ -27,7 +27,7 @@ export default async function LivePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'live' });
   const lang = toLang(locale);
-  const hub = await getLiveHub();
+  const hub = await getLiveHub(locale);
   const showOf = (e: Episode): Show | undefined => hub.shows.find((s) => s.slug === e.showSlug);
   const labels: CardLabels = { live: t('live_now'), upcoming: t('upcoming'), demo: t('demo'), views: (n) => t('views', { n }) };
 

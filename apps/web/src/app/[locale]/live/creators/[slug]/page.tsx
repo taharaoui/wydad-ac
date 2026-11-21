@@ -13,7 +13,7 @@ export default async function CreatorPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'live' });
   const lang = toLang(locale);
-  const hub = await getLiveHub();
+  const hub = await getLiveHub(locale);
   const creator = findCreator(hub, slug);
   if (!creator) notFound();
   const shows = hub.shows.filter((s) => s.creatorSlugs.includes(slug));

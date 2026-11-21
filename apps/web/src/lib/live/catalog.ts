@@ -149,14 +149,16 @@ function next(weekday: number, hour: number, now: Date): string {
   return d.toISOString();
 }
 
-/** Sample schedule and replays for the demo shows (dates relative to today, all flagged demo) */
-export function demoEpisodes(now = new Date()): Episode[] {
+/** Sample schedule and replays for the demo shows (dates relative to today, all flagged demo), in the page language */
+export function demoEpisodes(locale: string, now = new Date()): Episode[] {
   const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString();
+  const lang = (locale === 'ar' || locale === 'en' ? locale : 'fr') as 'fr' | 'en' | 'ar';
+  const title = (fr: string, en: string, ar: string) => ({ fr, en, ar })[lang];
   return [
-    { id: 'demo-tableau-noir-1', showSlug: 'tableau-noir', title: 'Le pressing de Nabi décrypté', status: 'upcoming', date: next(3, 21, now), demo: true },
-    { id: 'demo-histoires-1', showSlug: 'histoires-rouges', title: '1992 : la première étoile africaine', status: 'upcoming', date: next(0, 19, now), demo: true },
-    { id: 'demo-talk-1', showSlug: 'le-talk-wydadi', title: 'Le débrief de la journée', status: 'replay', date: daysAgo(1), demo: true },
-    { id: 'demo-matchday-1', showSlug: 'matchday-live', title: 'Avant-match en direct du stade', status: 'replay', date: daysAgo(2), demo: true },
-    { id: 'demo-histoires-0', showSlug: 'histoires-rouges', title: 'Le Père Jégo et les débuts du football rouge', status: 'replay', date: daysAgo(6), demo: true },
+    { id: 'demo-tableau-noir-1', showSlug: 'tableau-noir', title: title('Le pressing de Nabi décrypté', 'Nabi’s pressing explained', 'تحليل الضغط العالي لنابي'), status: 'upcoming', date: next(3, 21, now), demo: true },
+    { id: 'demo-histoires-1', showSlug: 'histoires-rouges', title: title('1992 : la première étoile africaine', '1992: the first African star', '1992: النجمة الإفريقية الأولى'), status: 'upcoming', date: next(0, 19, now), demo: true },
+    { id: 'demo-talk-1', showSlug: 'le-talk-wydadi', title: title('Le débrief de la journée', 'The matchday debrief', 'حصيلة الدورة'), status: 'replay', date: daysAgo(1), demo: true },
+    { id: 'demo-matchday-1', showSlug: 'matchday-live', title: title('Avant-match en direct du stade', 'Pre-match live from the stadium', 'ما قبل المباراة مباشرة من الملعب'), status: 'replay', date: daysAgo(2), demo: true },
+    { id: 'demo-histoires-0', showSlug: 'histoires-rouges', title: title('Le Père Jégo et les débuts du football rouge', 'Père Jégo and the birth of red football', 'الأب جيغو وبدايات كرة القدم الحمراء'), status: 'replay', date: daysAgo(6), demo: true },
   ];
 }

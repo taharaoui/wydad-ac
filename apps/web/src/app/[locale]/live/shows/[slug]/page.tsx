@@ -9,7 +9,7 @@ export const revalidate = 120;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
-  const show = (await getLiveHub()).shows.find((s) => s.slug === slug);
+  const show = (await getLiveHub(locale)).shows.find((s) => s.slug === slug);
   return show ? { title: show.title[toLang(locale)], description: show.description[toLang(locale)] } : {};
 }
 
@@ -19,7 +19,7 @@ export default async function ShowPage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'live' });
   const lang = toLang(locale);
-  const hub = await getLiveHub();
+  const hub = await getLiveHub(locale);
   const show = hub.shows.find((s) => s.slug === slug);
   if (!show) notFound();
   const episodes = showEpisodes(hub, slug);

@@ -8,6 +8,8 @@ export const TICKETS_PAGE = '/billetterie';
  * Public address of the site, for absolute links in social previews (og:image). NEXT_PUBLIC_SITE_URL,
  * else the production domain Vercel provides, else the local dev server.
  */
-export const SITE_URL =
+export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
+).replace(/\/+$/, ''); // "https://…/" would give "//sitemap.xml"
+

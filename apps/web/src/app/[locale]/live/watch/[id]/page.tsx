@@ -8,8 +8,8 @@ import { DemoChip, EpisodeCard, LiveBadge, Player, externalWatchUrl, formatWhen,
 export const revalidate = 120;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
-  const { id } = await params;
-  const found = await getEpisode(id);
+  const { locale, id } = await params;
+  const found = await getEpisode(id, locale);
   if (!found) return {};
   return { title: found.episode.title, openGraph: { images: found.episode.thumbnail ? [found.episode.thumbnail] : undefined } };
 }
@@ -20,7 +20,7 @@ export default async function WatchPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'live' });
   const lang = toLang(locale);
-  const found = await getEpisode(id);
+  const found = await getEpisode(id, locale);
   if (!found) notFound();
   const { episode, show, hub } = found;
   const labels: CardLabels = { live: t('live_now'), upcoming: t('upcoming'), demo: t('demo'), views: (n) => t('views', { n }) };

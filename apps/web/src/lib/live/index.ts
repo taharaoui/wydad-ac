@@ -35,8 +35,8 @@ const liveEpisode = (showSlug: string, live: { videoId: string; title?: string }
   return { id: `yt-${live.videoId}`, showSlug, title: live.title ?? 'En direct', status: 'live', date: new Date().toISOString(), source, thumbnail: sourceThumbnail(source) };
 };
 
-/** Everything the Wydad Live pages show; real data first, demo items flagged */
-export async function getLiveHub(): Promise<LiveHub> {
+/** Everything the Wydad Live pages show; real data first, demo items flagged (in the page language) */
+export async function getLiveHub(locale: string): Promise<LiveHub> {
   const partner = partnerCreator();
   const [officialLive, partnerLive, videos, partnerReplays] = await Promise.all([
     detectYouTubeLive(OFFICIAL_CREATOR.youtubeChannelId!),
@@ -49,7 +49,7 @@ export async function getLiveHub(): Promise<LiveHub> {
     const source = { provider: 'youtube' as const, videoId: v.id };
     return { id: `yt-${v.id}`, showSlug: 'wydad-tv', title: v.title, status: 'replay', date: v.published_at, source, thumbnail: sourceThumbnail(source), views: v.views };
   });
-  const demo = demoEpisodes();
+  const demo = demoEpisodes(locale);
   const live = [officialLive && liveEpisode('wydad-tv', officialLive), partnerLive && liveEpisode('partenaire', partnerLive)].filter((e): e is Episode => !!e);
   const liveIds = new Set(live.map((e) => e.id));
 
@@ -65,8 +65,8 @@ export async function getLiveHub(): Promise<LiveHub> {
   };
 }
 
-export async function getEpisode(id: string): Promise<{ episode: Episode; show?: Show; hub: LiveHub } | null> {
-  const hub = await getLiveHub();
+export async function getEpisode(id: string, locale: string): Promise<{ episode: Episode; show?: Show; hub: LiveHub } | null> {
+  const hub = await getLiveHub(locale);
   let episode = [...hub.live, ...hub.upcoming, ...hub.replays].find((e) => e.id === id);
   // A YouTube video of the club not in the latest feed (older uploads): still playable
   if (!episode && /^yt-[\w-]{11}$/.test(id)) {
