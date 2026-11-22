@@ -258,6 +258,7 @@
     "matchday_short": "J{n}",
     "home": "Domicile",
     "away": "Extérieur",
+    "score_pending": "Joué · score non publié",
     "date_tbc": "Date à confirmer",
     "buy_tickets": "Acheter des billets",
     "record_label": "Record de la Botola",

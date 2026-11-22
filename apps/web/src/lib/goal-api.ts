@@ -125,23 +125,51 @@ function mapFixture(f: GoalFixture): MappedMatch {
   };
 }
 
-async function teamFixtures(teamId: string): Promise<GoalFixture[]> {
-  const res = await goal<{ data: GoalFixture[] }>(`/teams/${goalTeamId(teamId)}/fixtures?limit=100`, 300);
-  return res.data;
+/**
+ * A team's fixtures, newest first. Without dates the API answers its 100 most recent of 400+
+ * (back to 2021); with `from`/`to` (YYYY-MM-DD) it returns that window, read page by page.
+ */
+async function teamFixtures(teamId: string, window?: { from: string; to: string }): Promise<GoalFixture[]> {
+  const base = `/teams/${goalTeamId(teamId)}/fixtures?limit=100${window ? `&from=${window.from}&to=${window.to}` : ''}`;
+  const all: GoalFixture[] = [];
+  for (let offset = 0; offset < (window ? 500 : 100); offset += 100) {
+    const res = await goal<{ data: GoalFixture[]; pagination?: { hasMore?: boolean } }>(`${base}&offset=${offset}`, 300);
+    all.push(...res.data);
+    if (!res.pagination?.hasMore) break;
+  }
+  return all;
+}
+
+/** A Botola season ("2026/2027") runs from July to June */
+function seasonWindow(seasonId: string) {
+  const start = Number(seasonId.slice(0, 4));
+  return { from: `${start}-07-01`, to: `${start + 1}-06-30` };
 }
 
 /** Botola seasons, most recent first ("2026/2027", "2025/2026") */
 export async function getSeasonIds(count: number): Promise<string[]> {
-  const fixtures = await teamFixtures(WYDAD);
-  return [...new Set(fixtures.filter((f) => /botola/i.test(f.leagueName)).map((f) => f.leagueYear))].sort().reverse().slice(0, count);
+  const current = await getCurrentSeasonId();
+  const start = Number(current.slice(0, 4));
+  return Array.from({ length: count }, (_, i) => `${start - i}/${start - i + 1}`);
 }
 
+/** The season the league is in, as Goal API states it; else the one starting this July */
 export async function getCurrentSeasonId(): Promise<string> {
-  return (await getSeasonIds(1))[0] ?? '2026/2027';
+  try {
+    const league = await goal<{ data: { season?: string } }>(`/leagues/${BOTOLA}`, 3600);
+    if (/^\d{4}\/\d{4}$/.test(league.data.season ?? '')) return league.data.season!;
+  } catch {
+    // fall through
+  }
+  const now = new Date();
+  const start = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  return `${start}/${start + 1}`;
 }
 
 export async function fetchMatches(options?: { teamId?: string; status?: string; limit?: number; sort?: string; dateFrom?: string; dateTo?: string }): Promise<MappedMatch[]> {
-  const fixtures = (await teamFixtures(options?.teamId ?? WYDAD)).map(mapFixture);
+  // A date range is asked of the API itself, so it isn't limited to the 100 latest fixtures
+  const window = options?.dateFrom || options?.dateTo ? { from: options.dateFrom ?? '2000-01-01', to: options.dateTo ?? '2100-12-31' } : undefined;
+  const fixtures = (await teamFixtures(options?.teamId ?? WYDAD, window)).map(mapFixture);
   const ascending = options?.sort === 'utc_date';
   return fixtures
     .filter((m) => !options?.status || m.status === options.status)
@@ -151,9 +179,9 @@ export async function fetchMatches(options?: { teamId?: string; status?: string;
     .slice(0, options?.limit ?? 20);
 }
 
-/** Wydad's Botola matches of a season (season = "2026/2027") */
+/** Wydad's Botola matches of a season (season = "2026/2027"), all of them whatever their number */
 export async function fetchSeasonMatches(seasonId: string): Promise<MappedMatch[]> {
-  const fixtures = await teamFixtures(WYDAD);
+  const fixtures = await teamFixtures(WYDAD, seasonWindow(seasonId));
   return fixtures
     .filter((f) => /botola/i.test(f.leagueName) && f.leagueYear === seasonId)
     .map(mapFixture)

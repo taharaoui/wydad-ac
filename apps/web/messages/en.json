@@ -258,6 +258,7 @@
     "matchday_short": "MD{n}",
     "home": "Home",
     "away": "Away",
+    "score_pending": "Played · score not published",
     "date_tbc": "Date TBC",
     "buy_tickets": "Buy tickets",
     "record_label": "Botola record",

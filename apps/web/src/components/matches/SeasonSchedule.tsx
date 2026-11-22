@@ -6,8 +6,12 @@ import { SEASON_SCHEDULE } from '@/lib/season-schedule';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { LocalKickoff } from '@/components/ui/LocalKickoff';
 
-/** Grid of the season's matchdays, after the club's fixtures poster: matchday, crest, home/away, result or date. */
-export function SeasonSchedule({ matches }: { matches: Match[] }) {
+/**
+ * Grid of the season's matchdays, after the club's fixtures poster: matchday, crest, home/away, result or date.
+ * `played` is Wydad's games played in the standings: a matchday up to it that the data source has
+ * no match for was played, its score just isn't published yet (never shown as "date to confirm").
+ */
+export function SeasonSchedule({ matches, played: playedCount = 0 }: { matches: Match[]; played?: number }) {
   const locale = useLocale();
   const t = useTranslations('matches');
 
@@ -52,6 +56,8 @@ export function SeasonSchedule({ matches }: { matches: Match[] }) {
                   </>
                 ) : match ? (
                   <LocalKickoff iso={match.kickoff} locale={locale} kind="long" />
+                ) : entry.matchday <= playedCount ? (
+                  t('score_pending')
                 ) : (
                   t('date_tbc')
                 )}
