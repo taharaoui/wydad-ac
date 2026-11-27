@@ -23,7 +23,7 @@ export const RETIRED: Record<string, readonly string[]> = {
   ultras: ['/fans#ultras'],
 
   // Historic subscribers: feature/historic-subscribers
-  historic_subscribers: [],
+  historic_subscribers: ['/fans#historic-members'],
 
   // Other sports: feature/other-sports
   other_sports: [],

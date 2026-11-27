@@ -8,16 +8,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('title') };
 }
 
-type Block = { id: string; key: 'historic_members' | 'community'; live: boolean; href?: string };
+type Block = { id: string; key: 'community'; live: boolean; href?: string };
 
-/** Fans hub: historic season-ticket holders and the community server. */
+/** Fans hub: the community server. */
 export default async function FansPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'fans' });
 
   const blocks: Block[] = [
-    { id: 'historic-members', key: 'historic_members', live: false },
     { id: 'community', key: 'community', live: true, href: '/community' },
   ];
 
