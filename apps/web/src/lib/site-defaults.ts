@@ -37,7 +37,6 @@ export const FOOTER_CLUB_LINKS: NavLink[] = [
   { key: 'football', href: '/team' },
   { key: 'basketball', href: '/basketball' },
   { key: 'wydad_tv', href: '/wydad-tv' },
-  { key: 'wydad_live', href: '/live' },
   { key: 'club', href: '/club' },
   { key: 'fans', href: '/fans' },
   { key: 'academy', href: ACADEMY_URL },

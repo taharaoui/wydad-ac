@@ -24,7 +24,6 @@ const PAGES = [
   '/basketball/standings',
   '/basketball/honours',
   '/wydad-tv',
-  '/live',
   '/club',
   '/fans',
   '/community',

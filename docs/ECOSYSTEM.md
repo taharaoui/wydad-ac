@@ -1,5 +1,7 @@
 # Wydad digital ecosystem: Wydad Live, Community, Newsletter, Quiz Wydadi
 
+> Wydad Live is off the main site for now (its address redirects home) and continues on `feature/wydad-live`: the Wydad Live row and `src/lib/live/` below describe that branch.
+
 Branch `feature/wydad-digital-ecosystem`. Nothing here is merged or deployed.
 
 ## What is real, what is demo, what needs setup

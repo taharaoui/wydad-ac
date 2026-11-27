@@ -68,7 +68,7 @@ test.describe('every linked page loads', () => {
   });
 });
 
-const KEY_PAGES = ['', '/news', '/matches', '/standings', '/team', '/team/espoirs', '/team/espoirs/staff', '/basketball', '/basketball/squad', '/basketball/standings', '/gold-membership', '/gold-membership/yassine-bounou', '/live', '/community', '/quiz', '/newsletter', '/club', '/fans'];
+const KEY_PAGES = ['', '/news', '/matches', '/standings', '/team', '/team/espoirs', '/team/espoirs/staff', '/basketball', '/basketball/squad', '/basketball/standings', '/gold-membership', '/gold-membership/yassine-bounou', '/community', '/quiz', '/newsletter', '/club', '/fans'];
 
 test.describe('key pages fit the screen', () => {
   for (const locale of ['fr', 'ar'] as const) {

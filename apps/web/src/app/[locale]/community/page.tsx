@@ -24,7 +24,7 @@ function DiscordLogo({ className }: { className?: string }) {
 const VALUES = ['matchday', 'debates', 'news', 'quiz', 'events', 'exclusive'] as const;
 const ICONS: Record<(typeof VALUES)[number], string> = { matchday: '⚽', debates: '💬', news: '📣', quiz: '🧠', events: '🎉', exclusive: '⭐' };
 /** Illustrative channel names (a preview of the layout, not live data) */
-const CHANNELS = ['annonces', 'matchday', 'transferts', 'tactique', 'quiz-wydadi', 'wydad-live'];
+const CHANNELS = ['annonces', 'matchday', 'transferts', 'tactique', 'quiz-wydadi'];
 
 export default async function CommunityPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -109,7 +109,6 @@ export default async function CommunityPage({ params }: { params: Promise<{ loca
                 {t('notify')}
               </a>
             )}
-            <Link href="/live" className="inline-flex min-h-12 items-center rounded-lg border border-border bg-white px-6 font-condensed text-lg font-bold uppercase text-fg hover:border-wydad-logo">Wydad Live</Link>
             <Link href="/quiz" className="inline-flex min-h-12 items-center rounded-lg border border-border bg-white px-6 font-condensed text-lg font-bold uppercase text-fg hover:border-wydad-logo">Quiz Wydadi</Link>
           </div>
         </div>
