@@ -44,10 +44,9 @@ export const SERVICE_LINKS: NavLink[] = [
 ];
 
 /**
- * The club's sports sections (French Wikipedia, "Wydad Athletic Club": basketball, football,
- * boxing, fencing), plus swimming (with water polo), handball and table tennis as confirmed by the
- * club. Sections fed by their Instagram account live at /sections/{key} (lib/sections.ts); the
- * rest go to /coming-soon.
+ * The club's teams on this site: football (first team, Espoirs, women's team) and basketball. The
+ * other sports are on feature/other-sports. Women's football lives at /sections/women, fed by its
+ * Instagram account (lib/sections.ts).
  */
 export const SECTIONS: MenuNode[] = [
   {
@@ -85,17 +84,6 @@ export const SECTIONS: MenuNode[] = [
       { key: 'honours_football', href: '/basketball/honours' },
     ],
   },
-  {
-    key: 'swimming',
-    children: [
-      { key: 'swimming_section', href: '/sections/swimming' },
-      { key: 'water_polo', href: '/coming-soon/water-polo' },
-    ],
-  },
-  { key: 'handball', href: '/sections/handball' },
-  { key: 'boxing', href: '/sections/boxing' },
-  { key: 'fencing', href: '/sections/fencing' },
-  { key: 'table_tennis', href: '/coming-soon/table-tennis' },
 ];
 
 /** Side menu (all sizes), after psg.fr: main list, then levels in a grey panel beside it */

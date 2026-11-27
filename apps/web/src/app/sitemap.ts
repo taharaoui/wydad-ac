@@ -35,10 +35,6 @@ const PAGES = [
   '/brand',
   '/sections/women',
   '/sections/academy',
-  '/sections/handball',
-  '/sections/swimming',
-  '/sections/boxing',
-  '/sections/fencing',
 ];
 
 /** Arabic, the default language, has no prefix */
