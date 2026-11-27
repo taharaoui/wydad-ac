@@ -104,3 +104,28 @@ test('the teams migration adds the teams section, the U23 team and the U23 staff
     where n.href = '/team/espoirs/staff'`);
   assert.deepEqual(nav.rows, [{ label_key: 'staff', parent: 'espoirs' }]);
 });
+
+test('the newsletter migration moves the band below Instagram, once, keeping the other sections in order', async () => {
+  const migration = fs.readFileSync(path.join(supabaseDir, 'migrations', '20261125000300_newsletter_last.sql'), 'utf8');
+  // The order in production before it: the band between the Gold showcase (brand) and Instagram
+  await db.exec(`
+    update public.home_sections set sort = case key
+      when 'fixtures' then 0 when 'news' then 10 when 'teams' then 15 when 'standings' then 20
+      when 'brand' then 30 when 'newsletter' then 35 when 'instagram' then 40 end;
+  `);
+  await db.exec(migration);
+  const once = await db.query(`select key, sort from public.home_sections order by sort`);
+  await db.exec(migration);
+  const twice = await db.query(`select key, sort from public.home_sections order by sort`);
+
+  assert.deepEqual(once.rows.map((r) => r.key), ['fixtures', 'news', 'teams', 'standings', 'brand', 'instagram', 'newsletter']);
+  assert.equal(once.rows.at(-1).sort, 50);
+  assert.deepEqual(twice.rows, once.rows, 'second run changes nothing');
+
+  // An admin who then moves the band elsewhere (below the news) keeps that place on a re-run
+  await db.exec(`update public.home_sections set sort = 12 where key = 'newsletter'`);
+  await db.exec(`update public.home_sections set sort = 5 where key = 'instagram'`);
+  await db.exec(migration);
+  const kept = await db.query(`select sort from public.home_sections where key = 'newsletter'`);
+  assert.equal(kept.rows[0].sort, 12);
+});

@@ -6,8 +6,8 @@ insert into public.home_sections (key, visible, sort) values ('news', true, 10) 
 insert into public.home_sections (key, visible, sort) values ('teams', true, 20) on conflict (key) do nothing;
 insert into public.home_sections (key, visible, sort) values ('standings', true, 30) on conflict (key) do nothing;
 insert into public.home_sections (key, visible, sort) values ('brand', true, 40) on conflict (key) do nothing;
-insert into public.home_sections (key, visible, sort) values ('newsletter', true, 50) on conflict (key) do nothing;
-insert into public.home_sections (key, visible, sort) values ('instagram', true, 60) on conflict (key) do nothing;
+insert into public.home_sections (key, visible, sort) values ('instagram', true, 50) on conflict (key) do nothing;
+insert into public.home_sections (key, visible, sort) values ('newsletter', true, 60) on conflict (key) do nothing;
 insert into public.navigation_items (menu, label_key, href, sort, visible, id, parent_id) values ('main', 'news', '/news', 0, true, md5('nav:main:/news')::uuid, null) on conflict (id) do nothing;
 insert into public.navigation_items (menu, label_key, href, sort, visible, id, parent_id) values ('main', 'teams', null, 10, true, md5('nav:main:/teams')::uuid, null) on conflict (id) do nothing;
 insert into public.navigation_items (menu, label_key, href, sort, visible, id, parent_id) values ('main', 'football', null, 0, true, md5('nav:main:nav:main:/teams/football')::uuid, md5('nav:main:/teams')::uuid) on conflict (id) do nothing;

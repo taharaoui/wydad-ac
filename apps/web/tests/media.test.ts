@@ -31,6 +31,15 @@ test('shirt mockups load the smallest exported copy that covers the requested wi
   }
 });
 
+test('every file the Gold card film (membership page and home case) plays or shows exists', () => {
+  const read = (name: string) => fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'gold', name), 'utf8');
+  // The home case shows the membership page's film itself
+  assert.match(read('GoldVitrine.tsx'), /<GoldCardStage /);
+  const files = [...new Set(read('GoldCardStage.tsx').match(/\/(?:videos|images)\/[\w/-]+\.(?:webm|mp4|jpg|webp)/g) ?? [])];
+  for (const ext of ['webm', 'mp4', 'jpg']) assert.ok(files.some((f) => f.endsWith(`.${ext}`)), `a .${ext} file is referenced`);
+  for (const file of files) assert.ok(fs.existsSync(path.join(process.cwd(), 'public', file)), file);
+});
+
 test('Instagram and Facebook CDN images are relayed through /api/media', () => {
   const ig = 'https://scontent-iad3-1.cdninstagram.com/v/t51/1.jpg?oe=1&_nc=2';
   assert.equal(mediaSrc(ig), `/api/media?url=${encodeURIComponent(ig)}`);

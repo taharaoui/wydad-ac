@@ -92,7 +92,8 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
         </div>
-        <div className="mt-16">
+        {/* Full-bleed: the margin below keeps the next section off its edge, whatever comes next */}
+        <div className="my-16">
           <GoldShowcase locale={locale} />
         </div>
       </>
@@ -109,6 +110,8 @@ export default async function HomePage({
         <TeamsHub title={title} />
       </ScrollReveal>
     ),
+    // Last section before the footer by default; the section above it ends with pb-16, so the band
+    // has the same 4rem above and below
     newsletter: (title) => (
       <ScrollReveal delay={100}>
         <div className="pb-16">
