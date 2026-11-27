@@ -17,7 +17,7 @@ export const RETIRED: Record<string, readonly string[]> = {
   wydad_live: ['/live'],
 
   // Member login: feature/member-login
-  member_login: [],
+  member_login: ['/profile'],
 
   // Ultras: feature/fans-ultras
   ultras: [],

@@ -12,9 +12,6 @@ export const STORE_URL = process.env.NEXT_PUBLIC_STORE_URL || '/coming-soon/stor
 export const ACADEMY_URL = process.env.NEXT_PUBLIC_ACADEMY_URL || '/sections/academy';
 /** The header's Shop button opens the jersey store */
 export const SHOP_URL = STORE_URL;
-/** Login and member area share the account page until authentication ships */
-export const SIGN_IN_URL = '/profile';
-export const MEMBER_AREA_URL = process.env.NEXT_PUBLIC_MEMBER_AREA_URL || '/profile';
 export const YOUTUBE_URL = 'https://www.youtube.com/@WACofficiel';
 
 export interface NavLink {
@@ -41,10 +38,8 @@ export const BAR_LINKS: NavLink[] = [
   { key: 'wydad_tv', href: '/wydad-tv' },
 ];
 
-/** Account and commerce links (for search; the bar renders them itself) */
+/** Commerce links (for search; the bar renders them itself) */
 export const SERVICE_LINKS: NavLink[] = [
-  { key: 'sign_in', href: SIGN_IN_URL },
-  { key: 'member_area', href: MEMBER_AREA_URL },
   { key: 'tickets', href: TICKETS_PAGE },
 ];
 

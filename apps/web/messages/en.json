@@ -375,23 +375,6 @@
     "error": "Something went wrong",
     "retry": "Try again"
   },
-  "profile": {
-    "title": "My Account",
-    "account_info": "Account Information",
-    "email": "Email",
-    "member_since": "Member since",
-    "subscription": "Subscription",
-    "current_plan": "Current plan",
-    "free_plan": "The Family (free)",
-    "upgrade": "Upgrade plan",
-    "notifications": "Notifications",
-    "match_alerts": "Match alerts",
-    "news_alerts": "News alerts",
-    "transfer_alerts": "Transfer alerts",
-    "login_required": "Sign in to access your account",
-    "login": "Sign in",
-    "register": "Create account"
-  },
   "wydad_plus": {
     "title": "Wydad+",
     "subtitle": "Exclusive content for the family",
@@ -480,8 +463,6 @@
     "brand_short": "Brand",
     "tickets": "Tickets",
     "memberships": "Memberships",
-    "sign_in": "Sign in",
-    "member_area": "Members’ area",
     "language": "Language",
     "change_language": "Language: {lang}. Change language",
     "search": "Search",

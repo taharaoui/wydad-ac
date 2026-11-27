@@ -375,23 +375,6 @@
     "error": "حدث خطأ",
     "retry": "إعادة المحاولة"
   },
-  "profile": {
-    "title": "حسابي",
-    "account_info": "معلومات الحساب",
-    "email": "البريد الإلكتروني",
-    "member_since": "عضو منذ",
-    "subscription": "الاشتراك",
-    "current_plan": "الخطة الحالية",
-    "free_plan": "العائلة (مجاني)",
-    "upgrade": "ترقية الاشتراك",
-    "notifications": "الإشعارات",
-    "match_alerts": "تنبيهات المباريات",
-    "news_alerts": "تنبيهات الأخبار",
-    "transfer_alerts": "تنبيهات الانتقالات",
-    "login_required": "سجل دخولك للوصول إلى حسابك",
-    "login": "تسجيل الدخول",
-    "register": "إنشاء حساب"
-  },
   "wydad_plus": {
     "title": "وداد+",
     "subtitle": "المحتوى الحصري للعائلة",
@@ -480,8 +463,6 @@
     "brand_short": "براند",
     "tickets": "التذاكر",
     "memberships": "الاشتراكات",
-    "sign_in": "تسجيل الدخول",
-    "member_area": "فضاء الأعضاء",
     "language": "اللغة",
     "change_language": "اللغة: {lang}. تغيير اللغة",
     "search": "بحث",

@@ -1,5 +1,5 @@
 import { TICKETS_PAGE } from './links';
-import { ACADEMY_URL, BRAND_URL, MEMBER_AREA_URL, STORE_URL, type NavLink } from './navigation-config';
+import { ACADEMY_URL, BRAND_URL, STORE_URL, type NavLink } from './navigation-config';
 
 /**
  * Site-wide content bundled with the site: used until the Supabase CMS is live, and imported
@@ -43,7 +43,6 @@ export const FOOTER_CLUB_LINKS: NavLink[] = [
 ];
 
 export const FOOTER_SERVICE_LINKS: NavLink[] = [
-  { key: 'member_area', href: MEMBER_AREA_URL },
   { key: 'tickets', href: TICKETS_PAGE },
   { key: 'store', href: STORE_URL },
   { key: 'brand', href: BRAND_URL },
