@@ -139,8 +139,42 @@
 }
 
 
-/* Rich text of newsroom articles (allow-listed tags only, see lib/editorial/sanitize.ts) */
 @layer components {
+  /* ── Squad card (JerseyFlipCard) ─────────────────────────────────────────────────────────
+     Selected by a tap or the keyboard (data-selected) or, with a real mouse, by hovering. Every part
+     reads --on (0 or 1), so the turn, the shape colour, the number and the name move together. */
+  .jfc {
+    --on: 0;
+    --shape: var(--color-border);
+    --turn: 180deg; /* reduced motion: 0, the sides crossfade instead */
+    --fade: 0; /* reduced motion: 1 */
+    --slide: 1; /* reduced motion: 0, nothing slides */
+    --dir: -1; /* the name slides toward the start of the line */
+    --t: 600ms;
+    --num: 2.5rem; /* number column, the distance the name slides */
+    --gap: 0.625rem;
+  }
+  @media (min-width: 640px) {
+    .jfc { --num: 3.25rem; --gap: 0.75rem; }
+  }
+  [dir='rtl'] .jfc { --dir: 1; }
+  .jfc[data-selected='true'] { --on: 1; --shape: var(--color-wydad-red); }
+  @media (hover: hover) and (pointer: fine) {
+    .jfc:hover { --on: 1; --shape: var(--color-wydad-red); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .jfc { --turn: 0deg; --fade: 1; --slide: 0; --t: 180ms; }
+  }
+  .jfc-shape { background-color: rgb(var(--shape)); transition: background-color var(--t) ease-in-out; }
+  .jfc-turn { transform-style: preserve-3d; transform: rotateY(calc(var(--on) * var(--turn))); transition: transform var(--t) ease-in-out; }
+  .jfc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: opacity var(--t) ease-in-out; }
+  .jfc-front { opacity: calc(1 - var(--on) * var(--fade)); }
+  .jfc-back { transform: rotateY(var(--turn)); opacity: calc(1 - (1 - var(--on)) * var(--fade)); }
+  .jfc-number { width: var(--num); opacity: calc(1 - var(--on)); transition: opacity var(--t) ease-in-out; }
+  .jfc-names { transform: translateX(calc(var(--on) * var(--slide) * var(--dir) * (var(--num) + var(--gap)))); transition: transform var(--t) ease-in-out; }
+  .jfc-chevron { opacity: var(--on); transform: translateY(calc((1 - var(--on)) * var(--slide) * -0.25rem)); transition: opacity var(--t) ease-in-out, transform var(--t) ease-in-out; }
+
+  /* Rich text of newsroom articles (allow-listed tags only, see lib/editorial/sanitize.ts) */
   .article-body { overflow-wrap: anywhere; }
   .article-body > * + * { margin-top: 1.25rem; }
   .article-body h2 { margin-top: 2.5rem; font-family: theme('fontFamily.condensed'); font-size: 1.875rem; font-weight: 800; line-height: 1.1; text-transform: uppercase; color: rgb(var(--color-fg)); }

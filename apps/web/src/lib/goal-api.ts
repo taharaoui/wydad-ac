@@ -1,12 +1,11 @@
 import { clubCrestUrl, clubName, isWydad } from '@/lib/clubs';
+import type { Position } from '@/types';
 import type {
   MappedLineup,
   MappedMatch,
   MappedMatchEvent,
   MappedMatchStats,
-  MappedPlayer,
   MappedPlayerMatchStats,
-  MappedPlayerStats,
   MappedStandingRow,
   MappedStatRow,
 } from '@/lib/stats-api';
@@ -18,6 +17,8 @@ import type {
  *
  * Team ids are translated to the TheStatsAPI ids the site already knows (crests, short names,
  * highlights lookup), so nothing downstream changes.
+ *
+ * Players are not read from here: the first-team squad lives in Supabase (first_team_players).
  */
 const API_KEY = process.env.GOAL_API_KEY;
 const BASE = 'https://api.goal-api.com/v1';
@@ -335,10 +336,10 @@ interface GoalLineupPlayer {
   playerPosition?: string | null;
 }
 
-const POSITION: Record<string, MappedPlayer['position']> = { goalkeepers: 'goalkeeper', defenders: 'defender', midfielders: 'midfielder', forwards: 'forward' };
+const POSITION: Record<string, Position> = { goalkeepers: 'goalkeeper', defenders: 'defender', midfielders: 'midfielder', forwards: 'forward' };
 
 /** Position from the player's role, else from his slot in the formation (1 = keeper) */
-function positionOf(p: GoalLineupPlayer, formation: string): MappedPlayer['position'] {
+function positionOf(p: GoalLineupPlayer, formation: string): Position {
   const known = POSITION[(p.playerPosition ?? '').toLowerCase()];
   if (known) return known;
   const slot = parseInt(p.lineupPosition, 10);
@@ -432,74 +433,4 @@ export async function fetchStandings(): Promise<MappedStandingRow[]> {
       };
     })
     .sort((a, b) => a.position - b.position);
-}
-
-// ── Players ──
-
-interface GoalPlayer {
-  id: string;
-  name: string;
-  image: string | null;
-  number: string | null;
-  type: string | null;
-  birthdate: string | null;
-  country: string | null;
-  isActive: boolean;
-  matchPlayed?: string | null;
-  goals?: string | null;
-  assists?: string | null;
-  yellowCards?: string | null;
-  redCards?: string | null;
-  minutes?: string | null;
-  rating?: string | null;
-}
-
-function mapPlayer(p: GoalPlayer): MappedPlayer {
-  return {
-    id: p.id,
-    name: p.name,
-    short_name: p.name,
-    number: num(p.number) || null,
-    position: POSITION[(p.type ?? '').toLowerCase()] ?? 'midfielder',
-    nationality: p.country ?? '',
-    date_of_birth: p.birthdate ?? '',
-    photo_url: p.image ?? undefined,
-  };
-}
-
-async function squadRaw(teamId: string): Promise<GoalPlayer[]> {
-  // No Espoirs team on Goal API
-  if (teamId === ESPOIR_TEAM_ID) return [];
-  const res = await goal<{ data: GoalPlayer[] }>(`/teams/${goalTeamId(teamId)}/players`, 3600);
-  // Players without a role are former or unconfirmed squad members
-  return res.data.filter((p) => p.isActive && p.type);
-}
-
-export async function fetchSquad(teamId: string = WYDAD): Promise<MappedPlayer[]> {
-  return (await squadRaw(teamId)).map(mapPlayer);
-}
-
-export async function fetchPlayer(playerId: string): Promise<MappedPlayer | null> {
-  try {
-    return mapPlayer((await goal<{ data: GoalPlayer }>(`/players/${playerId}`, 3600)).data);
-  } catch {
-    return null;
-  }
-}
-
-export async function fetchPlayerStats(playerId: string): Promise<MappedPlayerStats | null> {
-  try {
-    const p = (await goal<{ data: GoalPlayer }>(`/players/${playerId}`, 3600)).data;
-    return {
-      appearances: num(p.matchPlayed) ?? 0,
-      goals: num(p.goals) ?? 0,
-      assists: num(p.assists) ?? 0,
-      yellow_cards: num(p.yellowCards) ?? 0,
-      red_cards: num(p.redCards) ?? 0,
-      minutes_played: num(p.minutes) ?? 0,
-      rating: num(p.rating) ?? undefined,
-    };
-  } catch {
-    return null;
-  }
 }
