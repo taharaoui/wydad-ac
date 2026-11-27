@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STORE, directionsUrl, mapEmbedUrl, telHref } from '../src/lib/store';
+import fs from 'node:fs';
+import path from 'node:path';
+import { STORE, directionsUrl, mapEmbedUrl, sharedHours, telHref } from '../src/lib/store';
 
 test('the two Wydad Store shops, exactly as the club gives them', () => {
   assert.deepEqual(
@@ -11,6 +13,14 @@ test('the two Wydad Store shops, exactly as the club gives them', () => {
     ],
   );
   assert.equal(STORE.instagram.url, 'https://www.instagram.com/wydadofficialstore/');
+  assert.deepEqual(sharedHours(), { opens: '10:00', closes: '20:00' });
+  assert.equal(sharedHours([{ hours: { opens: '10:00', closes: '20:00' } }, { hours: { opens: '09:00', closes: '20:00' } }]), null);
+});
+
+test('shop-front photos are files in public/', () => {
+  const photos = STORE.locations.flatMap((l) => (l.photo ? [l.photo] : []));
+  assert.ok(photos.length > 0);
+  for (const photo of photos) assert.ok(fs.existsSync(path.join('public', photo.src)), photo.src);
 });
 
 test('call, directions and map links need no API key', () => {

@@ -3,9 +3,21 @@
  * numbers are written exactly as the club gives them.
  */
 
+export interface StorePhoto {
+  /** In public/images/store, re-encoded from the club's photograph at its original size */
+  src: string;
+  width: number;
+  height: number;
+  /** CSS object-position that keeps the shop front and its signage in frame at every crop */
+  position: string;
+}
+
 export interface StoreLocation {
   id: string;
   name: string;
+  /** Neighbourhood, shown with the city above the store's name */
+  district: string;
+  city: string;
   /** Address lines, in order */
   address: string[];
   /** Same hours every day, 24 h clock */
@@ -16,6 +28,8 @@ export interface StoreLocation {
   mapsUrl: string;
   lat: number;
   lng: number;
+  /** Photograph of the shop front supplied by the club; until there is one, the card shows the map */
+  photo?: StorePhoto;
 }
 
 export const STORE = {
@@ -27,16 +41,22 @@ export const STORE = {
     {
       id: 'benjelloun',
       name: 'Wydad Store Benjelloun',
+      // The complex is in the Oasis district (lib/club-info.ts, Facilities)
+      district: 'Oasis',
+      city: 'Casablanca',
       address: ['Complexe Sportif Hadj Mohamed Benjelloun', 'Casablanca'],
       hours: { opens: '10:00', closes: '20:00' },
       phone: '+212 7 00 19 37 20',
       mapsUrl: 'https://maps.app.goo.gl/4v2hSiA8Y1hUsfV6A',
       lat: 33.5584969,
       lng: -7.648482,
+      photo: { src: '/images/store/benjelloun.webp', width: 765, height: 1020, position: '50% 76%' },
     },
     {
       id: 'maarif',
       name: 'Wydad Store Maârif',
+      district: 'Maârif',
+      city: 'Casablanca',
       address: ['Rue Oumayma Sayah', 'Casablanca 20100'],
       hours: { opens: '10:00', closes: '20:00' },
       phone: '+212 5 22 95 14 86',
@@ -44,8 +64,15 @@ export const STORE = {
       lat: 33.588156,
       lng: -7.638935,
     },
-  ] satisfies StoreLocation[],
+  ] satisfies StoreLocation[] as StoreLocation[],
 };
+
+/** Opening hours shared by every store, or null when they differ */
+export function sharedHours(locations: Pick<StoreLocation, 'hours'>[] = STORE.locations): StoreLocation['hours'] | null {
+  const [first, ...rest] = locations;
+  if (!first) return null;
+  return rest.every((l) => l.hours.opens === first.hours.opens && l.hours.closes === first.hours.closes) ? first.hours : null;
+}
 
 /** Click-to-call link: `tel:` with the number's digits and leading + only */
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
