@@ -122,7 +122,6 @@ export const MENU: MenuNode[] = [
     key: 'fans',
     children: [
       { key: 'gold_membership', href: '/gold-membership' },
-      { key: 'ultras', href: '/fans#ultras' },
       { key: 'historic_members', href: '/fans#historic-members' },
       { key: 'community_hub', href: '/community' },
       { key: 'quiz', href: '/quiz' },

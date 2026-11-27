@@ -20,7 +20,7 @@ export const RETIRED: Record<string, readonly string[]> = {
   member_login: ['/profile'],
 
   // Ultras: feature/fans-ultras
-  ultras: [],
+  ultras: ['/fans#ultras'],
 
   // Historic subscribers: feature/historic-subscribers
   historic_subscribers: [],
