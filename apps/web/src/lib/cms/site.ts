@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Tables } from '@/types/database';
 import { BAR_LINKS, MENU, type MenuNode, type NavLink } from '@/lib/navigation-config';
+import { pruneMenu, retired } from '@/lib/retired-routes';
 import {
   FOOTER_CLUB_LINKS,
   FOOTER_SERVICE_LINKS,
@@ -53,8 +54,17 @@ export interface Navigation {
   footerServices: NavLink[];
 }
 
-/** Menus from navigation_items (visible items only, in order), else the bundled ones */
+/**
+ * Menus from navigation_items (visible items only, in order), else the bundled ones, without the
+ * links to retired features (lib/retired-routes.ts)
+ */
 export async function getNavigation(locale: string): Promise<Navigation> {
+  const nav = await readNavigation(locale);
+  const links = (list: NavLink[]) => list.filter((l) => !retired.link(l.href));
+  return { main: pruneMenu(nav.main), bar: links(nav.bar), footerClub: links(nav.footerClub), footerServices: links(nav.footerServices) };
+}
+
+async function readNavigation(locale: string): Promise<Navigation> {
   const fallback: Navigation = { main: MENU, bar: BAR_LINKS, footerClub: FOOTER_CLUB_LINKS, footerServices: FOOTER_SERVICE_LINKS };
   return cmsRead('navigation_items', fallback, async (db) => {
     const rows = unwrap(await db.from('navigation_items').select('*').order('sort').order('created_at')) ?? [];
