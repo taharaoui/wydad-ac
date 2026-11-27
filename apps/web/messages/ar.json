@@ -836,5 +836,23 @@
     "text": "هذه الصفحة غير موجودة أو تم نقلها.",
     "home": "العودة إلى الرئيسية",
     "news": "الأخبار"
+  },
+  "store": {
+    "kicker": "المتجر",
+    "online_soon": "المتجر الإلكتروني قريبا",
+    "intro": "تجدون Wydad Official Store في متجريه بالدار البيضاء.",
+    "stores_title": "متاجرنا",
+    "address": "العنوان",
+    "hours": "أوقات العمل",
+    "every_day": "كل يوم",
+    "phone": "الهاتف",
+    "call": "الاتصال بـ {name} على الرقم {phone}",
+    "directions": "الاتجاهات",
+    "open_maps": "عرض على خرائط Google",
+    "map_title": "خريطة: {name}",
+    "instagram_title": "تابعوا المتجر",
+    "instagram_text": "آخر أخبار المتجر على إنستغرام:",
+    "instagram_cta": "تابعوا على إنستغرام",
+    "new_tab": "(يفتح في علامة تبويب جديدة)"
   }
 }

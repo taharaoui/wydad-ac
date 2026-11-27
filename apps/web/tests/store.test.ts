@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { STORE, directionsUrl, mapEmbedUrl, telHref } from '../src/lib/store';
+
+test('the two Wydad Store shops, exactly as the club gives them', () => {
+  assert.deepEqual(
+    STORE.locations.map((l) => [l.name, l.address.join(', '), `${l.hours.opens}-${l.hours.closes}`, l.phone, l.mapsUrl, l.lat, l.lng]),
+    [
+      ['Wydad Store Benjelloun', 'Complexe Sportif Hadj Mohamed Benjelloun, Casablanca', '10:00-20:00', '+212 7 00 19 37 20', 'https://maps.app.goo.gl/4v2hSiA8Y1hUsfV6A', 33.5584969, -7.648482],
+      ['Wydad Store Maârif', 'Rue Oumayma Sayah, Casablanca 20100', '10:00-20:00', '+212 5 22 95 14 86', 'https://maps.app.goo.gl/CArgyxiaebXEWMCK9', 33.588156, -7.638935],
+    ],
+  );
+  assert.equal(STORE.instagram.url, 'https://www.instagram.com/wydadofficialstore/');
+});
+
+test('call, directions and map links need no API key', () => {
+  assert.equal(telHref('+212 7 00 19 37 20'), 'tel:+212700193720');
+  assert.equal(telHref('+212 5 22 95 14 86'), 'tel:+212522951486');
+  assert.equal(directionsUrl({ lat: 33.588156, lng: -7.638935 }), 'https://www.google.com/maps/dir/?api=1&destination=33.588156,-7.638935');
+  const map = new URL(mapEmbedUrl({ lat: 33.5584969, lng: -7.648482 }));
+  assert.equal(map.origin, 'https://www.openstreetmap.org');
+  assert.equal(map.searchParams.get('marker'), '33.5584969,-7.648482');
+  const [w, s, e, n] = map.searchParams.get('bbox')!.split(',').map(Number);
+  assert.ok(w < -7.648482 && e > -7.648482 && s < 33.5584969 && n > 33.5584969);
+  assert.ok(!/key=/i.test(map.href));
+});

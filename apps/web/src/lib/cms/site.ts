@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Tables } from '@/types/database';
-import { BAR_LINKS, MENU, type MenuNode, type NavLink } from '@/lib/navigation-config';
+import { BAR_LINKS, MENU, STORE_URL, type MenuNode, type NavLink } from '@/lib/navigation-config';
 import { pruneMenu, retired } from '@/lib/retired-routes';
 import {
   FOOTER_CLUB_LINKS,
@@ -37,11 +37,14 @@ export async function getSiteSettings(locale: string): Promise<SiteSettings> {
 
 type NavRow = Tables<'navigation_items'>;
 
+/** Addresses that moved since the CMS menu rows were written: the rows keep working, unchanged */
+const MOVED: Record<string, string> = { '/coming-soon/store': STORE_URL };
+
 function toNode(row: NavRow, rows: NavRow[], locale: string): MenuNode {
   const children = rows.filter((r) => r.parent_id === row.id).map((r) => toNode(r, rows, locale));
   return {
     key: row.label_key ?? row.id,
-    href: row.href ?? undefined,
+    href: row.href ? (MOVED[row.href] ?? row.href) : undefined,
     label: row.label ? pick(row.label, locale) : undefined,
     children: children.length ? children : undefined,
   };

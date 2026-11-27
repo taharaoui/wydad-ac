@@ -836,5 +836,23 @@
     "text": "This page doesn’t exist or has moved.",
     "home": "Back to home",
     "news": "News"
+  },
+  "store": {
+    "kicker": "Store",
+    "online_soon": "Online store coming soon",
+    "intro": "Find the Wydad Official Store in its two shops in Casablanca.",
+    "stores_title": "Our stores",
+    "address": "Address",
+    "hours": "Opening hours",
+    "every_day": "Every day",
+    "phone": "Phone",
+    "call": "Call {name} on {phone}",
+    "directions": "Directions",
+    "open_maps": "View on Google Maps",
+    "map_title": "Map: {name}",
+    "instagram_title": "Follow the store",
+    "instagram_text": "The store’s news on Instagram:",
+    "instagram_cta": "Follow on Instagram",
+    "new_tab": "(opens in a new tab)"
   }
 }
