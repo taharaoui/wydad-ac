@@ -38,6 +38,7 @@ export interface GalleryImage {
 
 const BUNDLED_GALLERIES: Record<string, GalleryImage[]> = {
   'staff-first-team': STAFF_PHOTOS,
+  'swimming-archives': (getSection('swimming')?.gallery?.images ?? []).map((src) => ({ src })),
 };
 
 /** Photos of a published gallery, in order (empty when the gallery is a draft or doesn't exist) */

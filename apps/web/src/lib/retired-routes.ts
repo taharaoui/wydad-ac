@@ -26,17 +26,7 @@ export const RETIRED: Record<string, readonly string[]> = {
   historic_subscribers: ['/fans#historic-members'],
 
   // Other sports: feature/other-sports
-  other_sports: [
-    '/sections/swimming',
-    '/sections/handball',
-    '/sections/boxing',
-    '/sections/fencing',
-    '/coming-soon/swimming',
-    '/coming-soon/water-polo',
-    '/coming-soon/table-tennis',
-    '/coming-soon/boxing',
-    '/coming-soon/fencing',
-  ],
+  other_sports: [],
 };
 
 export function retiredMatcher(entries: readonly string[]) {

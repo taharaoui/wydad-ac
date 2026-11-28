@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t(`${sport}.title`), description: t(`${sport}.intro`) };
 }
 
-/** A club section (women's football, the Football School) from its official account */
+/** A club section (swimming, boxing, fencing, handball, women's football, academy) from its official account */
 export default async function SectionPage({ params }: { params: Promise<{ locale: string; sport: string }> }) {
   const { locale, sport } = await params;
   const section = getSection(sport);

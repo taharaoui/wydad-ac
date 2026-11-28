@@ -6,7 +6,7 @@ import { TICKETS_PAGE } from '@/lib/links';
 import { locales } from '@/i18n/config';
 
 /** Sections linked from the header that have no page yet (see lib/navigation-config.ts) */
-const SECTIONS = { shop: 'shop', brand: 'brand', academy: 'academy' } as const;
+const SECTIONS = { shop: 'shop', brand: 'brand', academy: 'academy', swimming: 'swimming', 'water-polo': 'water_polo', 'table-tennis': 'table_tennis', boxing: 'boxing', fencing: 'fencing' } as const;
 type Section = keyof typeof SECTIONS;
 
 export function generateStaticParams() {
