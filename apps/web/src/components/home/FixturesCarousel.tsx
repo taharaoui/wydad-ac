@@ -8,6 +8,7 @@ import { clubShortName, isBotola } from '@/lib/clubs';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { SmartLink } from '@/components/layout/header/SmartLink';
 import { LocalKickoff } from '@/components/ui/LocalKickoff';
+import { DISLOG_LEAGUE, DISLOG_LOGO, isDislog } from '@/lib/basketball';
 
 export interface FixtureItem {
   match: Match;
@@ -70,6 +71,7 @@ function FixtureCard({ match, ticketsUrl }: FixtureItem) {
   const isLive = match.status === 'live';
   const basketball = match.sport === 'basketball';
   const botola = !basketball && isBotola(match.competition);
+  const dbl = basketball && isDislog(match.competition);
 
   return (
     <SmartLink
@@ -92,8 +94,20 @@ function FixtureCard({ match, ticketsUrl }: FixtureItem) {
         <BasketballIcon className="pointer-events-none absolute -bottom-10 -end-10 h-[190px] w-[190px] select-none text-[#1b2533] opacity-[0.07]" />
       )}
 
+      {/* League badge, in its own colours, in the corner the tag row leaves free */}
+      {dbl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={DISLOG_LOGO.src}
+          alt={DISLOG_LEAGUE.name}
+          width={DISLOG_LOGO.width}
+          height={DISLOG_LOGO.height}
+          className="pointer-events-none absolute end-5 top-4 h-12 w-auto select-none"
+        />
+      )}
+
       {/* Tag + status */}
-      <div className="relative flex items-center gap-2.5 font-condensed text-[15px] font-bold uppercase leading-none text-[#1b2533]">
+      <div className={`relative flex items-center gap-2.5 font-condensed text-[15px] font-bold uppercase leading-none text-[#1b2533] ${dbl ? 'pe-12' : ''}`}>
         {basketball ? (
           <span className="flex items-center gap-1 bg-wydad-logo px-1.5 py-1 text-white">
             <BasketballIcon className="h-3.5 w-3.5" />

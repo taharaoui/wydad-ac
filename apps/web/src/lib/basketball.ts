@@ -11,6 +11,12 @@ export const DISLOG_LEAGUE = {
   country: 'Morocco',
 };
 
+/** The league's logo (500 × 666), shown on the cards of its games */
+export const DISLOG_LOGO = { src: '/competitions/dislog-basketball-league.svg', width: 500, height: 666 };
+
+/** A DISLOG Basketball League game: bundled fixtures and CMS rows share the competition's slug as id */
+export const isDislog = (competition: Pick<Match['competition'], 'id'>) => competition.id === DISLOG_LEAGUE.id;
+
 /** Ticket pages (webook.com), by fixture id */
 export const BASKETBALL_TICKETS: Record<string, string> = {};
 
