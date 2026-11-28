@@ -145,6 +145,10 @@ function gallery(slug: string, title: Record<string, string>, description: Recor
   );
 }
 gallery('staff-first-team', msg('football', 'staff_gallery_title'), msg('football', 'staff_gallery_text'), STAFF_PHOTOS);
+const swimming = SECTION_PAGES.find((s) => s.key === 'swimming');
+if (swimming?.gallery) {
+  gallery('swimming-archives', msg('sections', 'swimming.gallery_title'), msg('sections', 'swimming.gallery_text'), swimming.gallery.images.map((src) => ({ src })));
+}
 
 // ── Basketball fixtures ──
 insert('competitions', { slug: DISLOG_LEAGUE.id, sport: 'basketball', name: DISLOG_LEAGUE.name, short_name: DISLOG_LEAGUE.short_name, season: '2026-27' }, '(slug)');
