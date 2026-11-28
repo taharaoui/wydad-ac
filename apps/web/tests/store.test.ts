@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { STORE, directionsUrl, mapEmbedUrl, sharedHours, telHref } from '../src/lib/store';
+import { STORE_INSTAGRAM_SNAPSHOT } from '../src/lib/store-instagram';
 
 test('the two Wydad Store shops, exactly as the club gives them', () => {
   assert.deepEqual(
@@ -33,4 +34,12 @@ test('call, directions and map links need no API key', () => {
   const [w, s, e, n] = map.searchParams.get('bbox')!.split(',').map(Number);
   assert.ok(w < -7.648482 && e > -7.648482 && s < 33.5584969 && n > 33.5584969);
   assert.ok(!/key=/i.test(map.href));
+});
+
+test('Instagram fallback: the store account, its images on disk, no dated offer', () => {
+  const { profile, posts } = STORE_INSTAGRAM_SNAPSHOT;
+  assert.equal(profile.username, STORE.instagram.handle);
+  assert.equal(profile.verified, false);
+  for (const src of [profile.avatar, ...posts.map((p) => p.image)]) assert.ok(fs.existsSync(path.join('public', src)), src);
+  assert.ok(posts.every((p) => !/%|friday|promo|soldes/i.test(p.caption)));
 });

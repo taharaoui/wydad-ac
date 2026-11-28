@@ -5,6 +5,7 @@ import { StoreHero } from '@/components/store/StoreHero';
 import { StoreInstagram } from '@/components/store/StoreInstagram';
 import { StoreLocator } from '@/components/store/StoreLocator';
 import { STORE } from '@/lib/store';
+import { getStoreInstagram } from '@/lib/store-instagram';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -24,6 +25,7 @@ const FOLLOW_ID = 'suivre';
 export default async function StorePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const instagram = await getStoreInstagram();
 
   return (
     <div>
@@ -31,7 +33,7 @@ export default async function StorePage({ params }: { params: Promise<{ locale: 
       <StoreLocator id={LOCATOR_ID} />
       <StoreExperience locatorId={LOCATOR_ID} />
       <OnlineStoreTeaser followId={FOLLOW_ID} />
-      <StoreInstagram id={FOLLOW_ID} />
+      <StoreInstagram id={FOLLOW_ID} feed={instagram} />
     </div>
   );
 }
