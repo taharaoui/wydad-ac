@@ -375,6 +375,23 @@
     "error": "Une erreur est survenue",
     "retry": "Réessayer"
   },
+  "profile": {
+    "title": "Mon compte",
+    "account_info": "Informations du compte",
+    "email": "E-mail",
+    "member_since": "Membre depuis",
+    "subscription": "Abonnement",
+    "current_plan": "Plan actuel",
+    "free_plan": "La Famille (gratuit)",
+    "upgrade": "Passer au niveau supérieur",
+    "notifications": "Notifications",
+    "match_alerts": "Alertes matchs",
+    "news_alerts": "Alertes actualités",
+    "transfer_alerts": "Alertes transferts",
+    "login_required": "Connectez-vous pour accéder à votre compte",
+    "login": "Se connecter",
+    "register": "Créer un compte"
+  },
   "wydad_plus": {
     "title": "Wydad+",
     "subtitle": "Contenu exclusif pour la famille",
@@ -463,6 +480,8 @@
     "brand_short": "Brand",
     "tickets": "Billetterie",
     "memberships": "Abonnements",
+    "sign_in": "Connexion",
+    "member_area": "Espace membre",
     "language": "Langue",
     "change_language": "Langue : {lang}. Changer de langue",
     "search": "Rechercher",
