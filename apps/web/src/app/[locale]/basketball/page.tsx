@@ -9,6 +9,7 @@ import { bundledHighlights, getSection, getSectionFeed } from '@/lib/sections';
 import { InstagramFeedGrid } from '@/components/sections/InstagramFeedGrid';
 import { SectionHighlights } from '@/components/sections/SectionHighlights';
 import { LocalKickoff } from '@/components/ui/LocalKickoff';
+import { DISLOG_LOGO, isDislog } from '@/lib/basketball';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -66,6 +67,10 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
                 </div>
               ))}
               <div className="order-2 flex flex-col items-center gap-4">
+                {/* The league's logo between the two crests (its name is in the band above) */}
+                {isDislog(next.competition) && (
+                  <Image src={DISLOG_LOGO.src} alt="" width={DISLOG_LOGO.width} height={DISLOG_LOGO.height} className="h-24 w-auto sm:h-28" />
+                )}
                 <span className="font-condensed text-2xl font-bold uppercase text-fg-muted">vs</span>
                 <NextMatchStatus match={next} />
               </div>

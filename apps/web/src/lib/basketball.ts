@@ -11,8 +11,16 @@ export const DISLOG_LEAGUE = {
   country: 'Morocco',
 };
 
-/** Ticket pages (webook.com), by fixture id */
-export const BASKETBALL_TICKETS: Record<string, string> = {};
+/** The league's logo (500 × 666), shown on the cards of its games */
+export const DISLOG_LOGO = { src: '/competitions/dislog-basketball-league.svg', width: 500, height: 666 };
+
+/** A DISLOG Basketball League game: bundled fixtures and CMS rows share the competition's slug as id */
+export const isDislog = (competition: Pick<Match['competition'], 'id'>) => competition.id === DISLOG_LEAGUE.id;
+
+/** Ticket pages (the club's platform wydad.ticketing.ma, or webook.com), by fixture id */
+export const BASKETBALL_TICKETS: Record<string, string> = {
+  'bb-wac-ass-2026-11-30': 'https://wydad.ticketing.ma/event/390/WAC-vs-ASS',
+};
 
 export const BASKETBALL_FIXTURES: Match[] = [
   {
@@ -22,12 +30,26 @@ export const BASKETBALL_FIXTURES: Match[] = [
     home_team: { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' },
     away_team: { id: 'tm_337870', name: 'FUS Rabat', short_name: 'FUS' },
     status: 'finished',
-    kickoff: '2026-10-26T19:00:00Z', // 19:00 in Casablanca (Morocco on UTC+0 at this date)
+    kickoff: '2026-10-26T18:00:00Z', // 19:00 in Casablanca (UTC+1)
     matchday: 3,
     venue: 'Salle du complexe sportif Mohammed V, Casablanca',
     // Club graphic, 26 Oct 2026: Wydad 61-51 FUS Rabat
     score_home: 61,
     score_away: 51,
+    minute: null,
+  },
+  {
+    // Club and webook graphics: "Next Game", Monday 30 Nov, 19:00, Salle Complexe Sportif Med V
+    id: 'bb-wac-ass-2026-11-30',
+    sport: 'basketball',
+    competition: DISLOG_LEAGUE,
+    home_team: { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' },
+    away_team: { id: 'bb-as-sale', name: 'AS Salé', short_name: 'ASS' },
+    status: 'scheduled',
+    kickoff: '2026-11-30T18:00:00Z', // 19:00 in Casablanca (UTC+1)
+    venue: 'Salle du complexe sportif Mohammed V, Casablanca',
+    score_home: null,
+    score_away: null,
     minute: null,
   },
 ];
