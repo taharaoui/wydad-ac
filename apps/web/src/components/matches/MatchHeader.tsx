@@ -62,6 +62,11 @@ export function MatchHeader({ match, goals }: MatchHeaderProps) {
 
   return (
     <header className="relative overflow-hidden bg-surface-dark text-white">
+      {/* The page title for screen readers and search; the team lines below are its visual form */}
+      <h1 className="sr-only">
+        {match.home_team.name} – {match.away_team.name}
+        {played && match.score_home != null && match.score_away != null ? ` ${match.score_home}-${match.score_away}` : ''}
+      </h1>
       {/* Club-red glow and crest watermark */}
       <div className="pointer-events-none absolute -end-40 -top-40 h-[520px] w-[520px] rounded-full bg-white/10 blur-[120px]" aria-hidden />
       {botola && (

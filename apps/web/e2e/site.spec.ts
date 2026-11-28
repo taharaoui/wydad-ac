@@ -68,7 +68,7 @@ test.describe('every linked page loads', () => {
   });
 });
 
-const KEY_PAGES = ['', '/news', '/matches', '/standings', '/team', '/basketball/standings', '/gold-membership', '/gold-membership/yassine-bounou', '/live', '/community', '/quiz', '/newsletter', '/club', '/fans'];
+const KEY_PAGES = ['', '/news', '/matches', '/standings', '/team', '/team/espoirs', '/team/espoirs/staff', '/basketball', '/basketball/squad', '/basketball/standings', '/gold-membership', '/gold-membership/yassine-bounou', '/community', '/quiz', '/newsletter', '/club', '/fans'];
 
 test.describe('key pages fit the screen', () => {
   for (const locale of ['fr', 'ar'] as const) {
@@ -141,4 +141,44 @@ test.describe('admin and member areas are protected', () => {
       await expect(page).toHaveURL(/\/admin\/login/);
     });
   }
+});
+
+test.describe('the three teams', () => {
+  for (const path of ['/fr/team', '/fr/team/espoirs', '/fr/team/espoirs/staff', '/fr/basketball/squad']) {
+    test(`${path} switches between first team, U23 and basketball`, async ({ page }) => {
+      await page.goto(path);
+      const teams = page.getByRole('group', { name: 'Équipe' });
+      await expect(teams.getByRole('link')).toHaveText([/Équipe première/i, /Espoirs \(U23\)/i, /Basket-ball/i]);
+      await expect(teams.locator('[aria-current="true"]')).toHaveCount(1);
+    });
+  }
+});
+
+test.describe('images and search engines', () => {
+  test('no image goes through the metered Vercel optimizer (402 regression)', async ({ page }) => {
+    const optimized: string[] = [];
+    page.on('request', (r) => r.url().includes('/_next/image') && optimized.push(r.url()));
+    for (const path of ['/fr', '/fr/team', '/fr/news']) await page.goto(path, { waitUntil: 'networkidle' });
+    expect(optimized).toEqual([]);
+    const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.src && i.naturalWidth === 0).map((i) => i.src));
+    expect(broken).toEqual([]);
+  });
+
+  test('robots.txt and the sitemap list the site in its three languages', async ({ request }) => {
+    const robots = await (await request.get('/robots.txt')).text();
+    expect(robots).toMatch(/Disallow: \/admin/);
+    expect(robots).toMatch(/Sitemap: https?:\/\/[^/]+\/sitemap\.xml/);
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap).toContain('hreflang="fr"');
+    expect(sitemap).not.toMatch(/https?:\/\/[^/]+\/\//);
+  });
+
+  test('pages carry a description and a social preview image', async ({ page }) => {
+    for (const path of ['/fr', '/en/team/espoirs', '/basketball/standings']) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{20,}/);
+      await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute('content', /^https?:\/\//);
+      await expect(page.locator('h1')).toHaveCount(1);
+    }
+  });
 });

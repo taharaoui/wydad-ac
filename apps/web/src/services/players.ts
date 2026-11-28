@@ -1,98 +1,68 @@
+import 'server-only';
 import type { Player, Position } from '@/types';
-import { mockPlayers } from '@/lib/mock-data';
-import {
-  IS_MOCK,
-  ESPOIR_TEAM_ID,
-  fetchSquad as apiFetchSquad,
-  fetchPlayer as apiFetchPlayer,
-  fetchPlayerStats,
-  type MappedPlayer,
-  type MappedPlayerStats,
-} from '@/lib/football-data';
+import type { Tables } from '@/types/database';
+import { createDataClient } from '@/lib/supabase/public';
+import { unwrap } from '@/lib/cms/read';
 
-// ── Mappers ──
+/** Season of the first-team squad shown on the site (first_team_players.season) */
+export const SQUAD_SEASON = '2026-2027';
 
-function toPlayer(p: MappedPlayer, stats?: MappedPlayerStats | null): Player {
+/** Match-day front of the shirt, shared by every player: the squad cards turn from it to each player's back */
+export const JERSEY_FRONT = '/assets/jerseys/front.webp';
+/** Goalkeeper kit front, shown on the goalkeepers' cards instead */
+export const GOALKEEPER_FRONT = '/jerseys/gk-front.webp';
+
+const POSITIONS: Record<string, Position> = { GK: 'goalkeeper', DEF: 'defender', MID: 'midfielder', FWD: 'forward' };
+const LINES: Position[] = ['goalkeeper', 'defender', 'midfielder', 'forward'];
+// Every column: first_name and last_name arrive with a later migration, and the squad must load either way
+const COLUMNS = '*';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type Row = Tables<'first_team_players'>;
+
+function toPlayer(r: Row): Player {
   return {
-    id: p.id,
-    name: p.name,
-    short_name: p.short_name,
-    number: p.number,
-    position: p.position,
-    nationality: p.nationality,
-    date_of_birth: p.date_of_birth,
-    height_cm: p.height_cm,
-    photo_url: p.photo_url,
-    stats: stats
-      ? {
-          appearances: stats.appearances,
-          goals: stats.goals,
-          assists: stats.assists,
-          yellow_cards: stats.yellow_cards,
-          red_cards: stats.red_cards,
-          minutes_played: stats.minutes_played,
-          clean_sheets: stats.clean_sheets,
-        }
-      : undefined,
+    id: r.id,
+    name: r.full_name,
+    first_name: r.first_name ?? null,
+    last_name: r.last_name ?? null,
+    number: r.shirt_number,
+    position: POSITIONS[r.position] ?? 'midfielder',
+    jersey_name: r.jersey_name,
+    jersey_image_url: r.jersey_image_url,
   };
 }
 
-/** Log a warning and return mock data when the API is unreachable (e.g. during build). */
-function warnFallback(label: string, err: unknown): void {
-  console.warn(`[players] ${label} failed, using mock data:`, err instanceof Error ? err.message : err);
+/** By line (goalkeepers first), then shirt number */
+export function byLine(a: Player, b: Player): number {
+  return LINES.indexOf(a.position) - LINES.indexOf(b.position) || a.number - b.number;
 }
 
-// ── Public API ──
-
-/** Wydad AC Espoir (U23) squad from the API; empty if unavailable (no mock data for it). */
-export async function getEspoirSquad(): Promise<Player[]> {
-  if (IS_MOCK) return [];
+/** Runs a read on Supabase; logs and returns the fallback when it isn't configured or the query fails */
+async function read<T>(label: string, fallback: T, query: (db: NonNullable<ReturnType<typeof createDataClient>>) => Promise<T>): Promise<T> {
+  const db = createDataClient();
+  if (!db) return fallback;
   try {
-    return (await apiFetchSquad(ESPOIR_TEAM_ID)).map((p) => toPlayer(p));
+    return await query(db);
   } catch (err) {
-    console.warn('[players] getEspoirSquad failed:', err instanceof Error ? err.message : err);
-    return [];
+    console.warn(`[players] ${label} failed:`, err instanceof Error ? err.message : err);
+    return fallback;
   }
 }
 
-export async function getSquad(): Promise<Player[]> {
-  if (IS_MOCK) return mockPlayers;
-
-  try {
-    const squad = await apiFetchSquad();
-    return squad.map((p) => toPlayer(p));
-  } catch (err) {
-    warnFallback('getSquad', err);
-    return mockPlayers;
-  }
+/** Active first-team players of the season, from Supabase, by line then shirt number */
+export async function getSquad(season = SQUAD_SEASON): Promise<Player[]> {
+  return read('getSquad', [], async (db) => {
+    const rows = unwrap(await db.from('first_team_players').select(COLUMNS).eq('season', season).eq('is_active', true).order('shirt_number')) ?? [];
+    return rows.map(toPlayer).sort(byLine);
+  });
 }
 
+/** One active first-team player by id, or null */
 export async function getPlayerById(id: string): Promise<Player | null> {
-  if (IS_MOCK) return mockPlayers.find((p) => p.id === id) ?? null;
-
-  try {
-    const player = await apiFetchPlayer(id);
-    if (!player) return null;
-
-    // Fetch season stats alongside the profile
-    const stats = await fetchPlayerStats(id);
-
-    return toPlayer(player, stats);
-  } catch (err) {
-    warnFallback('getPlayerById', err);
-    return mockPlayers.find((p) => p.id === id) ?? null;
-  }
-}
-
-export async function getPlayersByPosition(position: Position): Promise<Player[]> {
-  const squad = await getSquad();
-  return squad.filter((p) => p.position === position);
-}
-
-export async function getTopScorers(limit = 5): Promise<Player[]> {
-  const squad = await getSquad();
-  return squad
-    .filter((p) => p.stats?.goals && p.stats.goals > 0)
-    .sort((a, b) => (b.stats?.goals ?? 0) - (a.stats?.goals ?? 0))
-    .slice(0, limit);
+  if (!UUID.test(id)) return null;
+  return read('getPlayerById', null, async (db) => {
+    const row = unwrap(await db.from('first_team_players').select(COLUMNS).eq('id', id).eq('is_active', true).maybeSingle());
+    return row ? toPlayer(row) : null;
+  });
 }

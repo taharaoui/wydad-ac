@@ -126,12 +126,14 @@ const config: Config = {
     },
   },
   plugins: [
-    plugin(function ({ addUtilities }) {
+    plugin(function ({ addUtilities, addVariant }) {
       addUtilities({
         '.text-balance': {
           'text-wrap': 'balance',
         },
       });
+      // Real hover only (mouse, trackpad): a tap on a phone never leaves a hover style behind
+      addVariant('can-hover', '@media (hover: hover) and (pointer: fine)');
     }),
   ],
 };

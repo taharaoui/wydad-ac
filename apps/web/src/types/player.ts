@@ -3,24 +3,18 @@ import { z } from 'zod';
 export const PositionEnum = z.enum(['goalkeeper', 'defender', 'midfielder', 'forward']);
 export type Position = z.infer<typeof PositionEnum>;
 
+/** First-team player, from the Supabase table first_team_players */
 export const PlayerSchema = z.object({
   id: z.string(),
   name: z.string(),
-  short_name: z.string(),
-  number: z.number().nullable(),
+  number: z.number().int(),
   position: PositionEnum,
-  nationality: z.string(),
-  date_of_birth: z.string(), // YYYY-MM-DD
-  height_cm: z.number().optional(),
-  photo_url: z.string().optional(),
-  stats: z.object({
-    appearances: z.number(),
-    goals: z.number(),
-    assists: z.number(),
-    yellow_cards: z.number(),
-    red_cards: z.number(),
-    minutes_played: z.number(),
-    clean_sheets: z.number().optional(), // goalkeepers only
-  }).optional(),
+  /** As the club writes them ("El Mehdi" / "Benabid"); null until the database has the columns */
+  first_name: z.string().nullable(),
+  last_name: z.string().nullable(),
+  /** Lettering on the back of the shirt, when set ("EL HASSOUNI") */
+  jersey_name: z.string().nullable(),
+  /** Shirt mockup (site path or URL), when there is one */
+  jersey_image_url: z.string().nullable(),
 });
 export type Player = z.infer<typeof PlayerSchema>;

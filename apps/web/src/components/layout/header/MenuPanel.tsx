@@ -3,15 +3,15 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
-import { MEMBER_AREA_URL, SIGN_IN_URL, type MenuNode } from '@/lib/navigation-config';
-import { ChevronRightIcon, CloseIcon, UserIcon } from './icons';
+import type { MenuNode } from '@/lib/navigation-config';
+import { ChevronRightIcon, CloseIcon } from './icons';
 import { LanguageSwitch } from './LanguageSwitch';
 import { SmartLink } from './SmartLink';
 import { useFocusTrap } from './useFocusTrap';
 
 const PANEL_ID = 'menu-level';
-/** Width of each column on lg+ */
-const COL = 'lg:w-[460px]';
+/** Width of each column on lg+: two columns stay well under half of a laptop screen */
+const COL = 'lg:w-[380px]';
 
 /** Children of the node reached by following `path` from the root */
 function nodesAt(menu: MenuNode[], path: string[]): MenuNode[] {
@@ -126,7 +126,7 @@ export function MenuPanel({ menu, open, onClose, trigger }: { menu: MenuNode[]; 
         }`}
       >
         {/* Main column */}
-        <div className={`flex h-full w-screen max-w-full flex-col bg-white text-wydad-charcoal sm:w-[460px] ${COL}`}>
+        <div className={`flex h-full w-screen max-w-full flex-col bg-white text-wydad-charcoal sm:w-[420px] ${COL}`}>
           <div className="flex h-20 shrink-0 items-center gap-6 px-5 sm:h-24 sm:px-8">
             <button
               type="button"
@@ -158,21 +158,9 @@ export function MenuPanel({ menu, open, onClose, trigger }: { menu: MenuNode[]; 
             )}
           </div>
 
-          {/* Account, language, theme */}
+          {/* Language */}
           <div className="shrink-0 border-t border-black/[0.08] px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-8">
-            <div className="flex items-center gap-3">
-              <SmartLink href={SIGN_IN_URL} onClick={onClose} className="flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-wydad-logo">
-                <UserIcon size={18} />
-                {t('sign_in')}
-              </SmartLink>
-              <span className="h-5 w-px bg-black/10" aria-hidden />
-              <SmartLink href={MEMBER_AREA_URL} onClick={onClose} className="flex min-h-11 items-center text-sm font-semibold hover:text-wydad-logo">
-                {t('member_area')}
-              </SmartLink>
-            </div>
-            <div className="mt-3">
-              <LanguageSwitch onSwitch={onClose} />
-            </div>
+            <LanguageSwitch onSwitch={onClose} />
           </div>
         </div>
 

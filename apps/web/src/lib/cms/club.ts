@@ -38,7 +38,6 @@ export interface GalleryImage {
 
 const BUNDLED_GALLERIES: Record<string, GalleryImage[]> = {
   'staff-first-team': STAFF_PHOTOS,
-  'swimming-archives': (getSection('swimming')?.gallery?.images ?? []).map((src) => ({ src })),
 };
 
 /** Photos of a published gallery, in order (empty when the gallery is a draft or doesn't exist) */
@@ -145,6 +144,41 @@ export async function getCmsPlayerPhotos(externalIds: string[]): Promise<Record<
   return cmsRead('players/photos', {} as Record<string, string>, async (db) => {
     const rows = unwrap(await db.from('players').select('external_id, photo_url').in('external_id', externalIds).not('photo_url', 'is', null)) ?? [];
     return Object.fromEntries(rows.map((r) => [r.external_id!, r.photo_url!]));
+  });
+}
+
+// ── Squads entered in the CMS (teams TheStatsAPI doesn't cover: Espoirs, basketball) ──
+
+export interface CmsPlayer {
+  id: string;
+  name: string;
+  name_ar?: string;
+  number: number | null;
+  /** Position key (goalkeeper…, point_guard…), null when not given */
+  position: string | null;
+  photo?: string;
+}
+
+/** Published players of a sport, or of one team by slug, in the order set in the CMS */
+export async function getCmsSquad(filter: { sport: Tables<'players'>['sport'] } | { team: string }): Promise<CmsPlayer[]> {
+  return cmsRead('players', [] as CmsPlayer[], async (db) => {
+    let query = db.from('players').select('id, name, name_ar, number, position, photo_url').order('sort').order('name');
+    if ('team' in filter) {
+      const team = unwrap(await db.from('teams').select('id').eq('slug', filter.team).maybeSingle());
+      if (!team) return [];
+      query = query.eq('team_id', team.id);
+    } else {
+      query = query.eq('sport', filter.sport);
+    }
+    const rows = unwrap(await query) ?? [];
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      name_ar: r.name_ar ?? undefined,
+      number: r.number,
+      position: r.position,
+      photo: r.photo_url ?? undefined,
+    }));
   });
 }
 

@@ -4,6 +4,7 @@ import * as goalApi from './goal-api';
 /**
  * Football data provider, chosen by FOOTBALL_DATA_PROVIDER: "thestatsapi" (default) or "goal"
  * (Goal API, needs GOAL_API_KEY). Both return the same shapes, so services and pages don't change.
+ * Fixtures, results, lineups and standings only: the first-team squad is read from Supabase.
  */
 export const PROVIDER = process.env.FOOTBALL_DATA_PROVIDER === 'goal' ? 'goal' : 'thestatsapi';
 const p = PROVIDER === 'goal' ? goalApi : statsApi;
@@ -15,8 +16,6 @@ export type {
   MappedStandingRow,
   MappedLineup,
   MappedPlayerMatchStats,
-  MappedPlayer,
-  MappedPlayerStats,
 } from './stats-api';
 
 export const IS_MOCK = p.IS_MOCK;
@@ -32,8 +31,5 @@ export const fetchMatchStats = (matchId: string) => p.fetchMatchStats(matchId);
 export const fetchMatchLineups = (matchId: string) => p.fetchMatchLineups(matchId);
 export const fetchMatchPlayerStats = (matchId: string) => p.fetchMatchPlayerStats(matchId);
 export const fetchStandings = () => p.fetchStandings();
-export const fetchSquad = (teamId?: string) => p.fetchSquad(teamId);
-export const fetchPlayer = (playerId: string) => p.fetchPlayer(playerId);
 /** Referee of a match when the provider publishes it (Goal API) */
 export const fetchMatchReferee = (matchId: string): Promise<string | null> => (PROVIDER === 'goal' ? goalApi.fetchMatchReferee(matchId) : Promise.resolve(null));
-export const fetchPlayerStats = (playerId: string, seasonId?: string) => p.fetchPlayerStats(playerId, seasonId);

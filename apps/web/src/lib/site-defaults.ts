@@ -1,5 +1,5 @@
 import { TICKETS_PAGE } from './links';
-import { ACADEMY_URL, BRAND_URL, MEMBER_AREA_URL, STORE_URL, type NavLink } from './navigation-config';
+import { ACADEMY_URL, BRAND_URL, STORE_URL, type NavLink } from './navigation-config';
 
 /**
  * Site-wide content bundled with the site: used until the Supabase CMS is live, and imported
@@ -37,14 +37,12 @@ export const FOOTER_CLUB_LINKS: NavLink[] = [
   { key: 'football', href: '/team' },
   { key: 'basketball', href: '/basketball' },
   { key: 'wydad_tv', href: '/wydad-tv' },
-  { key: 'wydad_live', href: '/live' },
   { key: 'club', href: '/club' },
   { key: 'fans', href: '/fans' },
   { key: 'academy', href: ACADEMY_URL },
 ];
 
 export const FOOTER_SERVICE_LINKS: NavLink[] = [
-  { key: 'member_area', href: MEMBER_AREA_URL },
   { key: 'tickets', href: TICKETS_PAGE },
   { key: 'store', href: STORE_URL },
   { key: 'brand', href: BRAND_URL },
@@ -55,5 +53,8 @@ export const FOOTER_SERVICE_LINKS: NavLink[] = [
 ];
 
 /** Home page sections in their default order (home_sections in the CMS) */
-export const HOME_SECTION_KEYS = ['fixtures', 'news', 'standings', 'brand', 'newsletter', 'instagram'] as const;
+export const HOME_SECTION_KEYS = ['fixtures', 'news', 'teams', 'standings', 'brand', 'instagram', 'newsletter'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+
+/** Slug of the CMS team that holds the Espoirs (U23) players (teams table) */
+export const ESPOIRS_TEAM_SLUG = 'wydad-espoirs';

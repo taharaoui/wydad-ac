@@ -12,9 +12,6 @@ export const STORE_URL = process.env.NEXT_PUBLIC_STORE_URL || '/coming-soon/stor
 export const ACADEMY_URL = process.env.NEXT_PUBLIC_ACADEMY_URL || '/sections/academy';
 /** The header's Shop button opens the jersey store */
 export const SHOP_URL = STORE_URL;
-/** Login and member area share the account page until authentication ships */
-export const SIGN_IN_URL = '/profile';
-export const MEMBER_AREA_URL = process.env.NEXT_PUBLIC_MEMBER_AREA_URL || '/profile';
 export const YOUTUBE_URL = 'https://www.youtube.com/@WACofficiel';
 
 export interface NavLink {
@@ -39,21 +36,17 @@ export const isExternal = (href: string) => /^https?:\/\//.test(href);
 export const BAR_LINKS: NavLink[] = [
   { key: 'news', href: '/news' },
   { key: 'wydad_tv', href: '/wydad-tv' },
-  { key: 'wydad_live', href: '/live' },
 ];
 
-/** Account and commerce links (for search; the bar renders them itself) */
+/** Commerce links (for search; the bar renders them itself) */
 export const SERVICE_LINKS: NavLink[] = [
-  { key: 'sign_in', href: SIGN_IN_URL },
-  { key: 'member_area', href: MEMBER_AREA_URL },
   { key: 'tickets', href: TICKETS_PAGE },
 ];
 
 /**
- * The club's sports sections (French Wikipedia, "Wydad Athletic Club": basketball, football,
- * boxing, fencing), plus swimming (with water polo), handball and table tennis as confirmed by the
- * club. Sections fed by their Instagram account live at /sections/{key} (lib/sections.ts); the
- * rest go to /coming-soon.
+ * The club's teams on this site: football (first team, Espoirs, women's team) and basketball. The
+ * other sports are on feature/other-sports. Women's football lives at /sections/women, fed by its
+ * Instagram account (lib/sections.ts).
  */
 export const SECTIONS: MenuNode[] = [
   {
@@ -74,6 +67,7 @@ export const SECTIONS: MenuNode[] = [
         key: 'espoirs',
         children: [
           { key: 'squad', href: '/team/espoirs' },
+          { key: 'staff', href: '/team/espoirs/staff' },
           { key: 'fixtures_results', href: '/team/espoirs/fixtures' },
         ],
       },
@@ -90,17 +84,6 @@ export const SECTIONS: MenuNode[] = [
       { key: 'honours_football', href: '/basketball/honours' },
     ],
   },
-  {
-    key: 'swimming',
-    children: [
-      { key: 'swimming_section', href: '/sections/swimming' },
-      { key: 'water_polo', href: '/coming-soon/water-polo' },
-    ],
-  },
-  { key: 'handball', href: '/sections/handball' },
-  { key: 'boxing', href: '/sections/boxing' },
-  { key: 'fencing', href: '/sections/fencing' },
-  { key: 'table_tennis', href: '/coming-soon/table-tennis' },
 ];
 
 /** Side menu (all sizes), after psg.fr: main list, then levels in a grey panel beside it */
@@ -127,9 +110,6 @@ export const MENU: MenuNode[] = [
     key: 'fans',
     children: [
       { key: 'gold_membership', href: '/gold-membership' },
-      { key: 'wydad_live', href: '/live' },
-      { key: 'ultras', href: '/fans#ultras' },
-      { key: 'historic_members', href: '/fans#historic-members' },
       { key: 'community_hub', href: '/community' },
       { key: 'quiz', href: '/quiz' },
       { key: 'newsletter', href: '/newsletter' },

@@ -224,6 +224,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      first_team_players: {
+        Row: {
+          id: string;
+          season: string;
+          shirt_number: number;
+          full_name: string;
+          jersey_name: string | null;
+          position: string;
+          jersey_image_url: string | null;
+          is_active: boolean;
+          created_at: string;
+          first_name: string;
+          last_name: string;
+        };
+        Insert: {
+          id?: string;
+          season: string;
+          shirt_number: number;
+          full_name: string;
+          jersey_name?: string | null;
+          position: string;
+          jersey_image_url?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          first_name: string;
+          last_name: string;
+        };
+        Update: {
+          id?: string;
+          season?: string;
+          shirt_number?: number;
+          full_name?: string;
+          jersey_name?: string | null;
+          position?: string;
+          jersey_image_url?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          first_name?: string;
+          last_name?: string;
+        };
+        Relationships: [];
+      };
       galleries: {
         Row: {
           id: string;

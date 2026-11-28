@@ -17,7 +17,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const [t, settings] = await Promise.all([getTranslations({ locale, namespace: 'common' }), getSiteSettings(locale)]);
+  const [t, tHome, settings] = await Promise.all([
+    getTranslations({ locale, namespace: 'common' }),
+    getTranslations({ locale, namespace: 'home' }),
+    getSiteSettings(locale),
+  ]);
+  const description = settings.seoDescription ?? tHome('hero_subtitle');
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -25,7 +30,16 @@ export async function generateMetadata({
       template: `%s | ${t('club_name')}`,
       default: settings.seoTitle ?? t('club_name'),
     },
-    description: settings.seoDescription ?? t('club_name'),
+    description,
+    // Pages that set their own image (articles, videos, Bounou) replace this one
+    openGraph: {
+      type: 'website',
+      siteName: t('club_name'),
+      locale: locale === 'ar' ? 'ar_MA' : locale === 'fr' ? 'fr_MA' : 'en_GB',
+      description,
+      images: [{ url: '/images/og-default.jpg', width: 1200, height: 630, alt: t('club_name') }],
+    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 

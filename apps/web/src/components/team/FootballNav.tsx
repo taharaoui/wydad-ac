@@ -15,6 +15,7 @@ const TABS: Record<Sport, { key: FootballTab; href: string }[]> = {
   ],
   espoirs: [
     { key: 'squad', href: '/team/espoirs' },
+    { key: 'staff', href: '/team/espoirs/staff' },
     { key: 'fixtures', href: '/team/espoirs/fixtures' },
   ],
   basketball: [
@@ -26,33 +27,36 @@ const TABS: Record<Sport, { key: FootballTab; href: string }[]> = {
   ],
 };
 
-/** Section sub-navigation (psg.fr style): squad, staff, fixtures, standings, honours, per sport. */
+/** The three teams the club presents, each with its own pages */
+const TEAMS: { sport: Sport; href: string }[] = [
+  { sport: 'football', href: '/team' },
+  { sport: 'espoirs', href: '/team/espoirs' },
+  { sport: 'basketball', href: '/basketball' },
+];
+
+/** Section sub-navigation (psg.fr style): team switch, then squad, staff, fixtures, standings, honours. */
 export function FootballNav({ active, sport = 'football' }: { active: FootballTab; sport?: Sport }) {
   const t = useTranslations('football');
   // Espoirs share the football labels
   const tSport = useTranslations(sport === 'basketball' ? 'basketball' : 'football');
+  const tBasket = useTranslations('basketball');
   return (
     <div className="border-b border-border bg-surface-secondary/60">
       <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
-        {sport === 'basketball' ? (
-          <p className="font-condensed text-sm font-bold uppercase italic tracking-wide text-fg-muted rtl:not-italic">{tSport('section')}</p>
-        ) : (
-          // Men's football: first team or Espoirs (U23)
-          <div role="group" aria-label={t('team_choice')} className="flex gap-2">
-            {(['football', 'espoirs'] as const).map((team) => (
-              <Link
-                key={team}
-                href={team === 'football' ? '/team' : '/team/espoirs'}
-                aria-current={team === sport ? 'true' : undefined}
-                className={`rounded-full px-3 py-1 font-condensed text-sm font-bold uppercase tracking-wide transition-colors ${
-                  team === sport ? 'bg-wydad-logo text-white' : 'bg-surface text-fg-secondary ring-1 ring-border hover:text-fg'
-                }`}
-              >
-                {t(team === 'football' ? 'first_team' : 'espoirs')}
-              </Link>
-            ))}
-          </div>
-        )}
+        <div role="group" aria-label={t('team_choice')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+          {TEAMS.map((team) => (
+            <Link
+              key={team.sport}
+              href={team.href}
+              aria-current={team.sport === sport ? 'true' : undefined}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-condensed text-sm font-bold uppercase tracking-wide transition-colors ${
+                team.sport === sport ? 'bg-wydad-logo text-white' : 'bg-surface text-fg-secondary ring-1 ring-border hover:text-fg'
+              }`}
+            >
+              {team.sport === 'basketball' ? tBasket('section') : t(team.sport === 'football' ? 'first_team' : 'espoirs')}
+            </Link>
+          ))}
+        </div>
         <nav aria-label={tSport('section')} className="no-scrollbar -mx-4 mt-1 overflow-x-auto px-4">
           <ul className="flex gap-6 sm:gap-10">
             {TABS[sport].map((tab) => {

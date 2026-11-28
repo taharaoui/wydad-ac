@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { TICKETS_PAGE } from '@/lib/links';
-import { BRAND_URL, SIGN_IN_URL, isActive } from '@/lib/navigation-config';
-import { MenuIcon, SearchIcon, TicketIcon, UserIcon } from './icons';
+import { BRAND_URL, isActive } from '@/lib/navigation-config';
+import { MenuIcon, SearchIcon, TicketIcon } from './icons';
 import { LanguageSelector } from './LanguageSelector';
 import { MenuPanel } from './MenuPanel';
 import { SearchDialog } from './SearchDialog';
@@ -126,10 +126,6 @@ export function SiteHeader({ data }: { data: HeaderData }) {
                   >
                     <SearchIcon size={21} />
                   </button>
-                  <SmartLink href={SIGN_IN_URL} className={`${pill} hidden text-white hover:bg-white/10 lg:flex`}>
-                    <UserIcon size={20} />
-                    {t('sign_in')}
-                  </SmartLink>
                   <SmartLink href={TICKETS_PAGE} className={`${pill} bg-white text-wydad-logo hover:bg-white/90`}>
                     <TicketIcon size={18} className="sm:hidden" />
                     <span className="sr-only sm:not-sr-only">{t('tickets')}</span>

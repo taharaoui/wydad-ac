@@ -3,6 +3,19 @@ import { STATUS_OPTIONS, type FieldDef, type Option, type ResourceDef } from './
 const KEBAB = '^[a-z0-9]+(-[a-z0-9]+)*$';
 const KEBAB_MSG = 'Minuscules, chiffres et tirets uniquement (ex. victoire-face-au-raja)';
 
+/** Player positions: the public pages translate these keys */
+const POSITIONS: Option[] = [
+  { value: 'goalkeeper', label: 'Football – Gardien' },
+  { value: 'defender', label: 'Football – Défenseur' },
+  { value: 'midfielder', label: 'Football – Milieu' },
+  { value: 'forward', label: 'Football – Attaquant' },
+  { value: 'point_guard', label: 'Basket – Meneur' },
+  { value: 'shooting_guard', label: 'Basket – Arrière' },
+  { value: 'small_forward', label: 'Basket – Ailier' },
+  { value: 'power_forward', label: 'Basket – Ailier fort' },
+  { value: 'center', label: 'Basket – Pivot' },
+];
+
 const SPORTS: Option[] = [
   { value: 'football', label: 'Football' },
   { value: 'basketball', label: 'Basket-ball' },
@@ -231,7 +244,7 @@ export const RESOURCES: ResourceDef[] = [
     label: 'Joueurs',
     singular: 'joueur',
     description:
-      'Effectifs non couverts par TheStatsAPI (basket, sections) et photos des joueurs de football : indiquez l’identifiant TheStatsAPI (pl_…) pour remplacer la photo d’un joueur de l’équipe première.',
+      'Effectifs non couverts par TheStatsAPI (basket, Espoirs U23, sections) et photos des joueurs de football : indiquez l’identifiant TheStatsAPI (pl_…) pour remplacer la photo d’un joueur de l’équipe première. Un joueur des Espoirs se rattache à l’équipe « Wydad AC Espoirs (U23) ».',
     group: 'sport',
     statusFilter: true,
     search: { column: 'name' },
@@ -250,7 +263,7 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'team_id', label: 'Équipe', type: 'relation', relation: { table: 'teams', labelColumn: 'name' }, half: true },
       { name: 'external_id', label: 'Identifiant TheStatsAPI', type: 'text', half: true, pattern: '^pl_[0-9]+$', patternMessage: 'Format pl_123456', help: 'Pour un joueur de football suivi par TheStatsAPI.' },
       { name: 'number', label: 'Numéro', type: 'number', min: 0, max: 99, half: true },
-      { name: 'position', label: 'Poste', type: 'text', half: true, max: 60 },
+      { name: 'position', label: 'Poste', type: 'select', options: POSITIONS, half: true },
       { name: 'birth_date', label: 'Date de naissance', type: 'date', half: true },
       { name: 'nationality', label: 'Nationalité', type: 'l10n' },
       { name: 'photo_url', label: 'Photo', type: 'image', bucket: 'people' },

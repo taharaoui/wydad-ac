@@ -1,12 +1,11 @@
 import { clubCrestUrl, clubName, isWydad } from '@/lib/clubs';
+import type { Position } from '@/types';
 import type {
   MappedLineup,
   MappedMatch,
   MappedMatchEvent,
   MappedMatchStats,
-  MappedPlayer,
   MappedPlayerMatchStats,
-  MappedPlayerStats,
   MappedStandingRow,
   MappedStatRow,
 } from '@/lib/stats-api';
@@ -18,6 +17,8 @@ import type {
  *
  * Team ids are translated to the TheStatsAPI ids the site already knows (crests, short names,
  * highlights lookup), so nothing downstream changes.
+ *
+ * Players are not read from here: the first-team squad lives in Supabase (first_team_players).
  */
 const API_KEY = process.env.GOAL_API_KEY;
 const BASE = 'https://api.goal-api.com/v1';
@@ -125,23 +126,51 @@ function mapFixture(f: GoalFixture): MappedMatch {
   };
 }
 
-async function teamFixtures(teamId: string): Promise<GoalFixture[]> {
-  const res = await goal<{ data: GoalFixture[] }>(`/teams/${goalTeamId(teamId)}/fixtures?limit=100`, 300);
-  return res.data;
+/**
+ * A team's fixtures, newest first. Without dates the API answers its 100 most recent of 400+
+ * (back to 2021); with `from`/`to` (YYYY-MM-DD) it returns that window, read page by page.
+ */
+async function teamFixtures(teamId: string, window?: { from: string; to: string }): Promise<GoalFixture[]> {
+  const base = `/teams/${goalTeamId(teamId)}/fixtures?limit=100${window ? `&from=${window.from}&to=${window.to}` : ''}`;
+  const all: GoalFixture[] = [];
+  for (let offset = 0; offset < (window ? 500 : 100); offset += 100) {
+    const res = await goal<{ data: GoalFixture[]; pagination?: { hasMore?: boolean } }>(`${base}&offset=${offset}`, 300);
+    all.push(...res.data);
+    if (!res.pagination?.hasMore) break;
+  }
+  return all;
+}
+
+/** A Botola season ("2026/2027") runs from July to June */
+function seasonWindow(seasonId: string) {
+  const start = Number(seasonId.slice(0, 4));
+  return { from: `${start}-07-01`, to: `${start + 1}-06-30` };
 }
 
 /** Botola seasons, most recent first ("2026/2027", "2025/2026") */
 export async function getSeasonIds(count: number): Promise<string[]> {
-  const fixtures = await teamFixtures(WYDAD);
-  return [...new Set(fixtures.filter((f) => /botola/i.test(f.leagueName)).map((f) => f.leagueYear))].sort().reverse().slice(0, count);
+  const current = await getCurrentSeasonId();
+  const start = Number(current.slice(0, 4));
+  return Array.from({ length: count }, (_, i) => `${start - i}/${start - i + 1}`);
 }
 
+/** The season the league is in, as Goal API states it; else the one starting this July */
 export async function getCurrentSeasonId(): Promise<string> {
-  return (await getSeasonIds(1))[0] ?? '2026/2027';
+  try {
+    const league = await goal<{ data: { season?: string } }>(`/leagues/${BOTOLA}`, 3600);
+    if (/^\d{4}\/\d{4}$/.test(league.data.season ?? '')) return league.data.season!;
+  } catch {
+    // fall through
+  }
+  const now = new Date();
+  const start = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  return `${start}/${start + 1}`;
 }
 
 export async function fetchMatches(options?: { teamId?: string; status?: string; limit?: number; sort?: string; dateFrom?: string; dateTo?: string }): Promise<MappedMatch[]> {
-  const fixtures = (await teamFixtures(options?.teamId ?? WYDAD)).map(mapFixture);
+  // A date range is asked of the API itself, so it isn't limited to the 100 latest fixtures
+  const window = options?.dateFrom || options?.dateTo ? { from: options.dateFrom ?? '2000-01-01', to: options.dateTo ?? '2100-12-31' } : undefined;
+  const fixtures = (await teamFixtures(options?.teamId ?? WYDAD, window)).map(mapFixture);
   const ascending = options?.sort === 'utc_date';
   return fixtures
     .filter((m) => !options?.status || m.status === options.status)
@@ -151,9 +180,9 @@ export async function fetchMatches(options?: { teamId?: string; status?: string;
     .slice(0, options?.limit ?? 20);
 }
 
-/** Wydad's Botola matches of a season (season = "2026/2027") */
+/** Wydad's Botola matches of a season (season = "2026/2027"), all of them whatever their number */
 export async function fetchSeasonMatches(seasonId: string): Promise<MappedMatch[]> {
-  const fixtures = await teamFixtures(WYDAD);
+  const fixtures = await teamFixtures(WYDAD, seasonWindow(seasonId));
   return fixtures
     .filter((f) => /botola/i.test(f.leagueName) && f.leagueYear === seasonId)
     .map(mapFixture)
@@ -307,10 +336,10 @@ interface GoalLineupPlayer {
   playerPosition?: string | null;
 }
 
-const POSITION: Record<string, MappedPlayer['position']> = { goalkeepers: 'goalkeeper', defenders: 'defender', midfielders: 'midfielder', forwards: 'forward' };
+const POSITION: Record<string, Position> = { goalkeepers: 'goalkeeper', defenders: 'defender', midfielders: 'midfielder', forwards: 'forward' };
 
 /** Position from the player's role, else from his slot in the formation (1 = keeper) */
-function positionOf(p: GoalLineupPlayer, formation: string): MappedPlayer['position'] {
+function positionOf(p: GoalLineupPlayer, formation: string): Position {
   const known = POSITION[(p.playerPosition ?? '').toLowerCase()];
   if (known) return known;
   const slot = parseInt(p.lineupPosition, 10);
@@ -404,74 +433,4 @@ export async function fetchStandings(): Promise<MappedStandingRow[]> {
       };
     })
     .sort((a, b) => a.position - b.position);
-}
-
-// ── Players ──
-
-interface GoalPlayer {
-  id: string;
-  name: string;
-  image: string | null;
-  number: string | null;
-  type: string | null;
-  birthdate: string | null;
-  country: string | null;
-  isActive: boolean;
-  matchPlayed?: string | null;
-  goals?: string | null;
-  assists?: string | null;
-  yellowCards?: string | null;
-  redCards?: string | null;
-  minutes?: string | null;
-  rating?: string | null;
-}
-
-function mapPlayer(p: GoalPlayer): MappedPlayer {
-  return {
-    id: p.id,
-    name: p.name,
-    short_name: p.name,
-    number: num(p.number) || null,
-    position: POSITION[(p.type ?? '').toLowerCase()] ?? 'midfielder',
-    nationality: p.country ?? '',
-    date_of_birth: p.birthdate ?? '',
-    photo_url: p.image ?? undefined,
-  };
-}
-
-async function squadRaw(teamId: string): Promise<GoalPlayer[]> {
-  // No Espoirs team on Goal API
-  if (teamId === ESPOIR_TEAM_ID) return [];
-  const res = await goal<{ data: GoalPlayer[] }>(`/teams/${goalTeamId(teamId)}/players`, 3600);
-  // Players without a role are former or unconfirmed squad members
-  return res.data.filter((p) => p.isActive && p.type);
-}
-
-export async function fetchSquad(teamId: string = WYDAD): Promise<MappedPlayer[]> {
-  return (await squadRaw(teamId)).map(mapPlayer);
-}
-
-export async function fetchPlayer(playerId: string): Promise<MappedPlayer | null> {
-  try {
-    return mapPlayer((await goal<{ data: GoalPlayer }>(`/players/${playerId}`, 3600)).data);
-  } catch {
-    return null;
-  }
-}
-
-export async function fetchPlayerStats(playerId: string): Promise<MappedPlayerStats | null> {
-  try {
-    const p = (await goal<{ data: GoalPlayer }>(`/players/${playerId}`, 3600)).data;
-    return {
-      appearances: num(p.matchPlayed) ?? 0,
-      goals: num(p.goals) ?? 0,
-      assists: num(p.assists) ?? 0,
-      yellow_cards: num(p.yellowCards) ?? 0,
-      red_cards: num(p.redCards) ?? 0,
-      minutes_played: num(p.minutes) ?? 0,
-      rating: num(p.rating) ?? undefined,
-    };
-  } catch {
-    return null;
-  }
 }

@@ -1,11 +1,14 @@
 import { getTranslations } from 'next-intl/server';
 import { NewsletterForm } from './NewsletterForm';
 
-/** Red signup band for the home page (and other pages) */
+/**
+ * Signup band for the home page, in a deep Wydad red: about 20 to 25% darker than the crest red
+ * (#D9292F), with a subtle diagonal gradient.
+ */
 export async function NewsletterBand({ locale, source, title }: { locale: string; source: string; title?: string }) {
   const t = await getTranslations({ locale, namespace: 'home' });
   return (
-    <section aria-labelledby="nl-band" className="relative overflow-hidden rounded-2xl bg-wydad-logo px-6 py-10 text-white sm:px-10 sm:py-12">
+    <section aria-labelledby="nl-band" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#AE2126_0%,#A61F24_55%,#9C1D22_100%)] px-6 py-10 text-white sm:px-10 sm:py-12">
       <div className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden />
       <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>

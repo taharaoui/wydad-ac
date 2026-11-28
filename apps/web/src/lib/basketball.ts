@@ -59,7 +59,7 @@ export interface BasketballPlayer {
   id: string;
   name: string;
   number: number | null;
-  position: BasketballPosition;
+  position: BasketballPosition | null;
   photo?: string;
 }
 

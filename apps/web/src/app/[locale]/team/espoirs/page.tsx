@@ -1,9 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { getEspoirSquad } from '@/services/players';
-import { getPlayerPhotos } from '@/lib/player-photos';
-import { getCmsPlayerPhotos } from '@/lib/cms/club';
+import { getCmsSquad } from '@/lib/cms/club';
+import { ESPOIRS_TEAM_SLUG } from '@/lib/site-defaults';
 import { FootballNav } from '@/components/team/FootballNav';
-import { SquadGrid } from '@/components/team/SquadGrid';
+import { SquadGrid, type SquadPlayer } from '@/components/team/SquadGrid';
+import type { Position } from '@/types';
 import { PendingNotice } from '@/components/basketball/SectionPage';
 
 const POSITION_ORDER = ['goalkeeper', 'defender', 'midfielder', 'forward'] as const;
@@ -14,19 +14,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: `${t('squad')} · ${t('espoirs')}` };
 }
 
-/** Wydad AC Espoir (U23) squad, from TheStatsAPI */
+/** Wydad AC Espoir (U23) squad: the players entered in the CMS (no data feed covers the U23) */
 export default async function EspoirsSquadPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'football' });
 
-  const squad = await getEspoirSquad();
-  const ids = squad.map((p) => p.id);
-  // Photos set in the CMS win over the files in public/assets/players
-  const photos = { ...getPlayerPhotos(ids), ...(await getCmsPlayerPhotos(ids)) };
-  const players = [...squad]
-    .sort((a, b) => POSITION_ORDER.indexOf(a.position) - POSITION_ORDER.indexOf(b.position) || (a.number ?? 999) - (b.number ?? 999))
-    .map((p) => ({ id: p.id, name: p.name, number: p.number, position: p.position, photo: photos[p.id] ?? p.photo_url }));
+  const squad: SquadPlayer[] = (await getCmsSquad({ team: ESPOIRS_TEAM_SLUG })).map((p) => ({
+    id: p.id,
+    name: locale === 'ar' && p.name_ar ? p.name_ar : p.name,
+    number: p.number,
+    position: (POSITION_ORDER as readonly string[]).includes(p.position ?? '') ? (p.position as Position) : null,
+    photo: p.photo,
+    profile: false,
+  }));
+  const rank = (p: SquadPlayer) => (p.position ? POSITION_ORDER.indexOf(p.position) : POSITION_ORDER.length);
+  const players = squad.sort((a, b) => rank(a) - rank(b) || (a.number ?? 999) - (b.number ?? 999));
 
   return (
     <div>

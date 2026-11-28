@@ -1,4 +1,4 @@
-import type { Match, StandingRow, Player, NewsArticle, Lineup } from '@/types';
+import type { Match, StandingRow, NewsArticle, Lineup } from '@/types';
 
 // ── Teams ──
 export const WYDAD = {
@@ -161,18 +161,6 @@ export const mockStandings: StandingRow[] = [
   { position: 6, team: BOTOLA_TEAMS.fus, played: 8, won: 3, drawn: 3, lost: 2, goals_for: 8, goals_against: 7, goal_difference: 1, points: 12, form: ['D', 'W', 'D', 'L', 'W'] },
   { position: 7, team: BOTOLA_TEAMS.dhj, played: 8, won: 3, drawn: 2, lost: 3, goals_for: 7, goals_against: 8, goal_difference: -1, points: 11, form: ['L', 'W', 'W', 'D', 'L'] },
   { position: 8, team: BOTOLA_TEAMS.ocs, played: 8, won: 2, drawn: 4, lost: 2, goals_for: 6, goals_against: 6, goal_difference: 0, points: 10, form: ['D', 'D', 'W', 'L', 'D'] },
-];
-
-// ── Mock Players ──
-export const mockPlayers: Player[] = [
-  { id: 'p1', name: 'أحمد رضا التقنوتي', short_name: 'التقنوتي', number: 1, position: 'goalkeeper', nationality: 'المغرب', date_of_birth: '1993-05-17', height_cm: 190, stats: { appearances: 8, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0, minutes_played: 720, clean_sheets: 4 } },
-  { id: 'p2', name: 'يحيى عطية الله', short_name: 'عطية الله', number: 3, position: 'defender', nationality: 'المغرب', date_of_birth: '1995-03-02', height_cm: 178, stats: { appearances: 7, goals: 0, assists: 2, yellow_cards: 1, red_cards: 0, minutes_played: 630 } },
-  { id: 'p3', name: 'مصطفى بابادي', short_name: 'بابادي', number: 4, position: 'defender', nationality: 'المغرب', date_of_birth: '1997-11-22', height_cm: 185, stats: { appearances: 8, goals: 1, assists: 0, yellow_cards: 2, red_cards: 0, minutes_played: 720 } },
-  { id: 'p4', name: 'أيمن الحسوني', short_name: 'الحسوني', number: 7, position: 'midfielder', nationality: 'المغرب', date_of_birth: '1998-06-15', height_cm: 175, stats: { appearances: 8, goals: 4, assists: 3, yellow_cards: 1, red_cards: 0, minutes_played: 690 } },
-  { id: 'p5', name: 'جلال الداودي', short_name: 'الداودي', number: 9, position: 'forward', nationality: 'المغرب', date_of_birth: '1999-01-10', height_cm: 182, stats: { appearances: 8, goals: 6, assists: 1, yellow_cards: 0, red_cards: 0, minutes_played: 700 } },
-  { id: 'p6', name: 'سيدي بوزيد', short_name: 'بوزيد', number: 5, position: 'midfielder', nationality: 'المغرب', date_of_birth: '1996-09-03', height_cm: 180, stats: { appearances: 7, goals: 1, assists: 2, yellow_cards: 3, red_cards: 0, minutes_played: 600 } },
-  { id: 'p7', name: 'أنس الزنيتي', short_name: 'الزنيتي', number: 16, position: 'goalkeeper', nationality: 'المغرب', date_of_birth: '1988-10-28', height_cm: 188, stats: { appearances: 0, goals: 0, assists: 0, yellow_cards: 0, red_cards: 0, minutes_played: 0, clean_sheets: 0 } },
-  { id: 'p8', name: 'عادل الطاعولي', short_name: 'الطاعولي', number: 11, position: 'forward', nationality: 'المغرب', date_of_birth: '2000-04-20', height_cm: 176, stats: { appearances: 6, goals: 2, assists: 3, yellow_cards: 0, red_cards: 0, minutes_played: 480 } },
 ];
 
 // ── Mock News ──

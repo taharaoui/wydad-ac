@@ -8,18 +8,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('title') };
 }
 
-type Block = { id: string; key: 'podcasts' | 'ultras' | 'historic_members' | 'community'; live: boolean; href?: string };
+type Block = { id: string; key: 'community'; live: boolean; href?: string };
 
-/** Fans hub: podcasts, ultras, historic season-ticket holders and the community server. */
+/** Fans hub: the community server. */
 export default async function FansPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'fans' });
 
   const blocks: Block[] = [
-    { id: 'podcasts', key: 'podcasts', live: true, href: '/live' },
-    { id: 'ultras', key: 'ultras', live: true },
-    { id: 'historic-members', key: 'historic_members', live: false },
     { id: 'community', key: 'community', live: true, href: '/community' },
   ];
 
@@ -62,13 +59,8 @@ export default async function FansPage({ params }: { params: Promise<{ locale: s
             key={b.id}
             id={b.id}
             aria-labelledby={`${b.id}-title`}
-            className={`relative flex scroll-mt-28 flex-col overflow-hidden rounded-2xl p-7 sm:p-9 ${
-              b.key === 'ultras' ? 'bg-wydad-logo text-white md:row-span-1' : 'border border-border bg-surface text-fg'
-            }`}
+            className="relative flex scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-border bg-surface p-7 text-fg sm:p-9"
           >
-            {b.key === 'ultras' && (
-              <Image src="/images/wydad-crest-white.svg" alt="" width={220} height={280} className="pointer-events-none absolute -bottom-10 -end-10 h-64 w-auto opacity-10" aria-hidden />
-            )}
             <div className="flex items-center justify-between gap-4">
               <h2 id={`${b.id}-title`} className="font-condensed text-3xl font-extrabold uppercase italic leading-none rtl:not-italic sm:text-4xl">
                 {t(`${b.key}_title`)}
@@ -77,13 +69,13 @@ export default async function FansPage({ params }: { params: Promise<{ locale: s
                 <span className="shrink-0 rounded-full bg-wydad-red/10 px-3 py-1 font-condensed text-xs font-bold uppercase tracking-[0.12em] text-wydad-red">{t('soon')}</span>
               )}
             </div>
-            <p className={`relative mt-4 max-w-xl leading-relaxed ${b.key === 'ultras' ? 'text-white/85' : 'text-fg-secondary'}`}>{t(`${b.key}_text`)}</p>
+            <p className="relative mt-4 max-w-xl leading-relaxed text-fg-secondary">{t(`${b.key}_text`)}</p>
             {b.href && (
               <Link
                 href={b.href}
                 className="mt-6 inline-flex min-h-11 w-fit items-center rounded bg-wydad-logo px-5 font-condensed text-lg font-bold uppercase text-white hover:bg-wydad-red-hover"
               >
-                {b.key === 'podcasts' ? 'Wydad Live' : t('community_cta')}
+                {t('community_cta')}
               </Link>
             )}
           </section>

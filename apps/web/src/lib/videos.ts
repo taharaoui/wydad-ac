@@ -132,8 +132,9 @@ export function matchVideos(videos: Video[], match: { id: string; kickoff: strin
 }
 
 /** maxresdefault is 1280×720; every video has hqdefault (480×360) as a fallback. */
-export function videoThumbnail(id: string, quality: 'maxres' | 'hq' = 'maxres'): string {
-  return `https://i.ytimg.com/vi/${id}/${quality === 'maxres' ? 'maxresdefault' : 'hqdefault'}.jpg`;
+/** YouTube thumbnail: maxres (1280×720), hq (480×360, letterboxed in black) or mq (320×180, no bars, light) */
+export function videoThumbnail(id: string, quality: 'maxres' | 'hq' | 'mq' = 'maxres'): string {
+  return `https://i.ytimg.com/vi/${id}/${quality}default.jpg`;
 }
 
 export function youtubeUrl(id: string): string {

@@ -133,7 +133,7 @@ export default async function MatchesPage({
       <p className="mt-3 font-condensed text-2xl font-bold text-fg">{tFootball('season')}</p>
 
       <div className="mt-10">
-        <SeasonSchedule matches={matches} />
+        <SeasonSchedule matches={matches} played={standings.find((r) => isWydad(r.team.id))?.played} />
       </div>
 
       <div className="mt-14 grid gap-8 lg:grid-cols-3">
