@@ -8,15 +8,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('title') };
 }
 
-type Block = { id: string; key: 'community'; live: boolean; href?: string };
+type Block = { id: string; key: 'podcasts' | 'community'; live: boolean; href?: string };
 
-/** Fans hub: the community server. */
+/** Fans hub: podcasts and the community server. */
 export default async function FansPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'fans' });
 
   const blocks: Block[] = [
+    { id: 'podcasts', key: 'podcasts', live: true, href: '/live' },
     { id: 'community', key: 'community', live: true, href: '/community' },
   ];
 
@@ -75,7 +76,7 @@ export default async function FansPage({ params }: { params: Promise<{ locale: s
                 href={b.href}
                 className="mt-6 inline-flex min-h-11 w-fit items-center rounded bg-wydad-logo px-5 font-condensed text-lg font-bold uppercase text-white hover:bg-wydad-red-hover"
               >
-                {t('community_cta')}
+                {b.key === 'podcasts' ? 'Wydad Live' : t('community_cta')}
               </Link>
             )}
           </section>
