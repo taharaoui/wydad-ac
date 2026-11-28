@@ -33,6 +33,7 @@ const PAGES = [
   '/gold-membership/yassine-bounou',
   '/billetterie',
   '/brand',
+  '/boutique',
   '/sections/women',
   '/sections/academy',
 ];

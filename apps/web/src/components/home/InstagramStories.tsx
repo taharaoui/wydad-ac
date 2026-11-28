@@ -7,12 +7,25 @@ import { INSTAGRAM_URL, type InstagramPost, type InstagramProfile } from '@/lib/
 import { InstagramIcon, KindIcon, VerifiedBadge } from '@/components/ui/InstagramIcons';
 
 /** Formatted the same on server and client (Intl compact output differs between them in Arabic) */
-const millions = (n: number) => `${(n / 1_000_000).toFixed(1)} M`;
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+/** Follower count as Instagram rounds it: 2.9 M, 115 K, 28.5 K, 9 512 */
+const followers = (n: number) =>
+  n >= 1_000_000
+    ? `${(n / 1_000_000).toFixed(1)} M`
+    : n >= 100_000
+      ? `${Math.floor(n / 1_000)} K`
+      : n >= 10_000
+        ? `${(Math.floor(n / 100) / 10).toFixed(1)} K`
+        : thousands(n);
 
-/** iPhone with the club's Instagram profile on screen: header, stats, Follow, posts grid. */
-function PhoneMockup({ profile, posts }: { profile: InstagramProfile; posts: InstagramPost[] }) {
+/** The club's account, unless the rail shows another one */
+const CLUB_BIO = 'Casablanca · 1937 · #DimaWydad';
+
+/** iPhone with an Instagram profile on screen: header, stats, Follow, posts grid. */
+function PhoneMockup({ profile, posts, bio }: { profile: InstagramProfile; posts: InstagramPost[]; bio: string | null }) {
   const t = useTranslations('home');
+  // Whole rows only, as a profile grid fills
+  const grid = posts.length > 3 ? posts.slice(0, Math.min(9, posts.length - (posts.length % 3))) : posts;
   return (
     <div className="relative mx-auto w-[270px] shrink-0 sm:w-[290px]" aria-hidden>
       {/* Side buttons */}
@@ -34,7 +47,7 @@ function PhoneMockup({ profile, posts }: { profile: InstagramProfile; posts: Ins
           {/* Profile header */}
           <div className="flex items-center gap-1 px-4 pt-1 text-[15px] font-bold">
             {profile.username}
-            <VerifiedBadge />
+            {profile.verified && <VerifiedBadge />}
           </div>
           <div className="mt-3 flex items-center gap-4 px-4">
             <span className="rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
@@ -48,13 +61,13 @@ function PhoneMockup({ profile, posts }: { profile: InstagramProfile; posts: Ins
                 {t('ig_posts')}
               </span>
               <span>
-                <b className="block text-[14px]">{millions(profile.followers)}</b>
+                <b className="block text-[14px]">{followers(profile.followers)}</b>
                 {t('ig_followers')}
               </span>
             </span>
           </div>
           <p className="mt-2 px-4 text-[12px] font-semibold">{profile.fullName}</p>
-          <p className="px-4 text-[11px] text-[#555]">Casablanca · 1937 · #DimaWydad</p>
+          {bio && <p className="px-4 text-[11px] text-[#555]">{bio}</p>}
           <div className="mt-2.5 px-4">
             <span className="block rounded-lg bg-[#0095F6] py-1.5 text-center text-[12px] font-semibold text-white">{t('ig_follow_short')}</span>
           </div>
@@ -71,7 +84,7 @@ function PhoneMockup({ profile, posts }: { profile: InstagramProfile; posts: Ins
 
           {/* Posts grid */}
           <div className="grid grid-cols-3 gap-[2px]">
-            {posts.slice(0, 9).map((p) => (
+            {grid.map((p) => (
               <span key={p.shortcode} className="relative aspect-[3/4] overflow-hidden bg-[#eee]">
                 <Image src={p.image} alt="" fill sizes="100px" className="object-cover" />
                 {p.kind !== 'image' && (
@@ -94,8 +107,25 @@ function PhoneMockup({ profile, posts }: { profile: InstagramProfile; posts: Ins
   );
 }
 
-/** Instagram rail (Al Hilal "Must watch stories" style): phone mockup, portrait cards, dots, Follow us. */
-export function InstagramStories({ profile, posts, title }: { profile: InstagramProfile; posts: InstagramPost[]; title?: string }) {
+interface InstagramStoriesProps {
+  profile: InstagramProfile;
+  posts: InstagramPost[];
+  title?: string;
+  /** Line under the title; the club's by default */
+  subtitle?: string;
+  /** Account page; the club's by default */
+  url?: string;
+  /** Bio line in the phone; the club's by default, null for none */
+  bio?: string | null;
+  /** Follow button; "Follow us" by default */
+  followLabel?: string;
+}
+
+/**
+ * Instagram rail (Al Hilal "Must watch stories" style): phone mockup, portrait cards, dots, Follow.
+ * Shows the club's account on the home page; another account (the store's) passes its own url and texts.
+ */
+export function InstagramStories({ profile, posts, title, subtitle, url = INSTAGRAM_URL, bio = CLUB_BIO, followLabel }: InstagramStoriesProps) {
   const t = useTranslations('home');
   const scroller = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
@@ -128,36 +158,36 @@ export function InstagramStories({ profile, posts, title }: { profile: Instagram
           <h2 id="ig-stories" className="font-condensed text-5xl font-extrabold uppercase leading-none text-wydad-red sm:text-6xl">
             {title ?? t('ig_title')}
           </h2>
-          <p className="mt-2 text-lg text-fg-secondary sm:text-xl">{t('ig_subtitle')}</p>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex items-center gap-4">
+          <p className="mt-2 text-lg text-fg-secondary sm:text-xl">{subtitle ?? t('ig_subtitle')}</p>
+          <a href={url} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex items-center gap-4">
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white shadow-lg transition-transform group-hover:scale-105">
               <InstagramIcon className="h-9 w-9" />
             </span>
             <span>
               <span className="flex items-center gap-1.5 text-xl font-bold text-fg" dir="ltr">
                 @{profile.username}
-                <VerifiedBadge />
+                {profile.verified && <VerifiedBadge />}
               </span>
               <span className="text-fg-secondary">
-                <bdi>{millions(profile.followers)}</bdi> {t('ig_followers')} · <bdi>{thousands(profile.posts)}</bdi> {t('ig_posts')}
+                <bdi>{followers(profile.followers)}</bdi> {t('ig_followers')} · <bdi>{thousands(profile.posts)}</bdi> {t('ig_posts')}
               </span>
             </span>
             <span className="sr-only"> {t('ig_new_tab')}</span>
           </a>
           <div className="mt-8 hidden lg:block">
             <a
-              href={INSTAGRAM_URL}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-wydad-logo px-6 text-lg font-semibold text-white transition-colors hover:bg-wydad-red-hover"
             >
               <InstagramIcon className="h-5 w-5" />
-              {t('ig_follow')}
+              {followLabel ?? t('ig_follow')}
               <span className="sr-only"> {t('ig_new_tab')}</span>
             </a>
           </div>
         </div>
-        <PhoneMockup profile={profile} posts={posts} />
+        <PhoneMockup profile={profile} posts={posts} bio={bio} />
       </div>
 
       <div className="mt-8 rounded-3xl bg-surface p-4 sm:p-8">
@@ -167,7 +197,7 @@ export function InstagramStories({ profile, posts, title }: { profile: Instagram
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-secondary">
                 <Image
                   src={p.image}
-                  alt={p.caption || 'Instagram @wacofficiel'}
+                  alt={p.caption || `Instagram @${profile.username}`}
                   fill
                   sizes="(min-width: 1024px) 200px, (min-width: 640px) 38vw, 70vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -187,12 +217,12 @@ export function InstagramStories({ profile, posts, title }: { profile: Instagram
 
       <div className="mt-6 flex justify-end lg:hidden">
         <a
-          href={INSTAGRAM_URL}
+          href={url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-12 items-center gap-2 rounded-full bg-wydad-logo px-6 text-lg font-semibold text-white transition-colors hover:bg-wydad-red-hover"
         >
-          {t('ig_follow')}
+          {followLabel ?? t('ig_follow')}
           <span className="sr-only"> {t('ig_new_tab')}</span>
         </a>
       </div>

@@ -8,7 +8,8 @@ import { TICKETS_PAGE } from './links';
 /** Sections without a page yet point to /coming-soon/{section} until a real URL is configured */
 /** Club page showing the WAC Official Brand catalogue (wacofficialbrand.com) */
 export const BRAND_URL = '/brand';
-export const STORE_URL = process.env.NEXT_PUBLIC_STORE_URL || '/coming-soon/store';
+/** Wydad Official Store: its two shops (lib/store.ts) */
+export const STORE_URL = process.env.NEXT_PUBLIC_STORE_URL || '/boutique';
 export const ACADEMY_URL = process.env.NEXT_PUBLIC_ACADEMY_URL || '/sections/academy';
 /** The header's Shop button opens the jersey store */
 export const SHOP_URL = STORE_URL;

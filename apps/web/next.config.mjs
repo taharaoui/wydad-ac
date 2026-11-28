@@ -11,6 +11,13 @@ const nextConfig = {
   // Images load from their source (Goal API, YouTube, Supabase, Shopify, ticketing S3); Instagram and
   // Facebook ones through /api/media. See src/lib/image-loader.ts
   images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts' },
+  // The store's old placeholder (still the href of its CMS menu rows) leads to the store page
+  async redirects() {
+    return [
+      { source: '/coming-soon/store', destination: '/boutique', permanent: false },
+      { source: '/:locale(ar|fr|en)/coming-soon/store', destination: '/:locale/boutique', permanent: false },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

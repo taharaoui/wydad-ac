@@ -26,6 +26,8 @@ export interface InstagramProfile {
   posts: number;
   /** Profile picture: Instagram CDN or the local snapshot */
   avatar: string;
+  /** Blue badge, as Instagram reports it */
+  verified?: boolean;
 }
 
 export interface InstagramFeed {
@@ -39,6 +41,7 @@ const SNAPSHOT_PROFILE: InstagramProfile = {
   followers: 2944207,
   posts: 11251,
   avatar: '/images/instagram/profile.jpg',
+  verified: true,
 };
 
 const KIND: Record<string, InstagramPost['kind']> = { GraphImage: 'image', GraphSidecar: 'carousel', GraphVideo: 'video' };
@@ -68,6 +71,7 @@ interface EmbedContext {
   followers_count: number;
   posts_count: number;
   profile_pic_url: string;
+  is_verified?: boolean;
   graphql_media?: EmbedMedia[];
 }
 
@@ -111,6 +115,7 @@ export async function fetchInstagramFeed(username: string): Promise<InstagramFee
         followers: context.followers_count,
         posts: context.posts_count,
         avatar: context.profile_pic_url,
+        verified: context.is_verified === true,
       },
       posts,
     };
