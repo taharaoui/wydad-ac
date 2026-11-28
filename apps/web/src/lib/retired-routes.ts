@@ -14,7 +14,7 @@ import { isExternal, type MenuNode } from './navigation-config';
  */
 export const RETIRED: Record<string, readonly string[]> = {
   // Wydad Live: feature/wydad-live
-  wydad_live: ['/live'],
+  wydad_live: [],
 
   // Member login: feature/member-login
   member_login: ['/profile'],

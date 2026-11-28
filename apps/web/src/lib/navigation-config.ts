@@ -37,6 +37,7 @@ export const isExternal = (href: string) => /^https?:\/\//.test(href);
 export const BAR_LINKS: NavLink[] = [
   { key: 'news', href: '/news' },
   { key: 'wydad_tv', href: '/wydad-tv' },
+  { key: 'wydad_live', href: '/live' },
 ];
 
 /** Commerce links (for search; the bar renders them itself) */
@@ -111,6 +112,7 @@ export const MENU: MenuNode[] = [
     key: 'fans',
     children: [
       { key: 'gold_membership', href: '/gold-membership' },
+      { key: 'wydad_live', href: '/live' },
       { key: 'community_hub', href: '/community' },
       { key: 'quiz', href: '/quiz' },
       { key: 'newsletter', href: '/newsletter' },
