@@ -17,8 +17,10 @@ export const DISLOG_LOGO = { src: '/competitions/dislog-basketball-league.svg', 
 /** A DISLOG Basketball League game: bundled fixtures and CMS rows share the competition's slug as id */
 export const isDislog = (competition: Pick<Match['competition'], 'id'>) => competition.id === DISLOG_LEAGUE.id;
 
-/** Ticket pages (webook.com), by fixture id */
-export const BASKETBALL_TICKETS: Record<string, string> = {};
+/** Ticket pages (the club's platform wydad.ticketing.ma, or webook.com), by fixture id */
+export const BASKETBALL_TICKETS: Record<string, string> = {
+  'bb-wac-ass-2026-11-30': 'https://wydad.ticketing.ma/event/390/WAC-vs-ASS',
+};
 
 export const BASKETBALL_FIXTURES: Match[] = [
   {
