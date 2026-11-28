@@ -34,8 +34,11 @@ export interface StoreLocation {
 
 export const STORE = {
   name: 'Wydad Official Store',
-  /** Store logo (public/store); the crest stands in until the composed logo is added */
-  logo: { src: '/images/wydad-crest-white.svg', width: 220, height: 280 },
+  /**
+   * Store logo supplied by the club: crest and Kappa on red, made for a round frame (Instagram
+   * avatar). Original 1080 × 1080 in public/store/wydad-store-logo.png; the page uses a 320 px copy.
+   */
+  logo: { src: '/store/wydad-store-logo-320.webp', width: 320, height: 320 },
   instagram: { handle: 'wydadofficialstore', url: 'https://www.instagram.com/wydadofficialstore/' },
   locations: [
     {

@@ -18,6 +18,12 @@ test('the two Wydad Store shops, exactly as the club gives them', () => {
   assert.equal(sharedHours([{ hours: { opens: '10:00', closes: '20:00' } }, { hours: { opens: '09:00', closes: '20:00' } }]), null);
 });
 
+test('the store logo is the club’s file, in public/store', () => {
+  assert.ok(fs.existsSync(path.join('public', STORE.logo.src)), STORE.logo.src);
+  assert.ok(fs.existsSync(path.join('public/store/wydad-store-logo.png')));
+  assert.equal(STORE.logo.width, STORE.logo.height);
+});
+
 test('shop-front photos are files in public/', () => {
   const photos = STORE.locations.flatMap((l) => (l.photo ? [l.photo] : []));
   assert.ok(photos.length > 0);

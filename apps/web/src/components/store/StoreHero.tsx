@@ -34,7 +34,15 @@ export function StoreHero({ locatorId }: { locatorId: string }) {
 
       <div className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8 lg:pb-24 lg:pt-20">
         <div className={`flex items-center gap-4 ${rise[0]}`}>
-          <Image src={STORE.logo.src} alt="" width={STORE.logo.width} height={STORE.logo.height} priority className="h-14 w-auto sm:h-16" />
+          {/* Round, as the store shows it on Instagram; its red differs from the band's, so a white ring frames it */}
+          <Image
+            src={STORE.logo.src}
+            alt=""
+            width={STORE.logo.width}
+            height={STORE.logo.height}
+            priority
+            className="h-16 w-16 shrink-0 rounded-full shadow-lg ring-2 ring-white/80 sm:h-24 sm:w-24"
+          />
           <p className="font-condensed text-sm font-bold uppercase tracking-[0.22em] text-white/80">{STORE.name}</p>
         </div>
 
