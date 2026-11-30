@@ -32,8 +32,8 @@ Ce document décrit comment le contenu du site est stocké dans Supabase, commen
 | Bandeau d'annonce | `announcements` | Bandeau en haut du site, affiché pendant ses dates |
 | Staff | `staff_members` | `/team/staff`, l'entraîneur principal étant mis en avant |
 | Joueurs | `players` | Photos des joueurs TheStatsAPI ; effectifs hors Botola |
-| Matchs (hors Botola) | `matches`, `competitions`, `teams` | Basket : calendrier de l'accueil et page Basket, avec la billetterie |
-| Classements (hors Botola) | `standings` | Classements saisis à la main |
+| Matchs (hors Botola) | `matches`, `competitions`, `teams` | Basket : calendrier de l'accueil et page Basket, avec la billetterie (guide : `docs/BASKETBALL.md`) |
+| Classements (hors Botola) | `standings` | Classement du basket (`/basketball/standings`) |
 | Notes de match | `match_notes` | Centre de match : arbitres, buteurs, lieu, résumé |
 | Abonnements | `membership_offers` | Page Gold Membership : prix, avantages, lien d'adhésion |
 | Menus | `navigation_items` | Menu latéral, barre du haut, colonnes du pied de page |
@@ -111,6 +111,10 @@ Il y a quatre buckets publics en lecture : `site-assets` (logos, visuels), `news
    - activer la protection des mots de passe divulgués si elle est disponible.
 
 Tant que `CMS_SOURCE` n'est pas défini, le site public garde le contenu intégré au code. Connecter Supabase n'affiche donc jamais un site vide. L'admin, lui, fonctionne dès que l'URL et la clé sont renseignées.
+
+Deux exceptions sont lues dès que Supabase est configuré, même sans `CMS_SOURCE` :
+- l'effectif de l'équipe première ;
+- le basket (matchs et classement). Le contenu intégré au code reste affiché tant que rien n'est publié dans Supabase, ou si la lecture échoue.
 
 ## Commandes
 

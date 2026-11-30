@@ -4,7 +4,9 @@
  */
 
 /** Wydad's live API id, plus the id used in mock data. */
-const WYDAD_IDS = new Set(['tm_805667', 'wydad', 'tm_83439338']);
+/** The first team's TheStatsAPI id: crests and "is it Wydad" checks use it for every sport */
+export const WYDAD_TEAM_ID = 'tm_805667';
+const WYDAD_IDS = new Set([WYDAD_TEAM_ID, 'wydad', 'tm_83439338']);
 
 export function isWydad(teamId: string): boolean {
   return WYDAD_IDS.has(teamId);
@@ -77,6 +79,9 @@ export function clubCrestUrl(teamId: string, teamName?: string): string | undefi
   if (PNG_CRESTS.has(id)) return `/clubs/${id}.png`;
   return teamName ? NAMED_CRESTS.find(([re]) => re.test(teamName))?.[1] : undefined;
 }
+
+/** The Botola Pro's full logo in colour (emblem and name), as supplied; viewBox 13.04 × 17.33 */
+export const BOTOLA_LOGO = { src: '/competitions/botola-pro.svg', width: 1304, height: 1733 };
 
 /** Botola Pro competition ids: TheStatsAPI's, and the one used by the demo data */
 const BOTOLA_IDS = new Set(['comp_30610', 'botola-pro']);

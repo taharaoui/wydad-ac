@@ -30,12 +30,16 @@ const clean = (s: string) =>
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-/** "dimanche, 18 octobre 2026 - 21:00" → Date (Casablanca, UTC+1) */
-function parseDate(text: string): Date | null {
+/** Morocco has been on UTC+0 since 20 September 2026; it was on UTC+1 before */
+const MOROCCO_UTC0_SINCE = Date.UTC(2026, 8, 20);
+
+/** "dimanche, 18 octobre 2026 - 21:00" → Date (Casablanca time; no time given: 23:00) */
+export function parseDate(text: string): Date | null {
   const m = text.toLowerCase().match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})(?:\s*-\s*(\d{1,2}):(\d{2}))?/);
   const month = m ? MONTHS.indexOf(m[2]) : -1;
   if (!m || month === -1) return null;
-  return new Date(Date.UTC(Number(m[3]), month, Number(m[1]), Number(m[4] ?? 23) - 1, Number(m[5] ?? 0)));
+  const local = Date.UTC(Number(m[3]), month, Number(m[1]), Number(m[4] ?? 23), Number(m[5] ?? 0));
+  return new Date(local < MOROCCO_UTC0_SINCE ? local - 3_600_000 : local);
 }
 
 export async function getTicketEvents(): Promise<TicketEvent[]> {

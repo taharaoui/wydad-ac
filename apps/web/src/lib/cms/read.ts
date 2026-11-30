@@ -1,7 +1,20 @@
 import 'server-only';
-import { createPublicClient } from '@/lib/supabase/public';
+import { createDataClient, createPublicClient } from '@/lib/supabase/public';
 
 type Client = NonNullable<ReturnType<typeof createPublicClient>>;
+
+// The client is created inside the try: if even that fails, the page keeps its bundled content
+async function readWith<T>(client: () => Client | null, label: string, fallback: T, query: (db: Client) => Promise<T | null>): Promise<T> {
+  try {
+    const db = client();
+    if (!db) return fallback;
+    const result = await query(db);
+    return result ?? fallback;
+  } catch (err) {
+    console.warn(`[cms] ${label} failed, using bundled content:`, err instanceof Error ? err.message : err);
+    return fallback;
+  }
+}
 
 /**
  * Reads published content from Supabase, or returns the content bundled with the site when the CMS
@@ -9,15 +22,16 @@ type Client = NonNullable<ReturnType<typeof createPublicClient>>;
  * live, an empty result is real (the club removed everything) and is returned as is.
  */
 export async function cmsRead<T>(label: string, fallback: T, query: (db: Client) => Promise<T | null>): Promise<T> {
-  const db = createPublicClient();
-  if (!db) return fallback;
-  try {
-    const result = await query(db);
-    return result ?? fallback;
-  } catch (err) {
-    console.warn(`[cms] ${label} failed, using bundled content:`, err instanceof Error ? err.message : err);
-    return fallback;
-  }
+  return readWith(createPublicClient, label, fallback, query);
+}
+
+/**
+ * The same for data the club keeps up to date in the admin before the whole CMS goes live
+ * (basketball games and standings): read as soon as Supabase is configured, whatever CMS_SOURCE
+ * says. The query returns null when nothing is published yet, and the bundled content shows.
+ */
+export async function dataRead<T>(label: string, fallback: T, query: (db: Client) => Promise<T | null>): Promise<T> {
+  return readWith(createDataClient, label, fallback, query);
 }
 
 /** Throws on a Supabase error so cmsRead falls back */

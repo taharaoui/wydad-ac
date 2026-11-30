@@ -9,10 +9,11 @@ import { TeamCrest } from '@/components/ui/TeamCrest';
 import { SmartLink } from '@/components/layout/header/SmartLink';
 import { LocalKickoff } from '@/components/ui/LocalKickoff';
 import { DISLOG_LEAGUE, DISLOG_LOGO, isDislog } from '@/lib/basketball';
+import { winnerSide } from '@/lib/match-result';
 
 export interface FixtureItem {
   match: Match;
-  /** Ticket page; when set, the card opens it and its call to action reads "Buy tickets" */
+  /** Ticket page; when set (and the game isn't over), the card opens it and its call to action reads "Buy tickets" */
   ticketsUrl?: string;
 }
 
@@ -48,15 +49,26 @@ function Chevron() {
   );
 }
 
-function TeamLine({ team, score, showScore }: { team: Match['home_team']; score: number | null; showScore: boolean }) {
+/** One team of a card; once the game is over the winner stands out and the loser is dimmed */
+function TeamLine({ team, score, showScore, outcome }: { team: Match['home_team']; score: number | null; showScore: boolean; outcome?: 'win' | 'loss' }) {
+  const t = useTranslations('matches');
   return (
     <div className="flex min-w-0 items-center gap-3">
       <TeamCrest team={team} size={34} fallbackClassName="rounded-full bg-[#d9dce1] text-[#1b2533]" />
-      <span className="min-w-0 truncate py-[0.06em] pe-[0.14em] font-condensed text-[30px] font-extrabold uppercase italic leading-none tracking-tight text-[#0f1620] rtl:not-italic sm:text-[34px]">
+      <span
+        className={`min-w-0 truncate py-[0.06em] pe-[0.14em] font-condensed text-[30px] font-extrabold uppercase italic leading-none tracking-tight rtl:not-italic sm:text-[34px] ${
+          outcome === 'loss' ? 'text-[#7a8796]' : 'text-[#0f1620]'
+        }`}
+      >
         {clubShortName(team)}
+        {outcome === 'win' && <span className="sr-only"> ({t('winner')})</span>}
       </span>
       {showScore && (
-        <span className="shrink-0 font-condensed text-[30px] font-bold italic leading-none tabular-nums text-[#6f7f92] rtl:not-italic sm:text-[34px]">
+        <span
+          className={`shrink-0 font-condensed text-[30px] italic leading-none tabular-nums rtl:not-italic sm:text-[34px] ${
+            outcome === 'win' ? 'font-extrabold text-[#0f1620]' : outcome === 'loss' ? 'font-bold text-[#7a8796]' : 'font-bold text-[#6f7f92]'
+          }`}
+        >
           {score}
         </span>
       )}
@@ -72,10 +84,14 @@ function FixtureCard({ match, ticketsUrl }: FixtureItem) {
   const basketball = match.sport === 'basketball';
   const botola = !basketball && isBotola(match.competition);
   const dbl = basketball && isDislog(match.competition);
+  // No ticketing once the game is over
+  const tickets = isFinished ? undefined : ticketsUrl;
+  const winner = winnerSide(match);
+  const outcome = (side: 'home' | 'away') => (winner ? (winner === side ? 'win' : 'loss') : undefined);
 
   return (
     <SmartLink
-      href={ticketsUrl ?? (basketball ? '/basketball' : `/matches/${match.id}`)}
+      href={tickets ?? (basketball ? '/basketball' : `/matches/${match.id}`)}
       className="group relative flex h-full w-[290px] shrink-0 flex-col overflow-hidden bg-[#f2f3f5] px-6 pb-6 pt-7 transition-transform duration-200 hover:-translate-y-1 sm:w-[340px]"
       style={{ clipPath: CARD_CLIP }}
     >
@@ -124,7 +140,10 @@ function FixtureCard({ match, ticketsUrl }: FixtureItem) {
             {t('live')} {match.minute != null && `${match.minute}'`}
           </span>
         ) : isFinished ? (
-          <span>{t('full_time')}</span>
+          // A result shows its date only: a time entered as 12:00 because it wasn't known stays hidden
+          <span>
+            {t('full_time')} <span className="whitespace-nowrap text-[#6f7f92]">· <LocalKickoff iso={match.kickoff} locale={locale} kind="day" /></span>
+          </span>
         ) : (
           <span>
             <span className="text-[#6f7f92]"><LocalKickoff iso={match.kickoff} locale={locale} kind="day" /></span> <LocalKickoff iso={match.kickoff} locale={locale} kind="time" />
@@ -134,13 +153,13 @@ function FixtureCard({ match, ticketsUrl }: FixtureItem) {
 
       {/* Teams */}
       <div className="relative mt-5 flex flex-col gap-3">
-        <TeamLine team={match.home_team} score={match.score_home} showScore={isFinished || isLive} />
-        <TeamLine team={match.away_team} score={match.score_away} showScore={isFinished || isLive} />
+        <TeamLine team={match.home_team} score={match.score_home} showScore={isFinished || isLive} outcome={outcome('home')} />
+        <TeamLine team={match.away_team} score={match.score_away} showScore={isFinished || isLive} outcome={outcome('away')} />
       </div>
 
       {/* Call to action */}
       <span className="relative mt-auto flex items-center gap-1.5 pt-6 font-condensed text-[19px] font-bold uppercase italic leading-none text-[#5d6e82] transition-colors group-hover:text-wydad-red rtl:not-italic">
-        {ticketsUrl ? t('buy_tickets') : basketball ? t('basket_info') : isFinished || isLive ? t('match_centre') : t('preview')}
+        {tickets ? t('buy_tickets') : basketball ? t('basket_info') : isFinished || isLive ? t('match_centre') : t('preview')}
         <Chevron />
       </span>
     </SmartLink>
@@ -163,15 +182,19 @@ export function FixturesCarousel({ items, nextMatch, extra, title }: FixturesCar
     });
   }
 
-  // Open on the next match (the first one not yet played), with the last result beside it
+  // Open on the next match (the first one not yet played) with the last result beside it, or on the
+  // latest results when no game is coming up
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    const rtl = getComputedStyle(el).direction === 'rtl';
     const next = items.findIndex(({ match }) => match.status !== 'finished');
     const target = el.children[Math.max(0, next - 1)] as HTMLElement | undefined;
-    if (next > 0 && target) {
+    if (next === -1) {
+      // The end of the row: scrollLeft runs negative in RTL
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) * (rtl ? -1 : 1);
+    } else if (next > 0 && target) {
       // Align the card with the carousel's start edge (left in LTR, right in RTL)
-      const rtl = getComputedStyle(el).direction === 'rtl';
       const box = el.getBoundingClientRect();
       const card = target.getBoundingClientRect();
       el.scrollLeft += rtl ? card.right - box.right : card.left - box.left;

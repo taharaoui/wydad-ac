@@ -2,10 +2,11 @@ import 'server-only';
 import type { Match } from '@/types';
 import type { Tables } from '@/types/database';
 import { STAFF, STAFF_PHOTOS, type StaffCategory, type StaffMember } from '@/lib/staff';
-import { BASKETBALL_FIXTURES, BASKETBALL_TICKETS, DISLOG_LEAGUE } from '@/lib/basketball';
+import { BASKETBALL_FIXTURES, BASKETBALL_STANDINGS, BASKETBALL_TICKETS, DISLOG_LEAGUE, type BasketballStandingRow } from '@/lib/basketball';
+import { WYDAD_TEAM_ID } from '@/lib/clubs';
 import { MATCH_NOTES, type MatchNote } from '@/lib/match-notes';
 import { getSection, type SectionKey } from '@/lib/sections';
-import { cmsRead, unwrap } from './read';
+import { cmsRead, dataRead, unwrap } from './read';
 import { asL10n, full, pick } from './l10n';
 
 // ── Staff ──
@@ -58,31 +59,42 @@ export interface ManualFixtures {
   tickets: Record<string, string>;
 }
 
-/** Published fixtures of a sport from the CMS matches table */
+/**
+ * A CMS team as the pages expect it. Crests and "is it Wydad" checks go by the club's id (tm_… or
+ * bb-…), so a team marked is_wydad is always the Wydad, whatever its own id.
+ */
+function toTeamRef(t: Tables<'teams'> | undefined, fallbackId: string): Match['home_team'] {
+  return {
+    id: t?.is_wydad ? WYDAD_TEAM_ID : t?.external_id ?? t?.slug ?? fallbackId,
+    name: t?.name ?? '',
+    short_name: t?.short_name ?? t?.name ?? '',
+    logo_url: t?.logo_url ?? undefined,
+  };
+}
+
+/**
+ * Published games of a sport, entered in the admin (matches table). Read as soon as Supabase is
+ * configured; until a game is published there, or if the read fails, the games in lib/basketball.ts.
+ */
 export async function getManualFixtures(sport: 'basketball'): Promise<ManualFixtures> {
-  return cmsRead<ManualFixtures>('matches', { matches: BASKETBALL_FIXTURES, tickets: BASKETBALL_TICKETS }, async (db) => {
+  return dataRead<ManualFixtures>('matches', { matches: BASKETBALL_FIXTURES, tickets: BASKETBALL_TICKETS }, async (db) => {
     const rows = unwrap(await db.from('matches').select('*').eq('sport', sport).order('kickoff')) ?? [];
-    if (rows.length === 0) return { matches: [], tickets: {} };
+    if (rows.length === 0) return null;
     const ids = (key: 'competition_id' | 'home_team_id' | 'away_team_id') => [...new Set(rows.map((r) => r[key]))];
     const [competitions, teams] = await Promise.all([
       db.from('competitions').select('*').in('id', ids('competition_id')).then(unwrap),
-      db.from('teams').select('*').in('id', [...ids('home_team_id'), ...ids('away_team_id')]).then(unwrap),
+      db.from('teams').select('*').in('id', [...new Set([...ids('home_team_id'), ...ids('away_team_id')])]).then(unwrap),
     ]);
     const comp = new Map((competitions ?? []).map((c) => [c.id, c]));
     const team = new Map((teams ?? []).map((t) => [t.id, t]));
-    const toTeam = (id: string) => {
-      const t = team.get(id) as Tables<'teams'> | undefined;
-      // Crests are looked up by the club's TheStatsAPI id, shared with football
-      return { id: t?.external_id ?? t?.slug ?? id, name: t?.name ?? '', short_name: t?.short_name ?? t?.name ?? '', logo_url: t?.logo_url ?? undefined };
-    };
     const matches: Match[] = rows.map((r) => {
       const c = comp.get(r.competition_id);
       return {
         id: r.slug,
         sport: r.sport === 'basketball' ? 'basketball' : 'football',
         competition: c ? { id: c.slug, name: c.name, short_name: c.short_name ?? c.name, country: 'Morocco' } : DISLOG_LEAGUE,
-        home_team: toTeam(r.home_team_id),
-        away_team: toTeam(r.away_team_id),
+        home_team: toTeamRef(team.get(r.home_team_id), r.home_team_id),
+        away_team: toTeamRef(team.get(r.away_team_id), r.away_team_id),
         status: r.match_status,
         kickoff: r.kickoff,
         matchday: r.matchday ?? undefined,
@@ -94,6 +106,34 @@ export async function getManualFixtures(sport: 'basketball'): Promise<ManualFixt
     });
     const tickets = Object.fromEntries(rows.filter((r) => r.tickets_url).map((r) => [r.slug, r.tickets_url!]));
     return { matches, tickets };
+  });
+}
+
+/**
+ * DISLOG Basketball League table entered in the admin (standings), by position. Read as soon as
+ * Supabase is configured; while it has no row, or if the read fails, the table in lib/basketball.ts.
+ */
+export async function getBasketballStandings(): Promise<BasketballStandingRow[]> {
+  return dataRead('standings', BASKETBALL_STANDINGS, async (db) => {
+    const league = unwrap(await db.from('competitions').select('id').eq('slug', DISLOG_LEAGUE.id).maybeSingle());
+    if (!league) return null;
+    const rows = unwrap(await db.from('standings').select('*').eq('competition_id', league.id).order('position')) ?? [];
+    if (rows.length === 0) return null;
+    const teams = unwrap(await db.from('teams').select('*').in('id', [...new Set(rows.map((r) => r.team_id))])) ?? [];
+    const team = new Map(teams.map((t) => [t.id, t]));
+    return rows
+      .map((r) => ({
+        position: r.position,
+        team: toTeamRef(team.get(r.team_id), r.team_id),
+        played: r.played,
+        won: r.won,
+        lost: r.lost,
+        points: r.points,
+        points_for: r.points_for ?? undefined,
+        points_against: r.points_against ?? undefined,
+        point_diff: r.point_diff ?? undefined,
+      }))
+      .sort((a, b) => a.position - b.position);
   });
 }
 
@@ -112,6 +152,26 @@ export function results(matches: Match[]): Match[] {
 /** Results of the last two weeks, for the home calendar */
 export function recent(matches: Match[], now = new Date(), days = 14): Match[] {
   return results(matches).filter((m) => now.getTime() - new Date(m.kickoff).getTime() < days * 86_400_000);
+}
+
+/**
+ * Games of a hand-entered sport on the home calendar: the upcoming ones, the results of the last two
+ * weeks, and always the last `latest` results however old they are
+ */
+export function forHomeCalendar(matches: Match[], now = new Date(), latest = 3): Match[] {
+  const picked = new Map<string, Match>();
+  for (const m of [...results(matches).slice(0, latest), ...recent(matches, now), ...upcoming(matches, now)]) picked.set(m.id, m);
+  return [...picked.values()];
+}
+
+/**
+ * Cards of the home calendar, oldest first: the football games from the feed and the hand-entered
+ * basketball ones. A finished game never links to the ticketing.
+ */
+export function homeFixtureItems(football: Match[], manual: ManualFixtures, now = new Date()): { match: Match; ticketsUrl?: string }[] {
+  return [...football, ...forHomeCalendar(manual.matches, now)]
+    .sort((x, y) => x.kickoff.localeCompare(y.kickoff))
+    .map((match) => ({ match, ticketsUrl: match.status === 'finished' ? undefined : manual.tickets[match.id] }));
 }
 
 // ── Notes added to TheStatsAPI matches ──

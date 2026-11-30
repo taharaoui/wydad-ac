@@ -15,7 +15,7 @@ import { BrandRail } from '@/components/home/BrandRail';
 import { InstagramStories } from '@/components/home/InstagramStories';
 import { TeamsHub } from '@/components/home/TeamsHub';
 import { getInstagram } from '@/lib/instagram';
-import { getManualFixtures, recent as recentOf, upcoming as upcomingOf } from '@/lib/cms/club';
+import { getManualFixtures, homeFixtureItems } from '@/lib/cms/club';
 import { getHomeSections } from '@/lib/cms/site';
 import type { HomeSectionKey } from '@/lib/site-defaults';
 import type { ReactNode } from 'react';
@@ -41,6 +41,9 @@ export default async function HomePage({
     getHomeSections(locale),
   ]);
 
+  // Calendar: football from the feed, and basketball (always its last three results)
+  const fixtureItems = homeFixtureItems(recentMatches, basketball);
+
   // Next Wydad kick-off, for the countdown
   const upcoming = recentMatches
     .filter((m) => m.status === 'scheduled' || m.status === 'live')
@@ -64,17 +67,9 @@ export default async function HomePage({
 
   // Each section the CMS can show, hide, reorder or retitle (home_sections)
   const render: Record<HomeSectionKey, (title?: string) => ReactNode> = {
+    // Shown as long as one sport has games, even when the football feed is empty
     fixtures: (title) =>
-      recentMatches.length > 0 && (
-        <FixturesCarousel
-          title={title}
-          items={[...recentMatches, ...recentOf(basketball.matches), ...upcomingOf(basketball.matches)]
-            .sort((x, y) => x.kickoff.localeCompare(y.kickoff))
-            .map((match) => ({ match, ticketsUrl: basketball.tickets[match.id] }))}
-          nextMatch={upcoming[0]}
-          extra={<BotolaRecordCard />}
-        />
-      ),
+      fixtureItems.length > 0 && <FixturesCarousel title={title} items={fixtureItems} nextMatch={upcoming[0]} extra={<BotolaRecordCard />} />,
     standings: (title) => (
       <ScrollReveal delay={100}>
         <section className="pt-12 min-w-0">

@@ -1,6 +1,10 @@
 import { STATUS_OPTIONS, type FieldDef, type Option, type ResourceDef } from './types';
 
 const KEBAB = '^[a-z0-9]+(-[a-z0-9]+)*$';
+/** Team slugs may also hold an underscore: basketball-tm_805667 */
+const TEAM_SLUG = '^[a-z0-9]+([-_][a-z0-9]+)*$';
+/** Crest id of a team: a TheStatsAPI club (tm_123456) or a basketball club without one (bb-as-sale) */
+export const TEAM_EXTERNAL_ID = '^(tm_[0-9]+|bb-[a-z0-9]+(-[a-z0-9]+)*)$';
 const KEBAB_MSG = 'Minuscules, chiffres et tirets uniquement (ex. victoire-face-au-raja)';
 
 /** Player positions: the public pages translate these keys */
@@ -294,7 +298,14 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'competition_id', label: 'Compétition', type: 'relation', relation: { table: 'competitions', labelColumn: 'name' }, required: true, half: true },
       { name: 'home_team_id', label: 'Équipe à domicile', type: 'relation', relation: { table: 'teams', labelColumn: 'name' }, required: true, half: true },
       { name: 'away_team_id', label: 'Équipe à l’extérieur', type: 'relation', relation: { table: 'teams', labelColumn: 'name' }, required: true, half: true },
-      { name: 'kickoff', label: 'Coup d’envoi', type: 'datetime', required: true, half: true },
+      {
+        name: 'kickoff',
+        label: 'Date et heure du match',
+        type: 'datetime',
+        required: true,
+        half: true,
+        help: 'Heure de l’appareil sur lequel vous saisissez (heure du Maroc si vous êtes au Maroc). Résultat dont l’heure est inconnue : saisissez 12:00, un match terminé n’affiche que sa date.',
+      },
       { name: 'matchday', label: 'Journée', type: 'number', min: 1, max: 99, half: true },
       { name: 'venue', label: 'Lieu', type: 'text', max: 200 },
       {
@@ -312,9 +323,9 @@ export const RESOURCES: ResourceDef[] = [
           { value: 'cancelled', label: 'Annulé' },
         ],
       },
-      { name: 'score_home', label: 'Score domicile', type: 'number', min: 0, max: 300, half: true },
-      { name: 'score_away', label: 'Score extérieur', type: 'number', min: 0, max: 300, half: true },
-      { name: 'tickets_url', label: 'Lien billetterie', type: 'url', section: 'Liens' },
+      { name: 'score_home', label: 'Score domicile', type: 'number', min: 0, max: 300, half: true, help: 'Obligatoire quand le match est terminé.' },
+      { name: 'score_away', label: 'Score extérieur', type: 'number', min: 0, max: 300, half: true, help: 'Obligatoire quand le match est terminé.' },
+      { name: 'tickets_url', label: 'Lien billetterie', type: 'url', section: 'Liens', help: 'Le bouton « Acheter des billets » n’apparaît plus une fois le match terminé.' },
       { name: 'highlight_youtube_id', label: 'Résumé YouTube (identifiant)', type: 'text', pattern: '^[A-Za-z0-9_-]{11}$', patternMessage: '11 caractères, ex. aLrIrXx9368' },
       status,
     ],
@@ -402,10 +413,18 @@ export const RESOURCES: ResourceDef[] = [
     ],
     fields: [
       { name: 'name', label: 'Nom', type: 'text', required: true, max: 120 },
-      { name: 'slug', label: 'Identifiant', type: 'slug', from: 'name', required: true, pattern: KEBAB.replace('-', '[-_]'), patternMessage: KEBAB_MSG },
+      { name: 'slug', label: 'Identifiant', type: 'slug', from: 'name', required: true, pattern: TEAM_SLUG, patternMessage: 'Minuscules, chiffres, tirets et _ (ex. basketball-bb-as-sale)' },
       { name: 'short_name', label: 'Abréviation', type: 'text', half: true, max: 12 },
       { name: 'sport', label: 'Section', type: 'select', options: SPORTS, required: true, half: true },
-      { name: 'external_id', label: 'Identifiant TheStatsAPI du club', type: 'text', half: true, pattern: '^tm_[0-9]+$', patternMessage: 'Format tm_123456', help: 'Reprend l’écusson du club de football.' },
+      {
+        name: 'external_id',
+        label: 'Identifiant de l’écusson',
+        type: 'text',
+        half: true,
+        pattern: TEAM_EXTERNAL_ID,
+        patternMessage: 'Format tm_123456 (club de football) ou bb-nom (ex. bb-as-sale)',
+        help: 'tm_… reprend l’écusson du club de football (TheStatsAPI) ; bb-… pour un club de basket sans équipe de football (ex. bb-as-sale).',
+      },
       { name: 'is_wydad', label: 'C’est le Wydad', type: 'boolean' },
       { name: 'logo_url', label: 'Écusson', type: 'image', bucket: 'site-assets' },
     ],
@@ -422,6 +441,10 @@ export const RESOURCES: ResourceDef[] = [
       { column: 'competition_id', label: 'Compétition', type: 'relation', relation: { table: 'competitions', labelColumn: 'name' } },
       { column: 'position', label: 'Pos.' },
       { column: 'team_id', label: 'Équipe', type: 'relation', relation: { table: 'teams', labelColumn: 'name' } },
+      { column: 'played', label: 'J' },
+      { column: 'won', label: 'V' },
+      { column: 'lost', label: 'D' },
+      { column: 'point_diff', label: '+/-' },
       { column: 'points', label: 'Pts' },
     ],
     fields: [
@@ -429,10 +452,19 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'team_id', label: 'Équipe', type: 'relation', relation: { table: 'teams', labelColumn: 'name' }, required: true, half: true },
       { name: 'position', label: 'Position', type: 'number', min: 1, max: 99, required: true, half: true },
       { name: 'points', label: 'Points', type: 'number', min: 0, max: 999, required: true, half: true },
-      { name: 'played', label: 'Joués', type: 'number', min: 0, max: 999, half: true },
-      { name: 'won', label: 'Gagnés', type: 'number', min: 0, max: 999, half: true },
-      { name: 'drawn', label: 'Nuls', type: 'number', min: 0, max: 999, half: true },
-      { name: 'lost', label: 'Perdus', type: 'number', min: 0, max: 999, half: true },
+      { name: 'played', label: 'Joués', type: 'number', min: 0, max: 999, required: true, half: true },
+      { name: 'won', label: 'Gagnés', type: 'number', min: 0, max: 999, required: true, half: true },
+      { name: 'drawn', label: 'Nuls', type: 'number', min: 0, max: 999, half: true, help: 'Vide : 0 (pas de nul au basket).' },
+      { name: 'lost', label: 'Perdus', type: 'number', min: 0, max: 999, required: true, half: true },
+      {
+        name: 'point_diff',
+        label: 'Différence (+/-)',
+        type: 'number',
+        min: -99999,
+        max: 99999,
+        half: true,
+        help: 'Telle que publiée, ex. 191 ou -91. Vide : calculée avec les points marqués et encaissés s’ils sont renseignés, sinon « — ».',
+      },
       { name: 'points_for', label: 'Points / buts marqués', type: 'number', min: 0, max: 99999, half: true },
       { name: 'points_against', label: 'Points / buts encaissés', type: 'number', min: 0, max: 99999, half: true },
     ],

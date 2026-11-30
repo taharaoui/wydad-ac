@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isWydad } from '@/lib/clubs';
-import { BASKETBALL_STANDINGS, DISLOG_LEAGUE } from '@/lib/basketball';
+import { DISLOG_LEAGUE, DISLOG_LOGO, formatDiff, standingDiff } from '@/lib/basketball';
+import { getBasketballStandings } from '@/lib/cms/club';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { PendingNotice, SectionPage } from '@/components/basketball/SectionPage';
 
@@ -14,12 +15,14 @@ export default async function BasketballStandingsPage({ params }: { params: Prom
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'basketball' });
-  const rows = [...BASKETBALL_STANDINGS].sort((a, b) => a.position - b.position);
+  // Entered in the admin (Supabase), else the table bundled in lib/basketball.ts
+  const rows = await getBasketballStandings();
   const num = 'px-2 py-3 text-center tabular-nums';
-  const showDiff = rows.every((r) => r.points_for != null && r.points_against != null);
+  // The +/- column shows once a row has a difference; a row without one shows "—"
+  const showDiff = rows.some((r) => standingDiff(r) != null);
 
   return (
-    <SectionPage active="standings" title={t('standings')} season={`${DISLOG_LEAGUE.name} · ${t('season')}`}>
+    <SectionPage active="standings" title={t('standings')} season={`${DISLOG_LEAGUE.name} · ${t('season')}`} logo={DISLOG_LOGO}>
       {rows.length === 0 ? (
         <PendingNotice text={t('standings_pending')} />
       ) : (
@@ -49,7 +52,7 @@ export default async function BasketballStandingsPage({ params }: { params: Prom
                   <td className={num}>{r.played}</td>
                   <td className={num}>{r.won}</td>
                   <td className={num}>{r.lost}</td>
-                  {showDiff && <td className={num} dir="ltr">{r.points_for! - r.points_against!}</td>}
+                  {showDiff && <td className={num} dir="ltr">{formatDiff(standingDiff(r))}</td>}
                   <td className={`${num} font-bold`}>{r.points}</td>
                 </tr>
               ))}
