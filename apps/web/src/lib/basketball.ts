@@ -30,7 +30,7 @@ export const BASKETBALL_FIXTURES: Match[] = [
     home_team: { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' },
     away_team: { id: 'tm_337870', name: 'FUS Rabat', short_name: 'FUS' },
     status: 'finished',
-    kickoff: '2026-10-26T18:00:00Z', // 19:00 in Casablanca (UTC+1)
+    kickoff: '2026-10-26T19:00:00Z', // 19:00 in Casablanca (UTC+0 since 20 Sep 2026)
     matchday: 3,
     venue: 'Salle du complexe sportif Mohammed V, Casablanca',
     // Club graphic, 26 Oct 2026: Wydad 61-51 FUS Rabat
@@ -46,7 +46,7 @@ export const BASKETBALL_FIXTURES: Match[] = [
     home_team: { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' },
     away_team: { id: 'bb-as-sale', name: 'AS Salé', short_name: 'ASS' },
     status: 'scheduled',
-    kickoff: '2026-11-30T18:00:00Z', // 19:00 in Casablanca (UTC+1)
+    kickoff: '2026-11-30T19:00:00Z', // 19:00 in Casablanca (UTC+0 since 20 Sep 2026)
     venue: 'Salle du complexe sportif Mohammed V, Casablanca',
     score_home: null,
     score_away: null,

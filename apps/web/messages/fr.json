@@ -542,7 +542,7 @@
     "kicker": "Section basket",
     "intro": "Né en 1937 comme club omnisports, le Wydad défend aussi ses couleurs sur les parquets, en DISLOG Basketball League.",
     "next_game": "Prochain match",
-    "matchday": "{n}e journée",
+    "matchday": "{n, selectordinal, one {#re} other {#e}} journée",
     "date": "Date et heure",
     "venue": "Salle",
     "venue_mohammed_v": "Salle du complexe sportif Mohammed V, Casablanca",
