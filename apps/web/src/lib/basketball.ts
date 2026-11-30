@@ -20,41 +20,51 @@ export const DISLOG_LOGO = { src: '/competitions/dislog-basketball-league.svg', 
 /** A DISLOG Basketball League game: bundled fixtures and CMS rows share the competition's slug as id */
 export const isDislog = (competition: Pick<Match['competition'], 'id'>) => competition.id === DISLOG_LEAGUE.id;
 
-/** Ticket pages (the club's platform wydad.ticketing.ma, or webook.com), by fixture id */
-export const BASKETBALL_TICKETS: Record<string, string> = {
-  'bb-wac-ass-2026-11-30': 'https://wydad.ticketing.ma/event/390/WAC-vs-ASS',
+/** Ticket pages (the club's platform wydad.ticketing.ma, or webook.com), by fixture id, for games to come */
+export const BASKETBALL_TICKETS: Record<string, string> = {};
+
+const WAC = { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' };
+const CLUB = {
+  fus: { id: 'tm_337870', name: 'FUS Rabat', short_name: 'FUS' },
+  ass: { id: 'bb-as-sale', name: 'AS Salé', short_name: 'ASS' },
+  irt: { id: 'tm_1309697', name: 'Ittihad Tanger', short_name: 'IRT' },
+  kacm: { id: 'tm_602409', name: 'Kawkab Marrakech', short_name: 'KACM' },
+  asc: { id: 'bb-alliance-casablanca', name: 'Alliance Sportive Casablanca', short_name: 'ASC' },
+  rsb: { id: 'tm_4560072', name: 'RS Berkane', short_name: 'RSB' },
+  ase: { id: 'bb-ase', name: 'AS Essaouira', short_name: 'ASE' },
+  mtb: { id: 'bb-majd-tanja', name: 'Majd Tanger', short_name: 'MTB' },
 };
 
+/**
+ * A Wydad result. Without a known tip-off time the kickoff is 12:00 UTC: results show their date
+ * only, and noon keeps that date the same in every visitor's time zone.
+ */
+const result = (id: string, kickoff: string, home: Match['home_team'], away: Match['away_team'], [score_home, score_away]: [number, number], extra: Partial<Match> = {}): Match => ({
+  id,
+  sport: 'basketball',
+  competition: DISLOG_LEAGUE,
+  home_team: home,
+  away_team: away,
+  status: 'finished',
+  kickoff,
+  score_home,
+  score_away,
+  minute: null,
+  ...extra,
+});
+
+// Wydad's 2026-27 results, from Sofascore (Division Excellence 26/27) on 30 Nov 2026; home team first
 export const BASKETBALL_FIXTURES: Match[] = [
-  {
-    id: 'bb-wac-fus-2026-10-26',
-    sport: 'basketball',
-    competition: DISLOG_LEAGUE,
-    home_team: { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' },
-    away_team: { id: 'tm_337870', name: 'FUS Rabat', short_name: 'FUS' },
-    status: 'finished',
-    kickoff: '2026-10-26T19:00:00Z', // 19:00 in Casablanca (UTC+0 since 20 Sep 2026)
-    matchday: 3,
-    venue: 'Salle du complexe sportif Mohammed V, Casablanca',
-    // Club graphic, 26 Oct 2026: Wydad 61-51 FUS Rabat
-    score_home: 61,
-    score_away: 51,
-    minute: null,
-  },
-  {
-    // Club and webook graphics: "Next Game", Monday 30 Nov, 19:00, Salle Complexe Sportif Med V
-    id: 'bb-wac-ass-2026-11-30',
-    sport: 'basketball',
-    competition: DISLOG_LEAGUE,
-    home_team: { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' },
-    away_team: { id: 'bb-as-sale', name: 'AS Salé', short_name: 'ASS' },
-    status: 'scheduled',
-    kickoff: '2026-11-30T19:00:00Z', // 19:00 in Casablanca (UTC+0 since 20 Sep 2026)
-    venue: 'Salle du complexe sportif Mohammed V, Casablanca',
-    score_home: null,
-    score_away: null,
-    minute: null,
-  },
+  result('bb-wac-ase-2026-10-11', '2026-10-11T12:00:00Z', WAC, CLUB.ase, [94, 48]),
+  result('bb-rsb-wac-2026-10-18', '2026-10-18T12:00:00Z', CLUB.rsb, WAC, [56, 66]),
+  // Club graphic, 26 Oct 2026: Wydad 61-51 FUS Rabat, 19:00 in Casablanca (UTC+0 since 20 Sep 2026)
+  result('bb-wac-fus-2026-10-26', '2026-10-26T19:00:00Z', WAC, CLUB.fus, [61, 51], { matchday: 3, venue: HOME_VENUE }),
+  result('bb-wac-asc-2026-11-02', '2026-11-02T12:00:00Z', WAC, CLUB.asc, [67, 36]),
+  result('bb-mtb-wac-2026-11-08', '2026-11-08T12:00:00Z', CLUB.mtb, WAC, [39, 76]),
+  result('bb-wac-irt-2026-11-16', '2026-11-16T12:00:00Z', WAC, CLUB.irt, [63, 40]),
+  result('bb-kacm-wac-2026-11-23', '2026-11-23T12:00:00Z', CLUB.kacm, WAC, [63, 74]),
+  // Club and webook graphics: Monday 30 Nov, 19:00, Salle Complexe Sportif Med V
+  result('bb-wac-ass-2026-11-30', '2026-11-30T19:00:00Z', WAC, CLUB.ass, [76, 53], { venue: HOME_VENUE }),
 ];
 
 /** Upcoming first, soonest first */
@@ -114,30 +124,31 @@ export interface BasketballStandingRow {
   points: number;
 }
 
-// FRMBB graphic "Classement - DBL" after matchday 4 (Nov 2026). Clubs without a football id get a
-// bb- id and show their initials.
-const standing = (position: number, id: string, name: string, short_name: string, won: number, lost: number): BasketballStandingRow => ({
+// Sofascore, Division Excellence 26/27, 30 Nov 2026 (after Wydad 76-53 AS Salé). Clubs without a
+// football id get a bb- id and show their initials.
+const standing = (position: number, team: BasketballStandingRow['team'], won: number, lost: number, point_diff: number): BasketballStandingRow => ({
   position,
-  team: { id, name, short_name },
+  team,
   played: won + lost,
   won,
   lost,
   points: 2 * won + lost,
+  point_diff,
 });
 
 export const BASKETBALL_STANDINGS: BasketballStandingRow[] = [
-  standing(1, 'tm_446779', 'MAS Fès', 'MAS', 4, 0),
-  standing(2, 'tm_805667', 'Wydad AC', 'WAC', 4, 0),
-  standing(3, 'tm_337870', 'FUS Rabat', 'FUS', 3, 1),
-  standing(4, 'bb-as-sale', 'AS Salé', 'ASS', 3, 1),
-  standing(5, 'tm_1309697', 'Ittihad Tanger', 'IRT', 3, 1),
-  standing(6, 'tm_602409', 'Kawkab Marrakech', 'KACM', 2, 2),
-  standing(7, 'tm_029484', 'AS FAR', 'ASFAR', 1, 3),
-  standing(8, 'tm_446704', 'CODM Meknès', 'CODM', 1, 3),
-  standing(9, 'tm_4560072', 'RS Berkane', 'RSB', 1, 3),
-  standing(10, 'bb-ase', 'ASE', 'ASE', 1, 3),
-  standing(11, 'bb-alliance-casablanca', 'Alliance Sportive Casablanca', 'ASC', 1, 3),
-  standing(12, 'bb-majd-tanja', 'Majd Tanger', 'MTB', 0, 4),
+  standing(1, WAC, 8, 0, 191),
+  standing(2, { id: 'tm_446779', name: 'MAS Fès', short_name: 'MAS' }, 7, 1, 214),
+  standing(3, CLUB.fus, 6, 1, 197),
+  standing(4, CLUB.ass, 5, 3, 11),
+  standing(5, CLUB.irt, 5, 3, -91),
+  standing(6, CLUB.kacm, 4, 4, 13),
+  standing(7, CLUB.asc, 3, 5, -55),
+  standing(8, { id: 'tm_029484', name: 'AS FAR', short_name: 'ASFAR' }, 3, 4, 32),
+  standing(9, { id: 'tm_446704', name: 'CODM Meknès', short_name: 'CODM' }, 2, 6, -90),
+  standing(10, CLUB.rsb, 2, 6, -74),
+  standing(11, CLUB.ase, 2, 6, -94),
+  standing(12, CLUB.mtb, 0, 8, -254),
 ];
 
 /** Points difference of a standings row: the one entered, else scored − conceded when both are known */
