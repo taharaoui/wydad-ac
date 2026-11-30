@@ -11,6 +11,9 @@ export const DISLOG_LEAGUE = {
   country: 'Morocco',
 };
 
+/** Where Wydad plays its home games; the page shows it translated */
+export const HOME_VENUE = 'Salle du complexe sportif Mohammed V, Casablanca';
+
 /** The league's logo (500 × 666), shown on the cards of its games */
 export const DISLOG_LOGO = { src: '/competitions/dislog-basketball-league.svg', width: 500, height: 666 };
 
@@ -102,9 +105,11 @@ export interface BasketballStandingRow {
   played: number;
   won: number;
   lost: number;
-  /** Not in the federation's graphic; the +/- column shows once every row has them */
+  /** Points scored and conceded, when known */
   points_for?: number;
   points_against?: number;
+  /** The difference as the league publishes it; takes precedence over points_for - points_against */
+  point_diff?: number;
   /** 2 for a win, 1 for a loss */
   points: number;
 }
@@ -134,6 +139,19 @@ export const BASKETBALL_STANDINGS: BasketballStandingRow[] = [
   standing(11, 'bb-alliance-casablanca', 'Alliance Sportive Casablanca', 'ASC', 1, 3),
   standing(12, 'bb-majd-tanja', 'Majd Tanger', 'MTB', 0, 4),
 ];
+
+/** Points difference of a standings row: the one entered, else scored − conceded when both are known */
+export function standingDiff(row: Pick<BasketballStandingRow, 'point_diff' | 'points_for' | 'points_against'>): number | null {
+  if (row.point_diff != null) return row.point_diff;
+  if (row.points_for != null && row.points_against != null) return row.points_for - row.points_against;
+  return null;
+}
+
+/** "+191", "-91", "0", or "—" when unknown */
+export function formatDiff(diff: number | null): string {
+  if (diff == null) return '—';
+  return diff > 0 ? `+${diff}` : String(diff);
+}
 
 export interface BasketballTrophy {
   name: { ar: string; fr: string; en: string };

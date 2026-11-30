@@ -4,7 +4,9 @@
  */
 
 /** Wydad's live API id, plus the id used in mock data. */
-const WYDAD_IDS = new Set(['tm_805667', 'wydad', 'tm_83439338']);
+/** The first team's TheStatsAPI id: crests and "is it Wydad" checks use it for every sport */
+export const WYDAD_TEAM_ID = 'tm_805667';
+const WYDAD_IDS = new Set([WYDAD_TEAM_ID, 'wydad', 'tm_83439338']);
 
 export function isWydad(teamId: string): boolean {
   return WYDAD_IDS.has(teamId);

@@ -28,7 +28,10 @@ function refreshSite() {
 }
 
 /** Postgres errors in words the club understands */
-function explain(error: { code?: string; message: string; details?: string }): FormState {
+function explain(error: { code?: string; message: string; details?: string }, table?: string): FormState {
+  if (error.code === '23505' && table === 'standings') {
+    return { message: 'Cette équipe a déjà une ligne dans ce classement : ouvrez-la dans la liste pour la modifier.', errors: { team_id: 'Déjà dans ce classement' } };
+  }
   if (error.code === '23505') return { message: 'Cette valeur existe déjà (identifiant ou adresse déjà utilisé).', errors: { slug: 'Déjà utilisé' } };
   if (error.code === '23503') return { message: 'Impossible : cet élément est utilisé ailleurs (ex. une catégorie qui a encore des articles).' };
   if (error.code === '23514') return { message: `Une règle de contenu n’est pas respectée (${error.message.match(/"([^"]+)"/)?.[1] ?? 'contrainte'}).` };
@@ -97,8 +100,8 @@ export async function saveResource(resourceKey: string, id: string | null, _: Fo
   if (!resource) return { message: 'Module inconnu.' };
   if (!id && resource.canCreate === false && !resource.singleton) return { message: 'Création impossible pour ce module.' };
 
-  const { row, errors } = validateForm(resource, form);
-  if (Object.keys(errors).length) return { message: 'Corrigez les champs signalés.', errors };
+  const { row, errors, message } = validateForm(resource, form);
+  if (Object.keys(errors).length) return { message: message ?? 'Corrigez les champs signalés.', errors };
 
   const db = supabase as unknown as Db;
   const children = resource.children ? (row[resource.children.field] as Record<string, unknown>[]) : null;
@@ -112,10 +115,10 @@ export async function saveResource(resourceKey: string, id: string | null, _: Fo
     savedId = resource.singleton;
   } else if (id) {
     const { error } = await db.from(resource.table).update(row).eq(idColumn, id);
-    if (error) return explain(error);
+    if (error) return explain(error, resource.table);
   } else {
     const { data, error } = await db.from(resource.table).insert(row).select(idColumn).single();
-    if (error) return explain(error);
+    if (error) return explain(error, resource.table);
     savedId = String((data as unknown as Record<string, unknown>)[idColumn]);
   }
 

@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CLUB_TIME_ZONE, formatKickoff, formatKickoffLong, formatShortDate, zoneOffset } from '@/lib/datetime';
+import { CLUB_TIME_ZONE, formatKickoff, formatKickoffLong, formatLongDate, formatShortDate, zoneOffset } from '@/lib/datetime';
 
-type Kind = 'time' | 'day' | 'long' | 'date';
+type Kind = 'time' | 'day' | 'long' | 'long-date' | 'date';
 
 function format(iso: string, locale: string, kind: Kind, timeZone: string) {
   switch (kind) {
@@ -13,6 +13,8 @@ function format(iso: string, locale: string, kind: Kind, timeZone: string) {
       return formatKickoff(iso, locale, timeZone).day;
     case 'date':
       return formatShortDate(iso, locale, timeZone);
+    case 'long-date':
+      return formatLongDate(iso, locale, timeZone);
     case 'long': {
       const text = formatKickoffLong(iso, locale, timeZone);
       // Visitors outside Morocco's offset see which zone the time is in

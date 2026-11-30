@@ -1122,10 +1122,11 @@ export type Database = {
           won: number;
           drawn: number;
           lost: number;
-          points_for: number;
-          points_against: number;
+          points_for: number | null;
+          points_against: number | null;
           points: number;
           updated_at: string;
+          point_diff: number | null;
         };
         Insert: {
           id?: string;
@@ -1136,10 +1137,11 @@ export type Database = {
           won?: number;
           drawn?: number;
           lost?: number;
-          points_for?: number;
-          points_against?: number;
+          points_for?: number | null;
+          points_against?: number | null;
           points?: number;
           updated_at?: string;
+          point_diff?: number | null;
         };
         Update: {
           id?: string;
@@ -1150,10 +1152,11 @@ export type Database = {
           won?: number;
           drawn?: number;
           lost?: number;
-          points_for?: number;
-          points_against?: number;
+          points_for?: number | null;
+          points_against?: number | null;
           points?: number;
           updated_at?: string;
+          point_diff?: number | null;
         };
         Relationships: [];
       };

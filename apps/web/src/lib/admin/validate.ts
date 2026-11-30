@@ -146,10 +146,14 @@ function check(field: FieldDef, raw: unknown): unknown {
   }
 }
 
-/** Validates a submitted form against the resource: the row to write, or the errors by field */
-export function validateForm(resource: ResourceDef, form: FormData): { row: Record<string, unknown>; errors: FieldErrors } {
+/**
+ * Validates a submitted form against the resource: the row to write, or the errors by field, with a
+ * message for the whole form when a rule spans several fields
+ */
+export function validateForm(resource: ResourceDef, form: FormData): { row: Record<string, unknown>; errors: FieldErrors; message?: string } {
   const row: Record<string, unknown> = {};
   const errors: FieldErrors = {};
+  let message: string | undefined;
   for (const field of resource.fields) {
     try {
       row[field.name] = check(field, rawFromForm(form, field));
@@ -167,6 +171,19 @@ export function validateForm(resource: ResourceDef, form: FormData): { row: Reco
   if (resource.table === 'navigation_items' && !row.label && !row.label_key) errors.label = 'Indiquez un libellé ou une clé de traduction';
   if (resource.table === 'announcements' && row.starts_at && row.ends_at && String(row.ends_at) <= String(row.starts_at)) errors.ends_at = 'La fin doit suivre le début';
   if (resource.table === 'matches' && row.home_team_id && row.home_team_id === row.away_team_id) errors.away_team_id = 'Deux équipes différentes';
+  // A finished game shows its result: both scores are needed
+  if (resource.table === 'matches' && row.match_status === 'finished' && (row.score_home == null || row.score_away == null)) {
+    for (const side of ['score_home', 'score_away'] as const) if (row[side] == null && !errors[side]) errors[side] = 'Obligatoire pour un match terminé';
+    message = 'Match terminé : saisissez le score des deux équipes (ou choisissez un autre état du match).';
+  }
+  if (resource.table === 'standings') {
+    // Basketball has no draws: an empty "drawn" is 0
+    if (row.drawn == null && !errors.drawn) row.drawn = 0;
+    const [played, won, drawn, lost] = [row.played, row.won, row.drawn, row.lost];
+    if ([played, won, drawn, lost].every((n) => typeof n === 'number') && played !== (won as number) + (drawn as number) + (lost as number)) {
+      errors.played = 'Joués = gagnés + nuls + perdus';
+    }
+  }
 
-  return { row, errors };
+  return { row, errors, message };
 }

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { clubShortName } from '@/lib/clubs';
+import { clubShortName, isWydad } from '@/lib/clubs';
 import { getManualFixtures, getSectionHighlights, results as resultsOf, upcoming } from '@/lib/cms/club';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { NextMatchStatus } from '@/components/home/NextMatchStatus';
@@ -9,7 +9,8 @@ import { bundledHighlights, getSection, getSectionFeed } from '@/lib/sections';
 import { InstagramFeedGrid } from '@/components/sections/InstagramFeedGrid';
 import { SectionHighlights } from '@/components/sections/SectionHighlights';
 import { LocalKickoff } from '@/components/ui/LocalKickoff';
-import { DISLOG_LOGO, isDislog } from '@/lib/basketball';
+import { DISLOG_LOGO, HOME_VENUE, isDislog } from '@/lib/basketball';
+import { winnerSide } from '@/lib/match-result';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -32,6 +33,10 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
     getSectionHighlights('basketball', locale),
   ]);
   const highlights = cmsHighlights ?? bundledHighlights(section, (key) => tSections(key as never));
+  // The hall entered in the admin; the home hall is shown translated, and an away game without one shows none
+  const venue = next && (next.venue && next.venue !== HOME_VENUE ? next.venue : isWydad(next.home_team.id) ? t('venue_mohammed_v') : null);
+  // Never sell tickets for a game that is over
+  const ticketsUrl = next && next.status !== 'finished' ? tickets[next.id] : undefined;
 
   return (
     <div>
@@ -76,20 +81,22 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
               </div>
             </div>
 
-            <dl className="grid border-t border-border sm:grid-cols-2">
+            <dl className={`grid border-t border-border ${venue ? 'sm:grid-cols-2' : ''}`}>
               <div className="px-5 py-4 sm:px-8">
                 <dt className="text-sm text-fg-muted">{t('date')}</dt>
                 <dd className="mt-0.5 font-semibold text-fg"><LocalKickoff iso={next.kickoff} locale={locale} kind="long" /></dd>
               </div>
-              <div className="border-t border-border px-5 py-4 sm:border-s sm:border-t-0 sm:px-8">
-                <dt className="text-sm text-fg-muted">{t('venue')}</dt>
-                <dd className="mt-0.5 font-semibold text-fg">{t('venue_mohammed_v')}</dd>
-              </div>
+              {venue && (
+                <div className="border-t border-border px-5 py-4 sm:border-s sm:border-t-0 sm:px-8">
+                  <dt className="text-sm text-fg-muted">{t('venue')}</dt>
+                  <dd className="mt-0.5 font-semibold text-fg">{venue}</dd>
+                </div>
+              )}
             </dl>
-            {tickets[next.id] && (
+            {ticketsUrl && (
               <div className="border-t border-border px-5 py-5 sm:px-8">
                 <a
-                  href={tickets[next.id]}
+                  href={ticketsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-wydad-logo font-condensed text-lg font-bold uppercase tracking-wide text-white transition-colors hover:bg-wydad-red-hover sm:w-auto sm:px-8"
@@ -122,8 +129,8 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
             <h2 id="bb-results" className="font-condensed text-4xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-5xl">{t('results')}</h2>
             <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {results.map((m) => {
-                const wydadHome = m.home_team.id === 'tm_805667';
-                const won = (wydadHome ? m.score_home! > m.score_away! : m.score_away! > m.score_home!);
+                const winner = winnerSide(m);
+                const won = winner != null && isWydad(winner === 'home' ? m.home_team.id : m.away_team.id);
                 return (
                   <li key={m.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-condensed text-sm font-extrabold text-white ${won ? 'bg-emerald-600' : 'bg-fg-muted'}`}>
@@ -140,7 +147,8 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
                     </span>
                     <span className="text-sm text-fg-muted">
                       {m.matchday ? `${t('matchday', { n: m.matchday })} · ` : ''}
-                      <LocalKickoff iso={m.kickoff} locale={locale} kind="long" />
+                      {/* Date only: a result's hour may be unknown (entered as 12:00) */}
+                      <LocalKickoff iso={m.kickoff} locale={locale} kind="long-date" />
                     </span>
                   </li>
                 );

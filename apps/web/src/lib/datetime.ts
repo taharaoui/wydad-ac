@@ -20,14 +20,19 @@ export function formatKickoff(iso: string, locale: string, timeZone: string = CL
   };
 }
 
-/** Long form, e.g. "Saturday 24 October, 18:00" */
-export function formatKickoffLong(iso: string, locale: string, timeZone: string = CLUB_TIME_ZONE): string {
+/** Long date without the time, e.g. "Saturday 24 October" (results: their hour may be unknown) */
+export function formatLongDate(iso: string, locale: string, timeZone: string = CLUB_TIME_ZONE): string {
   const dateLocale = dateLocaleOf(locale);
   const date = new Date(iso);
   const part = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(dateLocale, { timeZone, ...opts }).format(date);
   const weekday = part({ weekday: 'long' });
   const capitalised = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-  return `${capitalised} ${part({ day: 'numeric' })} ${part({ month: 'long' })}, ${formatKickoff(iso, locale, timeZone).time}`;
+  return `${capitalised} ${part({ day: 'numeric' })} ${part({ month: 'long' })}`;
+}
+
+/** Long form, e.g. "Saturday 24 October, 18:00" */
+export function formatKickoffLong(iso: string, locale: string, timeZone: string = CLUB_TIME_ZONE): string {
+  return `${formatLongDate(iso, locale, timeZone)}, ${formatKickoff(iso, locale, timeZone).time}`;
 }
 
 /** Short date, e.g. "24 oct." */
