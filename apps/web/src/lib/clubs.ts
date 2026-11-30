@@ -80,6 +80,9 @@ export function clubCrestUrl(teamId: string, teamName?: string): string | undefi
   return teamName ? NAMED_CRESTS.find(([re]) => re.test(teamName))?.[1] : undefined;
 }
 
+/** The Botola Pro's full logo in colour (emblem and name), as supplied; viewBox 13.04 × 17.33 */
+export const BOTOLA_LOGO = { src: '/competitions/botola-pro.svg', width: 1304, height: 1733 };
+
 /** Botola Pro competition ids: TheStatsAPI's, and the one used by the demo data */
 const BOTOLA_IDS = new Set(['comp_30610', 'botola-pro']);
 

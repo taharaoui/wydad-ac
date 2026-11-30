@@ -1,7 +1,8 @@
+import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FootballNav } from '@/components/team/FootballNav';
 import { getStandings } from '@/services/matches';
-import { isWydad } from '@/lib/clubs';
+import { BOTOLA_LOGO, isWydad } from '@/lib/clubs';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { ZONES, ZONE_CELL, zoneFor } from '@/lib/standings-zones';
 
@@ -28,12 +29,18 @@ export default async function StandingsPage({
     <>
     <FootballNav active="standings" />
     <div className="mx-auto max-w-5xl px-4 pb-16 pt-12 sm:px-6 lg:px-8">
-      <p className="font-condensed text-sm font-bold uppercase tracking-[0.14em] text-wydad-red">
-        {t('season_label')}
-      </p>
-      <h1 className="mt-1 font-condensed text-5xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-6xl">
-        {t('standings')}
-      </h1>
+      <div className="flex items-center gap-5 sm:gap-7">
+        {/* The league's logo, as supplied; its name is in the line above the title */}
+        <Image src={BOTOLA_LOGO.src} alt="" width={BOTOLA_LOGO.width} height={BOTOLA_LOGO.height} priority className="h-20 w-auto shrink-0 sm:h-24" />
+        <div>
+          <p className="font-condensed text-sm font-bold uppercase tracking-[0.14em] text-wydad-red">
+            {t('season_label')}
+          </p>
+          <h1 className="mt-1 font-condensed text-5xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-6xl">
+            {t('standings')}
+          </h1>
+        </div>
+      </div>
 
       <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-surface">
         <table className="w-full min-w-[640px] text-sm">

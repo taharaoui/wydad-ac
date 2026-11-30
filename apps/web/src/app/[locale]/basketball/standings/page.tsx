@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isWydad } from '@/lib/clubs';
-import { DISLOG_LEAGUE, formatDiff, standingDiff } from '@/lib/basketball';
+import { DISLOG_LEAGUE, DISLOG_LOGO, formatDiff, standingDiff } from '@/lib/basketball';
 import { getBasketballStandings } from '@/lib/cms/club';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { PendingNotice, SectionPage } from '@/components/basketball/SectionPage';
@@ -22,7 +22,7 @@ export default async function BasketballStandingsPage({ params }: { params: Prom
   const showDiff = rows.some((r) => standingDiff(r) != null);
 
   return (
-    <SectionPage active="standings" title={t('standings')} season={`${DISLOG_LEAGUE.name} · ${t('season')}`}>
+    <SectionPage active="standings" title={t('standings')} season={`${DISLOG_LEAGUE.name} · ${t('season')}`} logo={DISLOG_LOGO}>
       {rows.length === 0 ? (
         <PendingNotice text={t('standings_pending')} />
       ) : (
