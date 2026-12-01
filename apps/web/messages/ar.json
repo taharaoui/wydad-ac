@@ -316,7 +316,8 @@
     "height": "الطول",
     "date_of_birth": "تاريخ الميلاد",
     "stats": "الإحصائيات",
-    "back_to_squad": "العودة للفريق"
+    "back_to_squad": "العودة للفريق",
+    "no_position": "المركز غير محدد"
   },
   "club": {
     "title": "النادي",
@@ -610,7 +611,15 @@
     "espoirs_staff_pending": "سيتم تقديم الطاقم الفني لفريق الأمل (U23) هنا فور إعلان النادي الرسمي.",
     "staff_gallery_title": "الطاقم في التداريب",
     "staff_gallery_text": "الطاقم التقني الجديد للفريق الأول أثناء العمل.",
-    "staff_gallery_alt": "عضو في الطاقم التقني للوداد خلال التداريب"
+    "staff_gallery_alt": "عضو في الطاقم التقني للوداد خلال التداريب",
+    "espoirs_ground": "الملعب: {name}، {city} · {capacity, number} مقعد",
+    "espoirs_details": "معلومات اللاعبين",
+    "espoirs_player": "اللاعب",
+    "espoirs_position": "المركز",
+    "espoirs_birth": "تاريخ الميلاد",
+    "espoirs_nationality": "الجنسية",
+    "espoirs_height": "الطول",
+    "espoirs_source": "لائحة جزئية حسب TheStatsAPI بتاريخ 1 دجنبر 2026. المعلومات غير المتوفرة لم تُنشر."
   },
   "fans": {
     "title": "الجماهير",

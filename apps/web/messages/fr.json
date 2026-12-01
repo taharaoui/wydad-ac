@@ -316,7 +316,8 @@
     "height": "Taille",
     "date_of_birth": "Date de naissance",
     "stats": "Statistiques",
-    "back_to_squad": "Retour à l'effectif"
+    "back_to_squad": "Retour à l'effectif",
+    "no_position": "Poste non précisé"
   },
   "club": {
     "title": "Le Club",
@@ -610,7 +611,15 @@
     "espoirs_staff_pending": "Le staff des Espoirs (U23) sera présenté ici dès l’annonce officielle du club.",
     "staff_gallery_title": "Le staff à l’entraînement",
     "staff_gallery_text": "Le nouveau staff technique de l’équipe première au travail.",
-    "staff_gallery_alt": "Membre du staff technique du Wydad à l’entraînement"
+    "staff_gallery_alt": "Membre du staff technique du Wydad à l’entraînement",
+    "espoirs_ground": "Terrain : {name}, {city} · {capacity, number} places",
+    "espoirs_details": "Fiche des joueurs",
+    "espoirs_player": "Joueur",
+    "espoirs_position": "Poste",
+    "espoirs_birth": "Naissance",
+    "espoirs_nationality": "Nationalité",
+    "espoirs_height": "Taille",
+    "espoirs_source": "Effectif partiel selon TheStatsAPI, au 1er décembre 2026. Les informations absentes ne sont pas publiées."
   },
   "fans": {
     "title": "Fans",
