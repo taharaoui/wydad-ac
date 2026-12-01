@@ -43,7 +43,7 @@ export default async function MatchesPage({
 
       <div className="mt-14 grid gap-8 lg:grid-cols-3">
         {/* Main column: fixtures + results */}
-        <div className="space-y-8 lg:col-span-2">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
           {/* Fixtures */}
           {fixtures.length > 0 && (
             <section>
@@ -78,7 +78,7 @@ export default async function MatchesPage({
         </div>
 
         {/* Sidebar: standings */}
-        <aside>
+        <aside className="min-w-0">
           <StandingsPreview standings={standings} />
         </aside>
       </div>

@@ -62,7 +62,7 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
         </div>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-3">
-          <div className="space-y-8 lg:col-span-2">
+          <div className="min-w-0 space-y-8 lg:col-span-2">
             {fixtures.length > 0 && (
               <section>
                 <h2 className="mb-4 font-display text-lg font-bold text-fg">{tm('fixtures')}</h2>
@@ -99,7 +99,7 @@ export default async function BasketballPage({ params }: { params: Promise<{ loc
             {matches.length === 0 && <p className="text-fg-muted">{t('no_game')}</p>}
           </div>
 
-          <aside>
+          <aside className="min-w-0">
             <BasketballStandingsPreview rows={standings} />
           </aside>
         </div>

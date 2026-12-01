@@ -44,7 +44,7 @@ export default async function MatchDetailPage({
 }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  // Links shared before the switch to Goal API
+  // Links shared under a former id
   if (LEGACY_MATCH_IDS[id]) redirect(`/matches/${LEGACY_MATCH_IDS[id]}`);
 
   const [match, standings] = await Promise.all([getMatchById(id), getStandings()]);
