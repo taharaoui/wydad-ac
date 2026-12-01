@@ -1,9 +1,10 @@
+import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FootballNav } from '@/components/team/FootballNav';
 import { SeasonSchedule } from '@/components/matches/SeasonSchedule';
 import { getMatches, getStandings } from '@/services/matches';
 import { StandingsPreview } from '@/components/home/StandingsPreview';
-import { isWydad } from '@/lib/clubs';
+import { BOTOLA_LOGO, isWydad } from '@/lib/clubs';
 import { MatchRow } from '@/components/matches/MatchRow';
 
 export default async function MatchesPage({
@@ -32,10 +33,16 @@ export default async function MatchesPage({
     <>
     <FootballNav active="fixtures" />
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8">
-      <h1 className="font-condensed text-6xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-7xl">
-        {tFootball('fixtures')}
-      </h1>
-      <p className="mt-3 font-condensed text-2xl font-bold text-fg">{tFootball('season')}</p>
+      <div className="flex items-center gap-5 sm:gap-7">
+        {/* The league's logo, as supplied; its name is in the line beside the season grid */}
+        <Image src={BOTOLA_LOGO.src} alt="" width={BOTOLA_LOGO.width} height={BOTOLA_LOGO.height} priority className="h-24 w-auto shrink-0 sm:h-28" />
+        <div>
+          <h1 className="font-condensed text-6xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-7xl">
+            {tFootball('fixtures')}
+          </h1>
+          <p className="mt-3 font-condensed text-2xl font-bold text-fg">{tFootball('season')}</p>
+        </div>
+      </div>
 
       <div className="mt-10">
         <SeasonSchedule matches={matches} played={standings.find((r) => isWydad(r.team.id))?.played} />
