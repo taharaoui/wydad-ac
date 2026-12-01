@@ -1,6 +1,8 @@
 import type { Match, MatchEvent, MatchStats, Lineup, StandingRow } from '@/types';
 import { mockMatches, mockStandings } from '@/lib/mock-data';
-import { isWydad } from '@/lib/clubs';
+import { isBotola, isWydad } from '@/lib/clubs';
+import { completeSeason, getSeasonComplement } from '@/lib/botola-season';
+import { currentMatchId } from '@/lib/legacy-match-ids';
 import {
   IS_MOCK,
   fetchMatches as apiFetchMatches,
@@ -133,23 +135,33 @@ function toStandingRow(r: MappedStandingRow): StandingRow {
 export async function getMatches(): Promise<Match[]> {
   if (IS_MOCK) return mockMatches;
 
+  // Games the main source has dropped come from TheStatsAPI; if it fails altogether, they are the
+  // real season, not demo data
+  const complement = await getSeasonComplement();
   try {
     const matches = await fetchSeasonMatches(await getCurrentSeasonId());
-    return matches.map(toMatch);
+    return completeSeason(matches.map(toMatch), complement);
   } catch (err) {
-    warnFallback('getMatches', err);
-    return mockMatches;
+    console.warn('[matches] getMatches failed, using TheStatsAPI games:', err instanceof Error ? err.message : err);
+    return complement;
   }
 }
 
-export async function getMatchById(id: string): Promise<Match | null> {
+export async function getMatchById(requestedId: string): Promise<Match | null> {
+  const id = currentMatchId(requestedId);
   if (IS_MOCK) return mockMatches.find((m) => m.id === id) ?? null;
+
+  // A game the main source has dropped: its score, without the match detail
+  const dropped = id.startsWith('mt_') ? (await getSeasonComplement()).find((m) => m.id === id) : undefined;
+  if (dropped) return dropped;
 
   try {
     const match = await apiFetchMatch(id);
     if (!match) return mockMatches.find((m) => m.id === id) ?? null;
 
     const result = toMatch(match);
+    // Goal API reuses ids for other matches: never show one that isn't Wydad's or the Botola's
+    if (!isWydad(result.home_team.id) && !isWydad(result.away_team.id) && !isBotola(result.competition)) return null;
 
     // Enrich with timeline, stats, and lineups in parallel
     // Upcoming matches have no detail data; skip the calls (API is rate-limited)
@@ -216,6 +228,7 @@ export async function getLatestResult(): Promise<Match | null> {
 export async function getRecentMatches(limit = 8): Promise<Match[]> {
   if (IS_MOCK) return mockMatches.slice(0, limit);
 
+  const complement = await getSeasonComplement();
   try {
     // Latest results, and every game from yesterday on: the second list carries the game being
     // played (status "live"), which neither a "finished" nor a "scheduled" filter would return
@@ -229,11 +242,14 @@ export async function getRecentMatches(limit = 8): Promise<Match[]> {
     // Keep up to half the slots for upcoming games, fill the rest with the latest results,
     // then order oldest → newest so the carousel reads left to right through time
     const upcoming = scheduled.slice(0, Math.max(Math.ceil(limit / 2), limit - finished.length));
-    const past = finished.slice(0, limit - upcoming.length).reverse();
-    return [...past, ...upcoming].map(toMatch);
+    // Results the main source has dropped are put back before keeping the latest ones
+    const results = completeSeason([...finished, ...scheduled].map(toMatch), complement).filter((m) => m.status === 'finished');
+    const past = results.slice(-Math.max(1, limit - upcoming.length));
+    const next = upcoming.map(toMatch).filter((m) => !past.some((r) => r.id === m.id));
+    return [...past, ...next];
   } catch (err) {
-    warnFallback('getRecentMatches', err);
-    return mockMatches.slice(0, limit);
+    console.warn('[matches] getRecentMatches failed, using TheStatsAPI games:', err instanceof Error ? err.message : err);
+    return complement.slice(-limit);
   }
 }
 
@@ -277,11 +293,12 @@ export async function getMatchContext(match: Match): Promise<MatchContext> {
 
   try {
     const seasonIds = await getSeasonIds(2);
-    const [seasons, opponentRecent] = await Promise.all([
+    const [seasons, complement, opponentRecent] = await Promise.all([
       Promise.all(seasonIds.map((sid, i) => fetchSeasonMatches(sid, { revalidate: i === 0 ? 60 : 86400 }))),
+      getSeasonComplement(),
       apiFetchMatches({ teamId: opponent.id, status: 'finished', sort: '-utc_date', limit: 10 }),
     ]);
-    const wydadPast = seasons.flat().map(toMatch).filter(before).sort(newestFirst);
+    const wydadPast = completeSeason(seasons.flat().map(toMatch), complement).filter(before).sort(newestFirst);
     return {
       opponent,
       wydadForm: wydadPast.slice(0, 5),

@@ -4,6 +4,7 @@ import type { Tables } from '@/types/database';
 import { STAFF, STAFF_PHOTOS, type StaffCategory, type StaffMember } from '@/lib/staff';
 import { BASKETBALL_FIXTURES, BASKETBALL_STANDINGS, BASKETBALL_TICKETS, DISLOG_LEAGUE, type BasketballStandingRow } from '@/lib/basketball';
 import { WYDAD_TEAM_ID } from '@/lib/clubs';
+import { matchIds } from '@/lib/legacy-match-ids';
 import { MATCH_NOTES, type MatchNote } from '@/lib/match-notes';
 import { getSection, type SectionKey } from '@/lib/sections';
 import { cmsRead, dataRead, unwrap } from './read';
@@ -181,8 +182,8 @@ export interface MatchExtras extends MatchNote {
 }
 
 export async function getMatchNote(matchId: string): Promise<MatchExtras | undefined> {
-  const found = await cmsRead<{ note?: MatchExtras }>('match_notes', { note: MATCH_NOTES[matchId] }, async (db) => {
-    const row = unwrap(await db.from('match_notes').select('*').eq('external_match_id', matchId).maybeSingle());
+  const found = await cmsRead<{ note?: MatchExtras }>('match_notes', { note: matchIds(matchId).map((id) => MATCH_NOTES[id]).find(Boolean) }, async (db) => {
+    const row = (unwrap(await db.from('match_notes').select('*').in('external_match_id', matchIds(matchId)).order('updated_at', { ascending: false }).limit(1)) ?? [])[0];
     if (!row) return { note: undefined };
     return {
       note: {
