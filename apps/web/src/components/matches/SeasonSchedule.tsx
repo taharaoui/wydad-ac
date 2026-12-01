@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Match } from '@/types';
 import { isWydad, clubShortName } from '@/lib/clubs';
-import { SEASON_SCHEDULE } from '@/lib/season-schedule';
+import { SEASON_SCHEDULE, scheduleMatch, type ScheduleEntry } from '@/lib/season-schedule';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { LocalKickoff } from '@/components/ui/LocalKickoff';
 
@@ -11,7 +11,22 @@ import { LocalKickoff } from '@/components/ui/LocalKickoff';
  * `played` is Wydad's games played in the standings: a matchday up to it that the data source has
  * no match for was played, its score just isn't published yet (never shown as "date to confirm").
  */
-export function SeasonSchedule({ matches, played: playedCount = 0 }: { matches: Match[]; played?: number }) {
+export function SeasonSchedule({
+  matches,
+  played: playedCount = 0,
+  schedule = SEASON_SCHEDULE,
+  label,
+  matchHref = (m) => `/matches/${m.id}`,
+}: {
+  matches: Match[];
+  played?: number;
+  /** The club's programme; Botola Pro's first half by default */
+  schedule?: ScheduleEntry[];
+  /** Line beside the title; Botola Pro's by default */
+  label?: string;
+  /** Page a played or scheduled game links to; none when it returns undefined */
+  matchHref?: (match: Match) => string | undefined;
+}) {
   const locale = useLocale();
   const t = useTranslations('matches');
 
@@ -21,13 +36,14 @@ export function SeasonSchedule({ matches, played: playedCount = 0 }: { matches: 
         <h2 id="season-schedule" className="font-condensed text-3xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic">
           {t('season_schedule')}
         </h2>
-        <p className="font-condensed text-sm font-bold uppercase tracking-[0.14em] text-fg-muted">Botola Pro Inwi 2026-27 · {t('first_half')}</p>
+        <p className="font-condensed text-sm font-bold uppercase tracking-[0.14em] text-fg-muted">{label ?? `Botola Pro Inwi 2026-27 · ${t('first_half')}`}</p>
       </div>
 
       <ol className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {SEASON_SCHEDULE.map((entry) => {
-          // The data source's match for this matchday, if it has one
-          const match = matches.find((m) => m.matchday === entry.matchday && (isWydad(m.home_team.id) || isWydad(m.away_team.id)));
+        {schedule.map((entry) => {
+          // The data source's game for this matchday
+          const match = scheduleMatch(entry, matches);
+          const href = match ? matchHref(match) : undefined;
           const played = match && (match.status === 'finished' || match.status === 'live');
           const wydadScore = match && (isWydad(match.home_team.id) ? match.score_home : match.score_away);
           const oppScore = match && (isWydad(match.home_team.id) ? match.score_away : match.score_home);
@@ -67,8 +83,8 @@ export function SeasonSchedule({ matches, played: playedCount = 0 }: { matches: 
           const cls = 'block h-full rounded-xl border border-border bg-surface p-4 transition-colors';
           return (
             <li key={entry.matchday}>
-              {match ? (
-                <Link href={`/matches/${match.id}`} className={`${cls} hover:border-wydad-red/40`}>
+              {href ? (
+                <Link href={href} className={`${cls} hover:border-wydad-red/40`}>
                   {body}
                 </Link>
               ) : (

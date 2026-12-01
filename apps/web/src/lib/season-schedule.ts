@@ -1,4 +1,5 @@
-import type { Team } from '@/types';
+import type { Match, Team } from '@/types';
+import { isWydad } from '@/lib/clubs';
 
 /**
  * Wydad's Botola Pro 2026-27 first-half schedule, as published by the club (matchday, opponent,
@@ -29,3 +30,16 @@ export const SEASON_SCHEDULE: ScheduleEntry[] = [
   { matchday: 14, opponent: team('tm_1309697', 'Ittihad Tanger', 'IRT'), home: true },
   { matchday: 15, opponent: team('tm_337870', 'Fath Union Sport', 'FUS'), home: false },
 ];
+
+/**
+ * The game of a programme entry among a source's games: by matchday when the source numbers its
+ * games, otherwise by opponent and home or away
+ */
+export function scheduleMatch(entry: ScheduleEntry, matches: Match[]): Match | undefined {
+  return matches.find((m) => {
+    const wydadHome = isWydad(m.home_team.id);
+    if (!wydadHome && !isWydad(m.away_team.id)) return false;
+    if (m.matchday != null) return m.matchday === entry.matchday;
+    return wydadHome === entry.home && (wydadHome ? m.away_team.id : m.home_team.id) === entry.opponent.id;
+  });
+}
