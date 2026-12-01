@@ -173,3 +173,21 @@ test('home calendar cards: oldest first, football and basketball together, no ti
   // With no football at all, the basketball cards are still there
   assert.equal(homeFixtureItems([], basketball, NOW).length, 3);
 });
+
+// ── Season programme ──
+
+test('the programme finds each game by matchday, or by opponent and side when it has no matchday', async () => {
+  const { scheduleMatch } = await import('../src/lib/season-schedule');
+  const { BASKETBALL_PROGRAMME } = await import('../src/lib/basketball');
+  assert.equal(BASKETBALL_PROGRAMME.length, 11);
+  const j8 = BASKETBALL_PROGRAMME.find((e) => e.matchday === 8)!;
+  const ass = { ...bb('ass', '2026-11-30T19:00:00Z', 'finished', [76, 53]), away_team: { id: 'bb-as-sale', name: 'AS Salé', short_name: 'ASS' } };
+  // Entered in the admin without a matchday: found by opponent at home
+  assert.equal(scheduleMatch(j8, [ass])?.id, 'ass');
+  // The same opponent away is another game
+  const away = { ...ass, id: 'away', home_team: ass.away_team, away_team: ass.home_team };
+  assert.equal(scheduleMatch(j8, [away]), undefined);
+  // With a matchday, the number decides
+  assert.equal(scheduleMatch(j8, [{ ...ass, matchday: 3 }]), undefined);
+  assert.equal(scheduleMatch(j8, [{ ...ass, matchday: 8 }])?.id, 'ass');
+});
