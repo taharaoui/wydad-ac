@@ -383,7 +383,7 @@
     "honours_hero_title": "{total} لقباً.",
     "honours_hero_accent": "تاريخ مكتوب بالأحمر، من {first} إلى {last}.",
     "honours_hero_legacy": "بطل المغرب <n>{league}</n> مرة، وهو رقم قياسي. بطل دوري أبطال إفريقيا <n>{africa}</n> مرات. <n>{throne}</n> كؤوس للعرش. والرقم <n>1</n> في سجل الجامعة الملكية المغربية لكرة القدم.",
-    "honours_hero_photo_alt": "جماهير الوداد وتيفو «الميثيكو» في المدرجات",
+    "honours_hero_photo_alt": "لاعبو الوداد يحتفلون بلقب البطولة المغربية 2022 ودرع البطولة أمامهم",
     "honours_chapters": "فصول الزيارة",
     "honours_ch_morocco": "المغرب",
     "honours_ch_africa": "إفريقيا",
@@ -411,7 +411,8 @@
     "honours_cat_africa": "إفريقيا · الكاف",
     "honours_cat_arab": "العالم العربي",
     "honours_cat_intercontinental": "إفريقيا – آسيا",
-    "honours_cat_north-africa": "شمال إفريقيا"
+    "honours_cat_north-africa": "شمال إفريقيا",
+    "honours_hero_photo_caption": "2021-22 · اللقب الثاني والعشرون للبطولة المغربية."
   },
   "common": {
     "club_name": "الوداد الرياضي",

@@ -35,6 +35,7 @@ export async function PalmaresMuseum({ locale, lang }: { locale: string; lang: L
           accent: t('honours_hero_accent', { first: CHRONOLOGY[0].year, last: CHRONOLOGY[CHRONOLOGY.length - 1].year }),
           legacy: t.rich('honours_hero_legacy', { n, league: LEAGUE.count, africa: CHAMPIONS_LEAGUE.count, throne: throne.count }),
           photoAlt: t('honours_hero_photo_alt'),
+          photoCaption: t('honours_hero_photo_caption'),
           chapters: t('honours_chapters'),
           nav: [
             { href: `#${CH.morocco}`, label: t('honours_ch_morocco') },

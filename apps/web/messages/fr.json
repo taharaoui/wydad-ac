@@ -383,7 +383,7 @@
     "honours_hero_title": "{total} trophées.",
     "honours_hero_accent": "Une histoire écrite en rouge, de {first} à {last}.",
     "honours_hero_legacy": "<n>{league}</n> fois champion du Maroc, un record. <n>{africa}</n> fois vainqueur de la Ligue des champions de la CAF. <n>{throne}</n> Coupes du Trône. Et le matricule <n>n° 1</n> de la Fédération royale marocaine de football.",
-    "honours_hero_photo_alt": "Les supporters du Wydad et leur tifo « El Mítico » dans les tribunes",
+    "honours_hero_photo_alt": "Les joueurs du Wydad fêtent le titre de champion du Maroc 2022, le trophée de la Botola au premier plan",
     "honours_chapters": "Les chapitres de la visite",
     "honours_ch_morocco": "Le Maroc",
     "honours_ch_africa": "L’Afrique",
@@ -411,7 +411,8 @@
     "honours_cat_africa": "Afrique · CAF",
     "honours_cat_arab": "Monde arabe",
     "honours_cat_intercontinental": "Afrique – Asie",
-    "honours_cat_north-africa": "Afrique du Nord"
+    "honours_cat_north-africa": "Afrique du Nord",
+    "honours_hero_photo_caption": "2021-22 · Le 22e titre de champion du Maroc."
   },
   "common": {
     "club_name": "Wydad Athletic Club",

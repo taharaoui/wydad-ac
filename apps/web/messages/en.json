@@ -383,7 +383,7 @@
     "honours_hero_title": "{total} trophies.",
     "honours_hero_accent": "A history written in red, from {first} to {last}.",
     "honours_hero_legacy": "Champions of Morocco <n>{league}</n> times, a record. CAF Champions League winners <n>{africa}</n> times. <n>{throne}</n> Throne Cups. And registration <n>No. 1</n> of the Royal Moroccan Football Federation.",
-    "honours_hero_photo_alt": "Wydad supporters and their “El Mítico” tifo in the stands",
+    "honours_hero_photo_alt": "Wydad players celebrate the 2022 Moroccan league title, the Botola trophy in front of them",
     "honours_chapters": "Chapters of the visit",
     "honours_ch_morocco": "Morocco",
     "honours_ch_africa": "Africa",
@@ -411,7 +411,8 @@
     "honours_cat_africa": "Africa · CAF",
     "honours_cat_arab": "Arab world",
     "honours_cat_intercontinental": "Africa – Asia",
-    "honours_cat_north-africa": "North Africa"
+    "honours_cat_north-africa": "North Africa",
+    "honours_hero_photo_caption": "2021-22 · The 22nd Moroccan league title."
   },
   "common": {
     "club_name": "Wydad Athletic Club",

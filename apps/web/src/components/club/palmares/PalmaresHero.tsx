@@ -3,38 +3,41 @@ import type { ReactNode } from 'react';
 
 interface Props {
   total: number;
-  copy: { kicker: string; title: string; accent: string; legacy: ReactNode; photoAlt: string; chapters: string; nav: { href: string; label: string }[] };
+  copy: { kicker: string; title: string; accent: string; legacy: ReactNode; photoAlt: string; photoCaption: string; chapters: string; nav: { href: string; label: string }[] };
 }
 
 /**
- * Entrance of the honours: the supporters' tifo, graded to a dark red, with the trophy count as
- * a typographic object and the club's records told in one sentence. The photo is slightly zoomed
- * so its watermark and credit line stay out of frame.
+ * Entrance of the honours: the players celebrating the 2022 league title with the trophy, graded
+ * dark on the text side, with the trophy count as a typographic object and the club's records told
+ * in one sentence.
  */
 export function PalmaresHero({ total, copy }: Props) {
   return (
     <header className="relative isolate overflow-hidden bg-[#070504] text-[#f3ece2]">
-      <div className="absolute inset-0 -z-10">
+      {/* On wide screens the photo sits to the side, so the trophy stays clear of the text */}
+      <div className="absolute inset-0 -z-10 lg:start-[30%]">
         <Image
-          src="/images/membership/tifo-el-mitico.webp"
+          src="/images/honours/botola-2022-celebration.webp"
           alt={copy.photoAlt}
           fill
           priority
-          sizes="100vw"
-          className="scale-[1.18] object-cover object-[50%_45%] opacity-75 saturate-[0.9]"
+          sizes="(min-width: 1024px) 70vw, 100vw"
+          className="object-cover object-[55%_40%] opacity-90"
         />
-        <div className="absolute inset-0 bg-[#5c0b10]/35 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070504] via-[#070504]/55 to-[#070504]/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070504]/80 to-transparent rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-[#3d070b]/25 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070504] via-[#070504]/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070504] via-[#070504]/40 to-transparent rtl:bg-gradient-to-l" />
       </div>
 
       {/* The count, as large as the stand */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -bottom-[0.12em] end-[-0.04em] select-none font-condensed text-[clamp(220px,42vw,640px)] font-extrabold italic leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:2px_rgba(240,196,136,0.35)] rtl:not-italic"
+        className="pointer-events-none absolute -bottom-[0.12em] end-[-0.04em] select-none font-condensed text-[clamp(220px,42vw,640px)] font-extrabold italic leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:2px_rgba(240,196,136,0.22)] rtl:not-italic"
       >
         {total}
       </span>
+
+      <p className="absolute end-4 top-24 z-10 hidden max-w-[260px] text-end font-plaque text-lg italic text-[#e6ddd1] sm:end-6 lg:end-8 lg:block rtl:not-italic">{copy.photoCaption}</p>
 
       <div className="relative mx-auto flex min-h-[640px] max-w-7xl flex-col justify-end px-4 pb-14 pt-28 sm:px-6 lg:min-h-[780px] lg:px-8 lg:pb-20">
         <p className="font-condensed text-xs font-bold uppercase tracking-[0.22em] text-[#d9a566]">{copy.kicker}</p>
