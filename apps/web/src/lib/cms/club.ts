@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Match } from '@/types';
 import type { Tables } from '@/types/database';
-import { STAFF, STAFF_PHOTOS, type StaffCategory, type StaffMember } from '@/lib/staff';
+import { ESPOIRS_STAFF, STAFF, STAFF_PHOTOS, type StaffCategory, type StaffMember } from '@/lib/staff';
 import { BASKETBALL_FIXTURES, BASKETBALL_STANDINGS, BASKETBALL_TICKETS, DISLOG_LEAGUE, type BasketballStandingRow } from '@/lib/basketball';
 import { WYDAD_TEAM_ID } from '@/lib/clubs';
 import { matchIds } from '@/lib/legacy-match-ids';
@@ -12,10 +12,16 @@ import { asL10n, full, pick } from './l10n';
 
 // ── Staff ──
 
-/** Published staff of a squad, head coach first (first_team = men's football) */
+const BUNDLED_STAFF: Record<string, StaffMember[]> = { first_team: STAFF, espoirs: ESPOIRS_STAFF };
+
+/**
+ * Published staff of a squad, head coach first (first_team = men's football). A squad with no one
+ * published in the CMS yet keeps the staff bundled here.
+ */
 export async function getStaff(squad = 'first_team'): Promise<StaffMember[]> {
-  return cmsRead('staff_members', squad === 'first_team' ? STAFF : [], async (db) => {
+  return cmsRead('staff_members', BUNDLED_STAFF[squad] ?? [], async (db) => {
     const rows = unwrap(await db.from('staff_members').select('*').eq('squad', squad).order('is_head', { ascending: false }).order('sort')) ?? [];
+    if (rows.length === 0) return null;
     return rows.map((r) => ({
       name: r.name,
       name_ar: r.name_ar ?? undefined,

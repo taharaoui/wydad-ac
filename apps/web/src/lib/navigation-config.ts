@@ -52,7 +52,7 @@ export const SERVICE_LINKS: NavLink[] = [
 export const SECTIONS: MenuNode[] = [
   {
     key: 'football',
-    // First team or Espoirs (U23)
+    // First team or Espoirs (U25)
     children: [
       {
         key: 'first_team',

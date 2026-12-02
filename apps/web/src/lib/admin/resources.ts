@@ -213,7 +213,7 @@ export const RESOURCES: ResourceDef[] = [
         half: true,
         options: [
           { value: 'first_team', label: 'Football – équipe première' },
-          { value: 'espoirs', label: 'Football – Espoirs (U23)' },
+          { value: 'espoirs', label: 'Football – Espoirs (U25)' },
           { value: 'women', label: 'Football féminin' },
           { value: 'basketball', label: 'Basket-ball' },
           { value: 'handball', label: 'Handball' },
@@ -248,7 +248,7 @@ export const RESOURCES: ResourceDef[] = [
     label: 'Joueurs',
     singular: 'joueur',
     description:
-      'Effectifs non couverts par TheStatsAPI (basket, Espoirs U23, sections) et photos des joueurs de football : indiquez l’identifiant TheStatsAPI (pl_…) pour remplacer la photo d’un joueur de l’équipe première. Un joueur des Espoirs se rattache à l’équipe « Wydad AC Espoirs (U23) ».',
+      'Effectifs non couverts par TheStatsAPI (basket, Espoirs U25, sections) et photos des joueurs de football : indiquez l’identifiant TheStatsAPI (pl_…) pour remplacer la photo d’un joueur de l’équipe première. Un joueur des Espoirs se rattache à l’équipe « Wydad AC Espoirs (U25) ».',
     group: 'sport',
     statusFilter: true,
     search: { column: 'name' },

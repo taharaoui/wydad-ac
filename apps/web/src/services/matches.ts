@@ -311,7 +311,7 @@ export async function getMatchContext(match: Match): Promise<MatchContext> {
   }
 }
 
-/** Wydad AC Espoir (U23) matches from the API, oldest first; empty when none are published. */
+/** Wydad AC Espoir (U25) matches from the API, oldest first; empty when none are published. */
 export async function getEspoirMatches(): Promise<Match[]> {
   if (IS_MOCK) return [];
   try {

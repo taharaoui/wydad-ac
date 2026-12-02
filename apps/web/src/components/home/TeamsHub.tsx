@@ -12,7 +12,7 @@ interface Team {
   links: { label: string; href: string }[];
 }
 
-/** Entry points to the three teams the club presents: first team, Espoirs (U23) and basketball */
+/** Entry points to the three teams the club presents: first team, Espoirs (U25) and basketball */
 export function TeamsHub({ title }: { title?: string }) {
   const t = useTranslations('home');
   const tFoot = useTranslations('football');

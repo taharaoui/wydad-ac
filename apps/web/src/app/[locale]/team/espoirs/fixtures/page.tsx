@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: `${t('fixtures')} · ${t('espoirs')}` };
 }
 
-/** Wydad AC Espoir (U23) fixtures and results, from TheStatsAPI when published */
+/** Wydad AC Espoir (U25) fixtures and results, from TheStatsAPI when published */
 export default async function EspoirsFixturesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
