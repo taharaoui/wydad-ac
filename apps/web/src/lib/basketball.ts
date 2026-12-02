@@ -122,7 +122,20 @@ export interface BasketballPlayer {
   photo?: string;
 }
 
-export const BASKETBALL_SQUAD: BasketballPlayer[] = [];
+/**
+ * 2026-27 squad as given by the club (number and name). Positions aren't known yet; number 15's
+ * name isn't either, so he isn't listed. Players entered in the admin replace this list.
+ */
+const player = (number: number, name: string): BasketballPlayer => ({ id: `bb-${number}`, name, number, position: null });
+export const BASKETBALL_SQUAD: BasketballPlayer[] = [
+  player(4, 'Reda Ali Harras'),
+  player(5, 'Ali Sakine'),
+  player(6, 'Rochdi Benzouien'),
+  player(11, 'Abdelhakim Zouita'),
+  player(13, 'Youssef Tbitbi'),
+  player(24, 'Fuller Jr'),
+  player(25, 'Marouane El Hanini'),
+];
 
 export interface BasketballStaffMember {
   name: string;
@@ -131,7 +144,10 @@ export interface BasketballStaffMember {
   head?: boolean;
 }
 
-export const BASKETBALL_STAFF: BasketballStaffMember[] = [];
+/** As given by the club */
+export const BASKETBALL_STAFF: BasketballStaffMember[] = [
+  { name: 'Driss Akil', role: { fr: 'Entraîneur principal', en: 'Head coach', ar: 'المدرب الرئيسي' }, head: true },
+];
 
 export interface BasketballStandingRow {
   position: number;
@@ -191,6 +207,12 @@ export function formatDiff(diff: number | null): string {
 export interface BasketballTrophy {
   name: { ar: string; fr: string; en: string };
   years: string[];
+  /** Number of titles when the seasons aren't listed */
+  count?: number;
 }
 
-export const BASKETBALL_HONOURS: BasketballTrophy[] = [];
+/** As given by the club; the seasons of each title aren't listed yet */
+export const BASKETBALL_HONOURS: BasketballTrophy[] = [
+  { name: { fr: 'Botola Pro', en: 'Botola Pro', ar: 'البطولة الاحترافية' }, years: [], count: 10 },
+  { name: { fr: 'Coupe du Trône', en: 'Throne Cup', ar: 'كأس العرش' }, years: [], count: 4 },
+];
