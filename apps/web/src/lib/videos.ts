@@ -21,6 +21,14 @@ export interface Video {
   match_id?: string;
   /** View count from the channel feed (latest 15 uploads only) */
   views?: number;
+  /** Language `title` is in, once localized for a page (see lib/video-titles) */
+  title_lang?: 'ar' | 'fr' | 'en';
+}
+
+/** lang/dir attributes for an element showing a video title */
+export function titleAttrs(lang: Video['title_lang']): { lang?: string; dir?: 'rtl' | 'ltr' } {
+  if (!lang) return {};
+  return { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' };
 }
 
 /** Category from the channel's title prefixes ("INSIDE THE MATCH |", "PRESS CONFERENCE |", …) */
