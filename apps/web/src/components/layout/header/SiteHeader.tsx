@@ -130,12 +130,13 @@ export function SiteHeader({ data }: { data: HeaderData }) {
                     <TicketIcon size={18} className="sm:hidden" />
                     <span className="sr-only sm:not-sr-only">{t('tickets')}</span>
                   </SmartLink>
-                  <SmartLink href={BRAND_URL} className={`${pill} hidden bg-white/15 text-white hover:bg-white/25 sm:flex`}>
+                  {/* On mobile the logo alone, beside the tickets icon */}
+                  <SmartLink href={BRAND_URL} className={`${pill} bg-white/15 text-white hover:bg-white/25`}>
                     {/* The red WAC Brand logo as supplied, on a white disc so it reads on the red bar */}
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden>
                       <Image src="/images/brand/wac-brand-logo.png" alt="" width={400} height={294} className="h-auto w-6" />
                     </span>
-                    {t('brand_short')}
+                    <span className="sr-only sm:not-sr-only">{t('brand_short')}</span>
                   </SmartLink>
                   <div className="hidden md:block">
                     <LanguageSelector tone="light" />
