@@ -32,7 +32,7 @@ const CLUB = {
   kacm: { id: 'tm_602409', name: 'Kawkab Marrakech', short_name: 'KACM' },
   asc: { id: 'bb-alliance-casablanca', name: 'Alliance Sportive Casablanca', short_name: 'ASC' },
   rsb: { id: 'tm_4560072', name: 'RS Berkane', short_name: 'RSB' },
-  ase: { id: 'bb-ase', name: 'AS Essaouira', short_name: 'ASE' },
+  ase: { id: 'bb-ase', name: 'Amal Essaouira', short_name: 'ASE' },
   mtb: { id: 'bb-majd-tanja', name: 'Majd Tanger', short_name: 'MTB' },
 };
 
