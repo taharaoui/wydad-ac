@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { BrandProduct } from '@/lib/brand-store';
 
-/** Homepage strip for WAC Official Brand (psg.fr "Nike Energy" style): title, Discover, product row. */
-export function BrandRail({ products, title }: { products: BrandProduct[]; title?: string }) {
+/** Homepage strip for WAC Official Brand (psg.fr "Nike Energy" style): the featured collection's title, Discover, product row. */
+export function BrandRail({ products, title }: { products: BrandProduct[]; title: string }) {
   const t = useTranslations('brand');
   const scroller = useRef<HTMLUListElement>(null);
   const [thumb, setThumb] = useState({ size: 1, offset: 0 });
@@ -26,10 +26,10 @@ export function BrandRail({ products, title }: { products: BrandProduct[]; title
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div>
           <Image src="/images/brand/wac-brand-logo.png" alt="" width={400} height={294} className="mb-3 h-10 w-auto" />
-          <h2 id="brand-rail" className="font-condensed text-4xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-5xl" dir="ltr">
-            {title ?? 'A new way to wear Wydad'}
+          <p className="font-condensed text-sm font-bold uppercase tracking-[0.12em] text-wydad-red">{t('rail_label')}</p>
+          <h2 id="brand-rail" className="mt-1 font-condensed text-4xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-5xl" dir="ltr">
+            {title}
           </h2>
-          <p className="mt-3 text-lg text-fg-secondary">{t('rail_subtitle')}</p>
         </div>
         <Link
           href="/brand"

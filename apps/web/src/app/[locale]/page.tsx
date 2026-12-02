@@ -10,7 +10,7 @@ import { NewsletterBand } from '@/components/newsletter/NewsletterBand';
 import { HeroSection } from '@/components/home/HeroSection';
 import { FixturesCarousel } from '@/components/home/FixturesCarousel';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
-import { FEATURED_COLLECTION, getBrandProducts } from '@/lib/brand-store';
+import { featuredTitle, getBrandProducts, getFeaturedCollection } from '@/lib/brand-store';
 import { BrandRail } from '@/components/home/BrandRail';
 import { InstagramStories } from '@/components/home/InstagramStories';
 import { TeamsHub } from '@/components/home/TeamsHub';
@@ -31,11 +31,12 @@ export default async function HomePage({
   const t = await getTranslations({ locale, namespace: 'home' });
   const tCommon = await getTranslations({ locale, namespace: 'common' });
 
+  const featured = getFeaturedCollection();
   const [standings, feed, recentMatches, brandProducts, instagram, basketball, sections] = await Promise.all([
     getStandings(),
     getHomeFeed(9, locale),
     getRecentMatches(8),
-    getBrandProducts(FEATURED_COLLECTION),
+    getBrandProducts(featured.handle),
     getInstagram(),
     getManualFixtures('basketball'),
     getHomeSections(locale),
@@ -83,7 +84,7 @@ export default async function HomePage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal delay={100}>
             <div className="mt-16">
-              <BrandRail products={brandProducts} title={title} />
+              <BrandRail products={brandProducts} title={featuredTitle(featured, title)} />
             </div>
           </ScrollReveal>
         </div>
