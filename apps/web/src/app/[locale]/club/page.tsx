@@ -9,11 +9,8 @@ import {
   NICKNAMES,
   STADIUM_HISTORY,
   TIMELINE,
-  TROPHIES_INTERNATIONAL,
-  TROPHIES_NATIONAL,
 } from '@/lib/club-info';
-import { HonoursList } from '@/components/club/HonoursList';
-import { HonoursBanners } from '@/components/club/HonoursBanners';
+import { PalmaresMuseum } from '@/components/club/palmares/PalmaresMuseum';
 
 const sectionTitle = 'font-condensed text-4xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-5xl';
 const kicker = 'font-condensed text-sm font-bold uppercase tracking-[0.16em] text-wydad-red';
@@ -107,19 +104,8 @@ export default async function ClubPage({ params }: { params: Promise<{ locale: s
         </ol>
       </section>
 
-      {/* Honours */}
-      <section id="honours" className="border-y border-border bg-surface-secondary/40">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-          <h2 className={sectionTitle}>{t('honours')}</h2>
-          <div className="mt-10">
-            <HonoursBanners lang={lang} />
-          </div>
-          <div className="mt-16 grid gap-12 lg:grid-cols-2">
-            <HonoursList title={t('honours_national')} trophies={TROPHIES_NATIONAL} lang={lang} />
-            <HonoursList title={t('honours_international')} trophies={TROPHIES_INTERNATIONAL} lang={lang} />
-          </div>
-        </div>
-      </section>
+      {/* Honours: a museum visit */}
+      <PalmaresMuseum locale={locale} lang={lang} />
 
       {/* Identity */}
       <section id="identity" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">

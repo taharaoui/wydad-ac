@@ -262,3 +262,24 @@
 
 /* Gold vitrine sparkles (see .gv above) */
 @keyframes gv-spark { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 50% { opacity: 0.5; transform: scale(1) rotate(45deg); } }
+
+/* Honours museum (/club#honours): the entrance hall's lamp. Only with a mouse and motion allowed;
+   otherwise no veil and the room is lit. --x / --y are set by MuseumHall. */
+.museum-veil {
+  display: none;
+}
+.museum-lamp-text {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .museum-veil {
+    display: block;
+    background: radial-gradient(circle 340px at var(--x) var(--y), rgba(255, 214, 150, 0.1) 0%, rgba(7, 5, 4, 0) 35%, rgba(7, 5, 4, 0.78) 70%, rgba(7, 5, 4, 0.97) 100%);
+  }
+  .museum-lamp-text {
+    display: inline;
+  }
+  .museum-lit-text {
+    display: none;
+  }
+}
