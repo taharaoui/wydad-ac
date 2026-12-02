@@ -6,8 +6,21 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { BrandProduct } from '@/lib/brand-store';
 
-/** Homepage strip for WAC Official Brand (psg.fr "Nike Energy" style): the featured collection's title, Discover, product row. */
-export function BrandRail({ products, title }: { products: BrandProduct[]; title: string }) {
+/**
+ * Homepage strip for WAC Official Brand (psg.fr "Nike Energy" style): the featured collection's
+ * title, Discover, product row. If the store's product list can't be read, a link to the collection
+ * stands in for the row.
+ */
+export function BrandRail({
+  products,
+  title,
+  collection,
+}: {
+  products: BrandProduct[];
+  title: string;
+  /** Featured collection (lib/brand-store getFeaturedCollection) */
+  collection: { name: string; url: string };
+}) {
   const t = useTranslations('brand');
   const scroller = useRef<HTMLUListElement>(null);
   const [thumb, setThumb] = useState({ size: 1, offset: 0 });
@@ -18,8 +31,6 @@ export function BrandRail({ products, title }: { products: BrandProduct[]; title
     const max = el.scrollWidth - el.clientWidth;
     setThumb({ size: el.scrollWidth ? el.clientWidth / el.scrollWidth : 1, offset: max > 0 ? Math.abs(el.scrollLeft) / max : 0 });
   };
-
-  if (products.length === 0) return null;
 
   return (
     <section aria-labelledby="brand-rail">
@@ -42,22 +53,39 @@ export function BrandRail({ products, title }: { products: BrandProduct[]; title
         </Link>
       </div>
 
-      <ul ref={scroller} onScroll={update} className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        {products.map((p) => (
-          <li key={p.id} className="relative w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[23%]">
-            <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
-              <div className="relative aspect-[4/5] overflow-hidden bg-surface-secondary">
-                {p.image && (
-                  <Image src={p.image.src} alt={p.title} fill sizes="(min-width: 1024px) 23vw, (min-width: 640px) 42vw, 72vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                )}
-              </div>
-              {p.type && <p className="mt-4 font-condensed text-sm font-bold uppercase tracking-wide text-fg-muted">{p.type}</p>}
-              <p className="mt-1 text-lg font-bold leading-snug text-fg group-hover:text-wydad-red">{p.title}</p>
-              <span className="sr-only"> {t('new_tab')}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {products.length === 0 && (
+        <a
+          href={collection.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-10 flex min-h-12 items-center justify-between gap-4 border border-fg/15 px-6 py-5 font-condensed text-xl font-extrabold uppercase italic text-fg transition-colors hover:border-wydad-red hover:text-wydad-red rtl:not-italic"
+        >
+          {t('see_collection', { name: collection.name })}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden>
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+          <span className="sr-only"> {t('new_tab')}</span>
+        </a>
+      )}
+
+      {products.length > 0 && (
+        <ul ref={scroller} onScroll={update} className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          {products.map((p) => (
+            <li key={p.id} className="relative w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[23%]">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
+                <div className="relative aspect-[4/5] overflow-hidden bg-surface-secondary">
+                  {p.image && (
+                    <Image src={p.image.src} alt={p.title} fill sizes="(min-width: 1024px) 23vw, (min-width: 640px) 42vw, 72vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  )}
+                </div>
+                {p.type && <p className="mt-4 font-condensed text-sm font-bold uppercase tracking-wide text-fg-muted">{p.type}</p>}
+                <p className="mt-1 text-lg font-bold leading-snug text-fg group-hover:text-wydad-red">{p.title}</p>
+                <span className="sr-only"> {t('new_tab')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {thumb.size < 1 && (
         <div className="mx-auto mt-8 h-[3px] w-36 overflow-hidden rounded-full bg-fg/10" aria-hidden>

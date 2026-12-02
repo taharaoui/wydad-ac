@@ -84,7 +84,11 @@ export default async function HomePage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal delay={100}>
             <div className="mt-16">
-              <BrandRail products={brandProducts} title={featuredTitle(featured, title)} />
+              <BrandRail
+                products={brandProducts}
+                title={featuredTitle(featured, title)}
+                collection={{ name: featured.name, url: featured.url }}
+              />
             </div>
           </ScrollReveal>
         </div>
