@@ -283,3 +283,14 @@
     display: none;
   }
 }
+/* Honours timeline: a thin gold scrollbar, so the row reads as scrollable with a mouse */
+.museum-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #7a5a3a transparent;
+}
+.museum-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.museum-scroll::-webkit-scrollbar-thumb {
+  background: #7a5a3a;
+}

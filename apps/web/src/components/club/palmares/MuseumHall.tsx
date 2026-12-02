@@ -17,7 +17,7 @@ interface Props {
  * variables, written once per frame: no re-render. Without a fine pointer, or with reduced motion,
  * there is no veil and everything is lit. The headline and the outline of the number stay above it.
  */
-export function MuseumHall({ count, seasons, copy, next, rtl }: Props) {
+export function MuseumHall({ id, count, seasons, copy, next, rtl }: Props & { id: string }) {
   const hall = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export function MuseumHall({ count, seasons, copy, next, rtl }: Props) {
   const number = 'block font-condensed text-[clamp(180px,34vw,480px)] font-extrabold italic leading-[0.9] tracking-[-0.02em] rtl:not-italic';
 
   return (
-    <div ref={hall} style={start} className="relative isolate overflow-hidden bg-[#070504] text-[#f3ece2] lg:min-h-[1100px]">
+    <div ref={hall} id={id} style={start} className="relative isolate overflow-hidden bg-[#070504] text-[#f3ece2] lg:min-h-[1100px]">
       <div aria-hidden className="museum-veil pointer-events-none absolute inset-0 z-[1]" />
 
       <div className="mx-auto max-w-7xl px-4 pb-40 pt-14 sm:px-6 lg:px-8 lg:pt-[72px]">
@@ -61,11 +61,11 @@ export function MuseumHall({ count, seasons, copy, next, rtl }: Props) {
 
         <div className="mt-6 grid items-start gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-8">
           <div className="relative z-[2] lg:pt-6">
-            <h2 id="honours-title" className="max-w-[640px] font-condensed text-5xl font-extrabold uppercase italic leading-[0.95] rtl:not-italic sm:text-6xl lg:text-[76px]">
+            <h3 className="max-w-[640px] font-condensed text-5xl font-extrabold uppercase italic leading-[0.95] rtl:not-italic sm:text-6xl lg:text-[76px]">
               {copy.title}
               <br />
               <span className="text-[#ef5b52]">{copy.accent}</span>
-            </h2>
+            </h3>
             <p className="mt-5 max-w-[500px] text-lg leading-relaxed text-[#b5aa9c]">
               <span className="museum-lamp-text">{copy.lamp}</span>
               <span className="museum-lit-text">{copy.lit}</span>
