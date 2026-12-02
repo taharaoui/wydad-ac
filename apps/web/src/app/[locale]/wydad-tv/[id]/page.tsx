@@ -26,6 +26,10 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
 
   const t = await getTranslations({ locale, namespace: 'tv' });
   const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
+  // YouTube's menus and captions in the site's language; captions turn on in fr/ar where the video has them
+  // (the audio itself can't change language)
+  const player = new URLSearchParams({ autoplay: '1', rel: '0', modestbranding: '1', hl: lang, cc_lang_pref: lang });
+  if (lang !== 'en') player.set('cc_load_policy', '1');
   const dateLocale = locale === 'ar' ? 'ar-MA' : locale === 'fr' ? 'fr-FR' : 'en-GB';
   const date = video.published_at && new Date(video.published_at).toLocaleDateString(dateLocale, {
     day: 'numeric',
@@ -50,7 +54,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
         {/* Player: autoplays since the visitor clicked "Watch now" */}
         <div className="relative mt-6 aspect-video overflow-hidden bg-black shadow-[0_24px_80px_rgb(217_41_47/0.18)]">
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&modestbranding=1`}
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?${player}`}
             title={video.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
