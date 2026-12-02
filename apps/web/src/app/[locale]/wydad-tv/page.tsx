@@ -21,7 +21,7 @@ export default async function WydadTvPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'tv' });
-  const [featured, ...rest] = await localizeVideos(await getVideos(), locale);
+  const [featured, ...rest] = localizeVideos(await getVideos(), locale);
 
   return (
     <div className="min-h-screen bg-surface-dark pb-20 text-white">

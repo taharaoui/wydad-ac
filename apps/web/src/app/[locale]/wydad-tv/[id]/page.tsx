@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, id } = await params;
   const video = await getVideo(id);
   if (!video) return {};
-  const { title } = await localizeVideoTitle(video, locale);
+  const { title } = localizeVideoTitle(video, locale);
   return { title: `${title} | Wydad TV`, openGraph: { images: [videoThumbnail(id)] } };
 }
 
@@ -22,7 +22,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const original = await getVideo(id);
   if (!original) notFound();
-  const [video] = await localizeVideos([original], locale);
+  const [video] = localizeVideos([original], locale);
 
   const t = await getTranslations({ locale, namespace: 'tv' });
   const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
@@ -37,7 +37,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
     year: 'numeric',
     timeZone: 'Africa/Casablanca',
   });
-  const more = await localizeVideos((await getVideos()).filter((v) => v.id !== video.id).slice(0, 9), locale);
+  const more = localizeVideos((await getVideos()).filter((v) => v.id !== video.id).slice(0, 9), locale);
 
   return (
     <div className="bg-surface-dark pb-20 text-white">
