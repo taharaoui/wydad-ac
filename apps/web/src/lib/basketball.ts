@@ -123,8 +123,8 @@ export interface BasketballPlayer {
 }
 
 /**
- * 2026-27 squad as given by the club (number and name). Positions aren't known yet; number 15's
- * name isn't either, so he isn't listed. Players entered in the admin replace this list.
+ * 2026-27 squad as given by the club (number and name). Positions aren't known yet. Players
+ * entered in the admin replace this list.
  */
 const player = (number: number, name: string): BasketballPlayer => ({ id: `bb-${number}`, name, number, position: null });
 export const BASKETBALL_SQUAD: BasketballPlayer[] = [
@@ -133,8 +133,10 @@ export const BASKETBALL_SQUAD: BasketballPlayer[] = [
   player(6, 'Rochdi Benzouien'),
   player(11, 'Abdelhakim Zouita'),
   player(13, 'Youssef Tbitbi'),
+  player(15, 'Othmane El Gana'),
   player(24, 'Fuller Jr'),
   player(25, 'Marouane El Hanini'),
+  player(44, 'Abderrahim Najah'),
 ];
 
 export interface BasketballStaffMember {
