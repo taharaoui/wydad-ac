@@ -37,6 +37,7 @@ const PNG_CRESTS = new Set([
   'bb-majd-tanja', // Majd Tanger (basketball)
   'bb-alliance-casablanca', // Alliance Sportive Casablanca (basketball)
   'bb-as-sale', // AS Salé (basketball)
+  'bb-ase', // AS Essaouira (basketball)
 ]);
 
 /** Crests for clubs outside this season's API data, matched by name if they show up. */
@@ -73,7 +74,7 @@ export function clubShortName(team: { id: string; name: string }): string {
 }
 
 export function clubCrestUrl(teamId: string, teamName?: string): string | undefined {
-  // The Espoir (U23) team wears the club crest
+  // The Espoir (U25) team wears the club crest
   const id = teamId === 'wydad' || teamId === 'tm_83439338' ? 'tm_805667' : teamId;
   if (SVG_CRESTS.has(id)) return `/clubs/${id}.svg`;
   if (PNG_CRESTS.has(id)) return `/clubs/${id}.png`;

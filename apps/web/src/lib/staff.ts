@@ -36,6 +36,17 @@ export const STAFF: StaffMember[] = [
   },
 ];
 
+/** Espoirs (U25) staff, as given by the club; no photo yet, so the page shows the crest */
+export const ESPOIRS_STAFF: StaffMember[] = [
+  {
+    name: 'Abdellatif Noussir',
+    role: { fr: 'Entraîneur principal', en: 'Head coach', ar: 'المدرب الرئيسي' },
+    category: 'technical',
+    head: true,
+    nationality: { fr: 'Maroc', en: 'Morocco', ar: 'المغرب' },
+  },
+];
+
 /**
  * Training-ground portraits of the new first-team staff (club photos, Oct 2026, WebP). Names are
  * added to STAFF above once confirmed; until then they show as a gallery on the staff page.

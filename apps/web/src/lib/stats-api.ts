@@ -9,7 +9,7 @@ import { clubCrestUrl, clubName, isWydad } from '@/lib/clubs';
 const API_KEY = process.env.STATS_API_KEY;
 const API_BASE = process.env.STATS_API_BASE_URL || 'https://api.thestatsapi.com/api';
 const TEAM_ID = process.env.WYDAD_TEAM_ID || 'tm_805667';
-/** Wydad AC Espoir (U23 reserve team) */
+/** Wydad AC Espoir (U25 reserve team) */
 export const ESPOIR_TEAM_ID = process.env.WYDAD_ESPOIR_TEAM_ID || 'tm_83439338';
 const COMPETITION_ID = process.env.BOTOLA_COMPETITION_ID || 'comp_30610';
 

@@ -103,7 +103,7 @@ function SquadCard({ player }: { player: SquadPlayer }) {
  * Position filter + player cards in one section per line (goalkeepers, defenders, midfielders,
  * forwards), after psg.fr/mens-football/squad: portraits on a slanted backdrop, or (variant
  * "jersey", first team) JerseyFlipCards that turn from the club's front mockup (`front`, or
- * `goalkeeperFront` for goalkeepers) to each player's back. Players without a position close the list, untitled.
+ * `goalkeeperFront` for goalkeepers) to each player's back. Players without a position close the list.
  */
 export function SquadGrid({
   players,
@@ -138,7 +138,7 @@ export function SquadGrid({
   const filters: { key: Filter; label: string }[] = [{ key: 'all', label: t('all') }, ...POSITIONS.map((p) => ({ key: p, label: tTeam(p) }))];
   const sections = [
     ...POSITIONS.map((pos) => ({ key: pos, title: tTeam(pos), players: shown.filter((p) => p.position === pos) })),
-    { key: 'other', title: null, players: shown.filter((p) => !p.position) },
+    { key: 'other', title: tTeam('no_position'), players: shown.filter((p) => !p.position) },
   ].filter((s) => s.players.length > 0);
 
   return (

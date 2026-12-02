@@ -24,7 +24,7 @@ const API_KEY = process.env.GOAL_API_KEY;
 const BASE = 'https://api.goal-api.com/v1';
 const BOTOLA = process.env.GOAL_BOTOLA_LEAGUE_ID || 'cmr77dw7800g9rx06v6a4zya0';
 const WYDAD = process.env.GOAL_WYDAD_TEAM_ID || 'cmr7becmb0ubgrx068u8wmv4q';
-/** No Espoirs (U23) team on Goal API: kept for the shared interface */
+/** No Espoirs (U25) team on Goal API: kept for the shared interface */
 export const ESPOIR_TEAM_ID = 'tm_83439338';
 export const IS_MOCK = !API_KEY;
 

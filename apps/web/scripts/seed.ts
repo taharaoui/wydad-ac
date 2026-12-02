@@ -153,8 +153,8 @@ for (const m of BASKETBALL_FIXTURES) for (const t of [m.home_team, m.away_team])
 for (const [extId, t] of teams) {
   insert('teams', { slug: `basketball-${extId}`, sport: 'basketball', name: t.name, short_name: t.short_name, external_id: t.external_id, is_wydad: extId === 'tm_805667' }, '(slug)');
 }
-// Players of the Espoirs (U23) are attached to this team in the CMS
-insert('teams', { slug: ESPOIRS_TEAM_SLUG, sport: 'football', name: 'Wydad AC Espoirs (U23)', short_name: 'WAC U23', external_id: null, is_wydad: true }, '(slug)');
+// Players of the Espoirs (U25) are attached to this team in the CMS
+insert('teams', { slug: ESPOIRS_TEAM_SLUG, sport: 'football', name: 'Wydad AC Espoirs (U25)', short_name: 'WAC U25', external_id: null, is_wydad: true }, '(slug)');
 for (const m of BASKETBALL_FIXTURES) {
   insert(
     'matches',

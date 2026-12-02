@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: `${t('staff')} · ${t('espoirs')}` };
 }
 
-/** Espoirs (U23) staff, as published in the CMS (staff members of the "espoirs" team) */
+/** Espoirs (U25) staff, as published in the CMS (staff members of the "espoirs" team) */
 export default async function EspoirsStaffPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
