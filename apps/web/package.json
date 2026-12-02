@@ -17,7 +17,8 @@
     "db:status": "node scripts/db.mjs status",
     "admin:grant": "node scripts/db.mjs grant-admin",
     "test:unit": "node --import tsx --import ./tests/setup/server-only.mjs --test tests/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "videos:missing": "tsx scripts/videos-missing.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

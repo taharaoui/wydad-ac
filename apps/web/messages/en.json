@@ -673,7 +673,8 @@
     "checkout_note": "Prices and stock come straight from wacofficialbrand.com, where orders and payment take place.",
     "hero_alt": "A new way to wear Wydad: the new t-shirt collection worn by four young supporters",
     "shop_collection": "Shop the t-shirt collection",
-    "rail_subtitle": "The new t-shirt collection from Wydad’s official brand",
+    "rail_label": "New collection",
+    "see_collection": "See the {name} collection",
     "discover": "Discover"
   },
   "tickets": {

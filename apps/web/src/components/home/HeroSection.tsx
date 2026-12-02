@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Match, NewsArticle } from '@/types';
 import { clubShortName } from '@/lib/clubs';
-import { videoThumbnail } from '@/lib/videos';
+import { titleAttrs, videoThumbnail } from '@/lib/videos';
 import type { FeedItem } from '@/lib/feed';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { HeroSlider, type HeroSlide } from './HeroSlider';
@@ -110,7 +110,9 @@ export function HeroSection({ items = [], locale }: HeroSectionProps) {
             </span>
             <span className="text-white/75">{tTv(video.category)}</span>
           </div>
-          <h2 className={titleClass}>{video.title}</h2>
+          <h2 className={titleClass} {...titleAttrs(video.title_lang)}>
+            {video.title}
+          </h2>
           <div className="mt-7">
             <Link href={`/wydad-tv/${video.id}`} className={primaryCta}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

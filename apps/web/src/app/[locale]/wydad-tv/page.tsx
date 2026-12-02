@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getVideos, videoThumbnail } from '@/lib/videos';
+import { getVideos, titleAttrs, videoThumbnail } from '@/lib/videos';
+import { localizeVideos } from '@/lib/video-titles';
 
 function PlayBadge({ size = 56 }: { size?: number }) {
   return (
@@ -20,8 +21,7 @@ export default async function WydadTvPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'tv' });
-  const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
-  const [featured, ...rest] = await getVideos();
+  const [featured, ...rest] = localizeVideos(await getVideos(), locale);
 
   return (
     <div className="min-h-screen bg-surface-dark pb-20 text-white">
@@ -39,7 +39,7 @@ export default async function WydadTvPage({ params }: { params: Promise<{ locale
               <PlayBadge size={64} />
               <div className="min-w-0">
                 <p className="font-condensed text-sm font-bold uppercase tracking-wide text-white/70">{t(featured.category)}</p>
-                <p className="mt-1 font-condensed text-3xl font-extrabold uppercase italic leading-[0.95] rtl:not-italic sm:text-5xl">
+                <p className="mt-1 font-condensed text-3xl font-extrabold uppercase italic leading-[0.95] rtl:not-italic sm:text-5xl" {...titleAttrs(featured.title_lang)}>
                   {featured.title}
                 </p>
               </div>
@@ -57,7 +57,9 @@ export default async function WydadTvPage({ params }: { params: Promise<{ locale
                     <Image src={videoThumbnail(v.id, 'hq')} alt="" fill sizes="400px" className="object-cover" />
                     <span className="relative"><PlayBadge size={44} /></span>
                   </div>
-                  <p className="mt-3 line-clamp-2 font-semibold group-hover:text-white/75">{v.title}</p>
+                  <p className="mt-3 line-clamp-2 font-semibold group-hover:text-white/75" {...titleAttrs(v.title_lang)}>
+                    {v.title}
+                  </p>
                 </Link>
               ))}
             </div>

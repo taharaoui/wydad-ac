@@ -2,7 +2,8 @@ import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
-import { VIDEOS, getVideo, getVideos, videoThumbnail, youtubeUrl } from '@/lib/videos';
+import { VIDEOS, getVideo, getVideos, titleAttrs, videoThumbnail, youtubeUrl } from '@/lib/videos';
+import { localizeVideoTitle, localizeVideos } from '@/lib/video-titles';
 
 export function generateStaticParams() {
   return ['ar', 'fr', 'en'].flatMap((locale) => VIDEOS.map((v) => ({ locale, id: v.id })));
@@ -12,18 +13,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, id } = await params;
   const video = await getVideo(id);
   if (!video) return {};
-  const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
-  return { title: `${video.title} | Wydad TV`, openGraph: { images: [videoThumbnail(id)] } };
+  const { title } = localizeVideoTitle(video, locale);
+  return { title: `${title} | Wydad TV`, openGraph: { images: [videoThumbnail(id)] } };
 }
 
 export default async function VideoPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const video = await getVideo(id);
-  if (!video) notFound();
+  const original = await getVideo(id);
+  if (!original) notFound();
+  const [video] = localizeVideos([original], locale);
 
   const t = await getTranslations({ locale, namespace: 'tv' });
   const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
+  // YouTube's menus and captions in the site's language; captions turn on in fr/ar where the video has them
+  // (the audio itself can't change language)
+  const player = new URLSearchParams({ autoplay: '1', rel: '0', modestbranding: '1', hl: lang, cc_lang_pref: lang });
+  if (lang !== 'en') player.set('cc_load_policy', '1');
   const dateLocale = locale === 'ar' ? 'ar-MA' : locale === 'fr' ? 'fr-FR' : 'en-GB';
   const date = video.published_at && new Date(video.published_at).toLocaleDateString(dateLocale, {
     day: 'numeric',
@@ -31,7 +37,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
     year: 'numeric',
     timeZone: 'Africa/Casablanca',
   });
-  const more = (await getVideos()).filter((v) => v.id !== video.id).slice(0, 9);
+  const more = localizeVideos((await getVideos()).filter((v) => v.id !== video.id).slice(0, 9), locale);
 
   return (
     <div className="bg-surface-dark pb-20 text-white">
@@ -48,7 +54,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
         {/* Player: autoplays since the visitor clicked "Watch now" */}
         <div className="relative mt-6 aspect-video overflow-hidden bg-black shadow-[0_24px_80px_rgb(217_41_47/0.18)]">
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&modestbranding=1`}
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?${player}`}
             title={video.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -68,7 +74,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
                 </>
               )}
             </p>
-            <h1 className="mt-3 font-condensed text-4xl font-extrabold uppercase italic leading-[0.95] rtl:not-italic sm:text-5xl">
+            <h1 className="mt-3 font-condensed text-4xl font-extrabold uppercase italic leading-[0.95] rtl:not-italic sm:text-5xl" {...titleAttrs(video.title_lang)}>
               {video.title}
             </h1>
           </div>
@@ -94,7 +100,9 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
                   <div className="relative aspect-video overflow-hidden bg-white/5">
                     <Image src={videoThumbnail(v.id, 'hq')} alt="" fill sizes="400px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                   </div>
-                  <p className="mt-3 line-clamp-2 font-semibold group-hover:text-white/75">{v.title}</p>
+                  <p className="mt-3 line-clamp-2 font-semibold group-hover:text-white/75" {...titleAttrs(v.title_lang)}>
+                    {v.title}
+                  </p>
                 </Link>
               ))}
             </div>

@@ -26,8 +26,48 @@ interface ShopifyProduct {
   variants: { price: string; compare_at_price: string | null; available: boolean }[];
 }
 
-/** Collection featured on the homepage ("A new way to wear Wydad") */
-export const FEATURED_COLLECTION = 'the-wydadi-way-collection';
+/**
+ * Collection featured on the homepage brand rail: the one place to change for the next drop.
+ * Set BRAND_FEATURED_COLLECTION (a store collection handle) on Vercel to switch it without a code
+ * change; the constant below is the fallback.
+ */
+const DEFAULT_COLLECTION = {
+  handle: 'drop-03-supremacy',
+  /** Drop names aren't translated */
+  title: 'Drop 03 — Supremacy',
+  /** Short name, for "See the {name} collection" */
+  name: 'Supremacy',
+};
+
+export interface FeaturedCollection {
+  handle: string;
+  title: string;
+  name: string;
+  /** The collection's page on the store */
+  url: string;
+}
+
+/** "drop-04-new-era" → "Drop 04 New Era", for a handle set by env without a title here */
+const fromHandle = (handle: string) => handle.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+export function getFeaturedCollection(): FeaturedCollection {
+  const handle = process.env.BRAND_FEATURED_COLLECTION?.trim() || DEFAULT_COLLECTION.handle;
+  const known = handle === DEFAULT_COLLECTION.handle;
+  return {
+    handle,
+    title: known ? DEFAULT_COLLECTION.title : fromHandle(handle),
+    name: known ? DEFAULT_COLLECTION.name : fromHandle(handle),
+    url: `${BRAND_STORE_URL}/collections/${handle}`,
+  };
+}
+
+/** Taglines of past collections: a CMS title still holding one doesn't come back on the rail */
+const RETIRED_TITLES = [/new way to wear wydad/i];
+
+/** Rail title: the CMS (home_sections) title when one is set and current, else the collection's */
+export function featuredTitle(collection: FeaturedCollection, cmsTitle?: string): string {
+  return cmsTitle && !RETIRED_TITLES.some((r) => r.test(cmsTitle)) ? cmsTitle : collection.title;
+}
 
 /** Whole catalogue, or one collection when `collection` is given */
 export async function getBrandProducts(collection?: string): Promise<BrandProduct[]> {
