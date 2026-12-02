@@ -37,7 +37,7 @@ const PNG_CRESTS = new Set([
   'bb-majd-tanja', // Majd Tanger (basketball)
   'bb-alliance-casablanca', // Alliance Sportive Casablanca (basketball)
   'bb-as-sale', // AS Salé (basketball)
-  'bb-ase', // AS Essaouira (basketball)
+  'bb-ase', // Amal Essaouira (basketball)
 ]);
 
 /** Crests for clubs outside this season's API data, matched by name if they show up. */

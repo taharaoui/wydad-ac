@@ -31,6 +31,7 @@ for (const file of files.filter((f) => f >= BASKETBALL)) await db.exec(fs.readFi
 await db.exec(`update public.matches set kickoff = kickoff - interval '1 hour' where slug in ('bb-wac-fus-2026-10-26', 'bb-wac-ass-2026-11-30')`);
 const data = fs.readFileSync(path.join(supabaseDir, 'seeds', 'basketball_2026_11_30.sql'), 'utf8');
 await db.exec(data);
+await db.exec(fs.readFileSync(path.join(supabaseDir, 'seeds', 'amal_essaouira_2026_12_02.sql'), 'utf8'));
 
 const games = async () =>
   (await db.query(`
@@ -85,7 +86,7 @@ test('the twelve rows of the table, as published', async () => {
       [8, 'AS FAR', 7, 3, 4, 10, 32],
       [9, 'CODM Meknès', 8, 2, 6, 10, -90],
       [10, 'RS Berkane', 8, 2, 6, 10, -74],
-      [11, 'AS Essaouira', 8, 2, 6, 10, -94],
+      [11, 'Amal Essaouira', 8, 2, 6, 10, -94],
       [12, 'Majd Tanger', 8, 0, 8, 8, -254],
     ],
   );
