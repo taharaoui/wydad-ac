@@ -49,6 +49,8 @@ const config: Config = {
         display: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
         // Sports-numeral face for match cards (Latin only; Arabic falls back to Cairo)
         condensed: ['"Barlow Condensed"', 'Cairo', 'Arial Narrow', 'sans-serif'],
+        /** Museum plaques (club honours): names and seasons */
+        plaque: ['"Cormorant Garamond"', 'Cairo', 'Georgia', 'serif'],
         body: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['SF Mono', 'Fira Code', 'monospace'],
       },
