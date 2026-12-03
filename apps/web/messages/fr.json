@@ -320,7 +320,7 @@
   "club": {
     "title": "Le Club",
     "about": "À propos du Wydad",
-    "about_text": "Le Wydad Athletic Club, surnommé La Famille, est le club le plus ancien et le plus titré du Maroc et d'Afrique. Fondé le 8 mai 1937 à Casablanca par un groupe de jeunes Marocains passionnés de football, il est devenu un symbole de résistance et d'identité nationale.",
+    "about_text": "Le Wydad Athletic Club, surnommé La Famille, est le club le plus ancien et le plus titré du Maroc, et l'un des géants du football africain. Fondé le 8 mai 1937 à Casablanca par un groupe de jeunes Marocains passionnés de football, il est devenu un symbole de résistance et d'identité nationale.",
     "history": "Histoire",
     "history_text": "Le Wydad Athletic Club est né le 8 mai 1937 dans l’ancienne médina de Casablanca, sous le protectorat français, fondé par un groupe de patriotes casablancais. Son nom, « Wydad », signifie « amour » et « affection sincère » en arabe. Les fondateurs ont volontairement refusé d’y inclure « Casablanca » : le club devait être marocain et national, pas régional.",
     "honours": "Palmarès",
@@ -416,7 +416,7 @@
   },
   "footer": {
     "club_name": "Wydad Athletic Club",
-    "description": "Le club le plus titré du Maroc et d'Afrique. Fondé en 1937 à Casablanca.",
+    "description": "Le club le plus titré du Maroc, parmi les géants d'Afrique. Fondé en 1937 à Casablanca.",
     "quick_links": "Liens rapides",
     "matches": "Matchs",
     "team": "Équipe",

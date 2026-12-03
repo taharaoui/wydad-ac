@@ -320,7 +320,7 @@
   "club": {
     "title": "The Club",
     "about": "About Wydad",
-    "about_text": "Wydad Athletic Club, known as The Family, is Morocco's and Africa's oldest and most decorated club. Founded on May 8, 1937 in Casablanca by a group of passionate young Moroccans, it became a symbol of resistance and national identity.",
+    "about_text": "Wydad Athletic Club, known as The Family, is Morocco's oldest and most decorated club, and one of the giants of African football. Founded on May 8, 1937 in Casablanca by a group of passionate young Moroccans, it became a symbol of resistance and national identity.",
     "history": "History",
     "history_text": "Wydad Athletic Club was born on 8 May 1937 in the old medina of Casablanca, under the French Protectorate, founded by a group of Casablanca patriots. Its name, “Wydad”, means “love” and “sincere affection” in Arabic. The founders deliberately left “Casablanca” out of the name: the club was to be Moroccan and national, not regional.",
     "honours": "Honours",
@@ -416,7 +416,7 @@
   },
   "footer": {
     "club_name": "Wydad Athletic Club",
-    "description": "Morocco's and Africa's most decorated club. Founded in 1937 in Casablanca.",
+    "description": "Morocco's most decorated club, among Africa's giants. Founded in 1937 in Casablanca.",
     "quick_links": "Quick links",
     "matches": "Matches",
     "team": "Team",
