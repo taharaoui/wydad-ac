@@ -11,7 +11,7 @@ import { HeroSlider, type HeroSlide } from './HeroSlider';
 export type HeroItem = FeedItem & { match?: Match };
 
 interface HeroSectionProps {
-  /** Latest news items with a picture (articles, videos, Facebook posts), newest first */
+  /** Latest news items with a picture (articles and videos), newest first */
   items?: HeroItem[];
   locale: string;
 }
@@ -126,39 +126,9 @@ export function HeroSection({ items = [], locale }: HeroSectionProps) {
     });
   };
 
-  const facebookSlide = (post: Extract<FeedItem, { kind: 'facebook' }>['post']) => {
-    slides.push({
-      id: `facebook-${post.id}`,
-      image: post.image ?? FALLBACK_IMAGE,
-      imagePosition: 'center 30%',
-      label: 'Facebook',
-      content: (
-        <>
-          <div className="flex flex-wrap items-center gap-2 font-condensed text-sm font-bold uppercase tracking-wide text-white">
-            <span className="flex items-center gap-1.5 bg-wydad-logo px-2 py-1 leading-none">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.02 24 18.06 24 12.07z" />
-              </svg>
-              Facebook
-            </span>
-          </div>
-          <h2 className={titleClass}>{post.title}</h2>
-          {post.text && <p className="mt-4 line-clamp-3 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">{post.text}</p>}
-          <div className="mt-7">
-            <a href={post.url} target="_blank" rel="noopener noreferrer" className={primaryCta}>
-              {t('see_post')}
-              <Chevron />
-            </a>
-          </div>
-        </>
-      ),
-    });
-  };
-
   for (const item of items) {
     if (item.kind === 'article') articleSlide(item.article, item.match);
-    else if (item.kind === 'video') videoSlide(item.video);
-    else facebookSlide(item.post);
+    else videoSlide(item.video);
   }
 
   if (slides.length === 0) {

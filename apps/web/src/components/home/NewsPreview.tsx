@@ -25,7 +25,6 @@ function shortDate(iso: string, locale: string) {
 interface Card {
   id: string;
   href: string;
-  external: boolean;
   image?: string;
   /** Larger picture for the lead card (video thumbnails) */
   leadImage?: string;
@@ -33,22 +32,16 @@ interface Card {
   label: string;
   title: string;
   published: string;
-  icon?: 'play' | 'facebook';
+  icon?: 'play';
 }
 
 function Badge({ icon }: { icon?: Card['icon'] }) {
   if (!icon) return null;
   return (
     <span className="absolute start-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-wydad-logo shadow" aria-hidden>
-      {icon === 'play' ? (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M7 4.5v15l12-7.5z" />
-        </svg>
-      ) : (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.02 24 18.06 24 12.07z" />
-        </svg>
-      )}
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 4.5v15l12-7.5z" />
+      </svg>
     </span>
   );
 }
@@ -75,15 +68,7 @@ function Cover({ card, sizes, priority }: { card: Card; sizes: string; priority?
   );
 }
 
-/** Opens site pages in place and Facebook posts in a new tab */
 function CardLink({ card, className, children }: { card: Card; className: string; children: React.ReactNode }) {
-  if (card.external) {
-    return (
-      <a href={card.href} target="_blank" rel="noopener noreferrer" className={className}>
-        {children}
-      </a>
-    );
-  }
   return (
     <Link href={card.href} className={className}>
       {children}
@@ -92,7 +77,7 @@ function CardLink({ card, className, children }: { card: Card; className: string
 }
 
 /**
- * Homepage news: articles, Wydad TV videos and Facebook posts, newest first. The latest item with a
+ * Homepage news: articles and Wydad TV videos, newest first. The latest item with a
  * picture leads, large; the next ones fill a two-column grid beside it.
  */
 export function NewsPreview({ items, locale, title }: NewsPreviewProps) {
@@ -107,7 +92,6 @@ export function NewsPreview({ items, locale, title }: NewsPreviewProps) {
         return {
           id: item.id,
           href: `/news/${item.article.slug}`,
-          external: false,
           image: item.article.cover_image_url,
           imagePosition: item.article.cover_position,
           label: item.article.category_label ?? t(item.article.category),
@@ -118,7 +102,6 @@ export function NewsPreview({ items, locale, title }: NewsPreviewProps) {
         return {
           id: item.id,
           href: `/wydad-tv/${item.video.id}`,
-          external: false,
           image: videoThumbnail(item.video.id, 'mq'),
           leadImage: videoThumbnail(item.video.id),
           imagePosition: 'center',
@@ -126,18 +109,6 @@ export function NewsPreview({ items, locale, title }: NewsPreviewProps) {
           title: item.video.title,
           published: item.published_at,
           icon: 'play',
-        };
-      case 'facebook':
-        return {
-          id: item.id,
-          href: item.post.url,
-          external: true,
-          image: item.post.image,
-          imagePosition: 'center 30%',
-          label: 'Facebook',
-          title: item.post.title,
-          published: item.published_at,
-          icon: 'facebook',
         };
     }
   });
