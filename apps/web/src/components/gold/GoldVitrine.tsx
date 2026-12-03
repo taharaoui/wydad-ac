@@ -1,16 +1,13 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useRef } from 'react';
+import { GoldCardStage } from './GoldCardStage';
 
 /**
  * The Gold card presented in a black premium case: double gold border, textured velvet interior,
- * spotlight from above, glass reflection (globals.css, .gv). The card is the centrepiece: the
- * studio render in its diagonal pose, centred with room around it, a soft gold glow behind it, a
- * pool of light under it, a slow reflection sweeping its metal and a barely perceptible float.
- *
- * The render has a black studio background (no alpha): the card group is screen-blended into the
- * dark case, so only the lit metal shows. Motion pauses off screen and is off for reduced motion.
+ * spotlight from above, a pool of light on the floor, a few faint sparkles and a glass reflection
+ * (globals.css, .gv). The centrepiece is the spinning card: the membership page's film
+ * (GoldCardStage, blended into the dark case, playing only on screen, a still for reduced motion).
  */
 const SPARKS = [
   { left: '11%', top: '22%', size: 4, duration: '5.2s', delay: '0s' },
@@ -42,7 +39,6 @@ export function GoldVitrine({ alt }: { alt: string }) {
           <div className="gv-well relative aspect-[4/5] overflow-hidden rounded-[10px] border border-[#E8C468]/40 sm:aspect-[16/11] sm:rounded-[13px] lg:aspect-[16/10] lg:rounded-[15px]">
             <span className="gv-velvet absolute inset-0" aria-hidden />
             <span className="gv-spot absolute inset-0" aria-hidden />
-            <span className="gv-glow absolute inset-0" aria-hidden />
             <span className="gv-floor absolute inset-x-[22%] bottom-[5%] h-[12%]" aria-hidden />
             <span className="gv-inner absolute inset-0" aria-hidden />
 
@@ -55,11 +51,10 @@ export function GoldVitrine({ alt }: { alt: string }) {
               />
             ))}
 
-            {/* The card, centred: about four fifths of the stage's height, a third of its width left free on each side */}
+            {/* The spinning card, centred, as large as the stage's height allows */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="gv-card relative aspect-square w-[86%] sm:w-auto sm:h-[80%] lg:h-[78%]">
-                <Image src="/images/membership/gold-card-stage.webp" alt={alt} fill sizes="(min-width: 1024px) 620px, (min-width: 640px) 70vw, 86vw" className="object-contain" />
-                <span className="gv-sheen absolute inset-0" aria-hidden />
+              <div className="aspect-square w-full sm:h-full sm:w-auto">
+                <GoldCardStage alt={alt} />
               </div>
             </div>
 
