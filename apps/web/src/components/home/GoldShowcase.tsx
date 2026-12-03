@@ -6,8 +6,8 @@ import { GoldVitrine } from '@/components/gold/GoldVitrine';
 const GOLD = 'text-[#E8C468]';
 
 /**
- * Home page showcase of the Gold Membership, centred: label and title, the card displayed in its
- * black case (GoldVitrine), the three benefits between thin gold lines, the CTA to /gold-membership
+ * Home page showcase of the Gold Membership, centred: label and title, the card presented in its
+ * black case (GoldVitrine, the dominant element: as wide as the container), the three benefits between thin gold lines, the CTA to /gold-membership
  * and the first member. Near-black stage with only a faint deep red and warm glow behind the case.
  */
 export async function GoldShowcase({ locale }: { locale: string }) {
@@ -23,7 +23,7 @@ export async function GoldShowcase({ locale }: { locale: string }) {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E8C468]/50 to-transparent" aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E8C468]/35 to-transparent" aria-hidden />
 
-      <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8">
         <p className={`font-condensed text-sm font-bold uppercase tracking-[0.24em] ${GOLD}`}>Gold Membership</p>
         <h2 id="gold-showcase" className="mx-auto mt-4 max-w-3xl font-condensed text-[2.6rem] font-extrabold uppercase leading-[0.92] sm:text-6xl lg:text-7xl">
           {t('gold_title_1')}{' '}

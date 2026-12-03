@@ -175,8 +175,9 @@
   .jfc-chevron { opacity: var(--on); transform: translateY(calc((1 - var(--on)) * var(--slide) * -0.25rem)); transition: opacity var(--t) ease-in-out, transform var(--t) ease-in-out; }
 
   /* ── Gold vitrine (GoldVitrine) ──────────────────────────────────────────────────────────
-     A black case with the Gold card inside: the membership page's film (GoldCardStage), unchanged.
-     The case adds only a few sparkles, which animate transform and opacity. */
+     A black case presenting the Gold card: the studio render, screen-blended into the interior,
+     with a glow behind it, a pool of light under it, a reflection sweep and a slow float.
+     Everything animated moves only transform, opacity or background-position. */
   .gv-case {
     background: linear-gradient(155deg, #2c2724 0%, #111010 16%, #070606 50%, #0e0c0b 82%, #27211f 100%);
     box-shadow:
@@ -200,11 +201,30 @@
     background-size: 160px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  /* Spotlight from above, and the warm pool it leaves on the floor of the case */
-  .gv-spot {
-    background:
-      radial-gradient(ellipse 34% 72% at 50% -14%, rgb(255 238 205 / 0.2), rgb(255 228 180 / 0.06) 50%, transparent 78%),
-      radial-gradient(ellipse 38% 14% at 50% 86%, rgb(232 196 104 / 0.07), transparent 70%);
+  /* Spotlight from above */
+  .gv-spot { background: radial-gradient(ellipse 34% 72% at 50% -14%, rgb(255 238 205 / 0.2), rgb(255 228 180 / 0.06) 50%, transparent 78%); }
+  /* Soft gold glow behind the card */
+  .gv-glow { background: radial-gradient(ellipse 30% 34% at 50% 50%, rgb(232 196 104 / 0.13), rgb(232 196 104 / 0.04) 55%, transparent 75%); }
+  /* The warm pool the card's light leaves on the floor of the case; it brightens as the card comes down */
+  .gv-floor {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(232 196 104 / 0.16), rgb(232 196 104 / 0.05) 55%, transparent);
+    animation: gv-floor 8s ease-in-out infinite;
+  }
+  /* The card group: screen-blended as a whole so the render's black studio disappears into the case */
+  .gv-card {
+    mix-blend-mode: screen;
+    transform: perspective(1400px) rotateX(3deg) rotateY(-4deg);
+    animation: gv-float 8s ease-in-out infinite;
+  }
+  /* A band of light crossing the metal, masked by how lit the metal is (so it never touches the background) */
+  .gv-sheen {
+    mix-blend-mode: screen;
+    background: linear-gradient(115deg, transparent 38%, rgb(255 246 222 / 0.32) 48%, rgb(255 240 205 / 0.12) 53%, transparent 62%) no-repeat;
+    background-size: 300% 100%;
+    -webkit-mask: url('/images/membership/gold-card-sheen-mask.png') center / contain no-repeat;
+    mask: url('/images/membership/gold-card-sheen-mask.png') center / contain no-repeat;
+    animation: gv-sheen 9s ease-in-out infinite;
   }
   .gv-inner {
     box-shadow:
@@ -240,9 +260,10 @@
     transform: translate(-50%, -50%);
   }
   .gv-spark::after { transform: translate(-50%, -50%) rotate(90deg); }
-  .gv[data-paused='true'] .gv-spark { animation-play-state: paused; }
+  .gv[data-paused='true'] :is(.gv-spark, .gv-card, .gv-floor, .gv-sheen) { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) {
     .gv-spark { display: none; }
+    .gv-card, .gv-floor, .gv-sheen { animation: none; }
   }
 
   /* Rich text of newsroom articles (allow-listed tags only, see lib/editorial/sanitize.ts) */
@@ -260,5 +281,12 @@
   [dir='rtl'] .article-body blockquote { font-style: normal; }
 }
 
-/* Gold vitrine sparkles (see .gv above) */
+/* Gold vitrine (see .gv above) */
 @keyframes gv-spark { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 50% { opacity: 0.5; transform: scale(1) rotate(45deg); } }
+@keyframes gv-float {
+  0%, 100% { transform: perspective(1400px) translate3d(0, -1.4%, 0) rotateX(3deg) rotateY(-4deg); }
+  50% { transform: perspective(1400px) translate3d(0, 1.4%, 0) rotateX(1.5deg) rotateY(-1.5deg); }
+}
+@keyframes gv-floor { 0%, 100% { opacity: 0.7; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1); } }
+/* The band crosses the card in the first half, then rests off the card */
+@keyframes gv-sheen { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
