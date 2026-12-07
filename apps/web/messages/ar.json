@@ -883,5 +883,32 @@
     "instagram_text": "ابقوا على اطلاع بجديد متاجرنا وأخبارها.",
     "instagram_cta": "تابعوا على إنستغرام",
     "new_tab": "(يفتح في علامة تبويب جديدة)"
+  },
+  "museum": {
+    "label": "الوداد الرياضي — المتحف",
+    "headline": "إرث العظمة",
+    "botola_titles": "لقباً للبطولة الوطنية",
+    "intro": "من {first} إلى {last}، لقباً بعد لقب، كتب الوداد تاريخ البطولة.",
+    "explore": "اكتشف الإرث",
+    "room_label": "القاعة الأولى · المغرب",
+    "room_title": "الألقاب الوطنية",
+    "titles": "{count, plural, one {لقب واحد} two {لقبان} few {# ألقاب} many {# لقباً} other {# لقب}}",
+    "seasons": "المواسم المتوج بها",
+    "intl_label": "القاعة الثانية · الألقاب الخارجية",
+    "intl_title": "ما وراء الحدود",
+    "intl_slider": "الألقاب الدولية",
+    "prev": "الكأس السابقة",
+    "next": "الكأس التالية",
+    "position": "الكأس {n} من {total}",
+    "hall_label": "القاعة الثالثة · المجد",
+    "hall_title": "كل لقب في سجله.",
+    "hall_total": "{count} لقباً",
+    "gallery_morocco": "المغرب",
+    "gallery_africa": "إفريقيا",
+    "gallery_arab": "العالم العربي",
+    "gallery_world": "إفريقيا – آسيا",
+    "closing_1": "أكثر من نادٍ.",
+    "closing_2": "إرث.",
+    "closing_caption": "موسم {season} · اللقب رقم {n} في البطولة الوطنية."
   }
 }

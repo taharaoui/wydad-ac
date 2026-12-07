@@ -44,12 +44,22 @@ const config: Config = {
           blue: 'rgb(var(--color-accent-blue) / <alpha-value>)',
           'blue-bg': 'rgb(var(--color-accent-blue) / 0.1)',
         },
+        /** Honours museum (/team/honours): the dark hall, ivory text, Wydad burgundy, champagne gold */
+        museum: {
+          hall: '#121110',
+          stone: '#1b1917',
+          ivory: '#f2ede3',
+          burgundy: '#6f1419',
+          champagne: '#c8b183',
+        },
       },
       fontFamily: {
         display: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
         // Sports-numeral face for match cards (Latin only; Arabic falls back to Cairo)
         condensed: ['"Barlow Condensed"', 'Cairo', 'Arial Narrow', 'sans-serif'],
         body: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        // Honours museum headings and numerals; Arabic in Amiri
+        serif: ['"Cormorant Garamond"', 'Amiri', 'Georgia', 'serif'],
         mono: ['SF Mono', 'Fira Code', 'monospace'],
       },
       fontSize: {
