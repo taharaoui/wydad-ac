@@ -35,19 +35,43 @@ export interface Honour {
   pennant?: MuseumImage;
 }
 
+/**
+ * Museum renders of the trophies (899 × 1205, black background), rebuilt with Higgsfield from
+ * photos supplied by the club and checked against them: lettering unreadable on a photo is left
+ * blank, never invented. The Botola plate is engraved « نادي الوداد الرياضي » with no year, as the
+ * club asked. public/trophies/<id>-mask.png holds each trophy's silhouette, for light effects.
+ */
+const render = (id: string, alt: L10n): MuseumImage => ({ src: `/trophies/${id}.jpg`, width: 899, height: 1205, alt });
+
 const PHOTOS: Record<string, MuseumImage> = {
-  botola: {
-    src: '/trophies/botola-pro.jpg',
-    width: 328,
-    height: 444,
-    alt: { fr: 'Le bouclier de la Botola Pro', en: 'The Botola Pro shield', ar: 'درع البطولة الاحترافية' },
-  },
-  'caf-champions-league': {
-    src: '/trophies/caf-champions-league.jpg',
-    width: 495,
-    height: 619,
-    alt: { fr: 'Le trophée de la Ligue des champions de la CAF', en: 'The CAF Champions League trophy', ar: 'كأس دوري أبطال إفريقيا' },
-  },
+  botola: render('botola', {
+    fr: 'Le plateau de la Botola Pro, gravé au nom du Wydad',
+    en: 'The Botola Pro plate, engraved with Wydad’s name',
+    ar: 'درع البطولة الاحترافية منقوش باسم نادي الوداد الرياضي',
+  }),
+  'throne-cup': render('throne-cup', { fr: 'La Coupe du Trône', en: 'The Throne Cup', ar: 'كأس العرش' }),
+  'caf-champions-league': render('caf-champions-league', {
+    fr: 'Le trophée de la Ligue des champions de la CAF',
+    en: 'The CAF Champions League trophy',
+    ar: 'كأس دوري أبطال إفريقيا',
+  }),
+  'african-cup-winners-cup': render('african-cup-winners-cup', {
+    fr: 'La Coupe d’Afrique des vainqueurs de coupe',
+    en: 'The African Cup Winners’ Cup',
+    ar: 'كأس إفريقيا للأندية الفائزة بالكؤوس',
+  }),
+  'caf-super-cup': render('caf-super-cup', { fr: 'Le trophée de la Supercoupe de la CAF', en: 'The CAF Super Cup trophy', ar: 'كأس السوبر الإفريقي' }),
+  'afro-asian-cup': render('afro-asian-cup', { fr: 'La Coupe afro-asiatique', en: 'The Afro-Asian Club Championship cup', ar: 'الكأس الأفرو-آسيوية' }),
+  'arab-champions-cup': render('arab-champions-cup', {
+    fr: 'Le trophée de la Coupe arabe des clubs champions',
+    en: 'The Arab Club Champions Cup trophy',
+    ar: 'كأس الأندية العربية البطلة',
+  }),
+  'north-african-championship': render('north-african-championship', {
+    fr: 'Le trophée du Championnat d’Afrique du Nord',
+    en: 'The North African Championship trophy',
+    ar: 'كأس بطولة شمال إفريقيا',
+  }),
 };
 
 const GALLERY: Record<string, Gallery> = {
