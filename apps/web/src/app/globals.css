@@ -295,3 +295,38 @@
     animation: none;
   }
 }
+
+/* Museum trophies (components/museum/TrophyLight): a reflection crossing the metal, masked to the
+   trophy's silhouette, a slow drift and the visitor's lamp. Nothing moves with reduced motion. */
+.trophy-sheen {
+  background: linear-gradient(105deg, transparent 36%, rgba(255, 246, 228, 0.18) 44%, rgba(255, 248, 235, 0.62) 50%, rgba(255, 246, 228, 0.18) 56%, transparent 64%) no-repeat;
+  background-size: 320% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+}
+.trophy-lamp {
+  background: radial-gradient(220px circle at var(--lx, 50%) var(--ly, 40%), rgba(255, 224, 180, 0.2), transparent 70%);
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trophy-sheen {
+    animation: trophy-sweep 7s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+  .trophy-drift {
+    transform-origin: 50% 60%;
+    animation: trophy-drift 16s ease-in-out infinite alternate;
+  }
+}
+@media not (hover: hover) {
+  .trophy-lamp {
+    display: none;
+  }
+}
+@keyframes trophy-sweep {
+  0% { background-position: 120% 0; }
+  55%, 100% { background-position: -20% 0; }
+}
+@keyframes trophy-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}

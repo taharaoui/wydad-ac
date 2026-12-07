@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { BOTOLA, NATIONAL, type Honour, type Lang } from '@/lib/palmares';
+import { TrophyLight } from './TrophyLight';
 
 /**
  * B. The national trophy room. The league's shield takes the wall on its own, with its seasons
@@ -29,6 +30,17 @@ export function NationalRoom({ lang }: { lang: Lang }) {
                 <figure className="group relative mx-auto w-full max-w-[340px] sm:max-w-none">
                   {/* A hairline frame set off the photo, like a museum mount */}
                   <span className="pointer-events-none absolute -inset-3 border border-museum-champagne/25 transition-colors duration-700 group-hover:border-museum-champagne/60" aria-hidden />
+                  {BOTOLA.photo.mask ? (
+                    <TrophyLight
+                      src={BOTOLA.photo.src}
+                      width={BOTOLA.photo.width}
+                      height={BOTOLA.photo.height}
+                      mask={BOTOLA.photo.mask}
+                      alt={BOTOLA.photo.alt[lang]}
+                      sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 340px"
+                      className="relative w-full bg-black shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)]"
+                    />
+                  ) : (
                   <Image
                     src={BOTOLA.photo.src}
                     alt={BOTOLA.photo.alt[lang]}
@@ -37,6 +49,7 @@ export function NationalRoom({ lang }: { lang: Lang }) {
                     sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 340px"
                     className="relative h-auto w-full shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
+                  )}
                 </figure>
               )}
               <div>
@@ -66,7 +79,19 @@ function OtherTrophy({ honour, lang, titles, seasonsLabel }: { honour: Honour; l
   return (
     <article className={`group grid items-end gap-6 border-t border-museum-champagne/20 pt-8 ${image ? 'grid-cols-[auto_minmax(0,1fr)]' : ''}`}>
       {/* No image of this trophy yet: it is told in type alone */}
-      {image && (
+      {image &&
+        (image.mask ? (
+          <TrophyLight
+            src={image.src}
+            width={image.width}
+            height={image.height}
+            mask={image.mask}
+            alt={image.alt[lang]}
+            sizes="120px"
+            delay={2.4}
+            className="w-24 bg-black shadow-[0_24px_30px_-10px_rgb(0_0_0/0.6)] sm:w-28"
+          />
+        ) : (
         <Image
           src={image.src}
           alt={image.alt[lang]}
@@ -75,7 +100,7 @@ function OtherTrophy({ honour, lang, titles, seasonsLabel }: { honour: Honour; l
           sizes="120px"
           className="h-auto w-24 drop-shadow-[0_24px_30px_rgb(0_0_0/0.6)] transition-transform duration-700 ease-out group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 sm:w-28"
         />
-      )}
+        ))}
       <div>
         <p className="font-serif text-6xl font-medium leading-none text-museum-champagne lining-nums">
           {honour.count}

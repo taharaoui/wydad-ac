@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { TrophyLight } from './TrophyLight';
 
 export interface IntlSlide {
   id: string;
@@ -11,7 +12,7 @@ export interface IntlSlide {
   titles: string;
   seasons: string[];
   /** A photo of the trophy, or the club's pennant; none for some trophies, told in type alone */
-  image?: { src: string; width: number; height: number; alt: string; kind: 'photo' | 'pennant' };
+  image?: { src: string; width: number; height: number; mask?: string; alt: string; kind: 'photo' | 'pennant' };
 }
 
 interface Labels {
@@ -91,6 +92,19 @@ export function InternationalSlider({ slides, labels }: { slides: IntlSlide[]; l
               {/* The trophy, large, standing at the far side of the room */}
               {s.image ? (
                 <div className="pointer-events-none absolute inset-y-0 end-0 -z-10 flex w-full items-center justify-center sm:w-3/5 sm:justify-end sm:pe-[6%]">
+                  {s.image.kind === 'photo' && s.image.mask ? (
+                    // The rebuilt trophies stand on black: `lighten` and a soft oval mask melt it into the hall, under the moving light
+                    <TrophyLight
+                      src={s.image.src}
+                      width={s.image.width}
+                      height={s.image.height}
+                      mask={s.image.mask}
+                      alt={s.image.alt}
+                      sizes="(min-width: 640px) 420px, 70vw"
+                      delay={i * 0.8}
+                      className="h-[52svh] opacity-50 mix-blend-lighten [mask-image:radial-gradient(ellipse_closest-side,black_70%,transparent)] sm:h-[560px] sm:opacity-95"
+                    />
+                  ) : (
                   <Image
                     src={s.image.src}
                     alt={s.image.alt}
@@ -101,6 +115,7 @@ export function InternationalSlider({ slides, labels }: { slides: IntlSlide[]; l
                     // The photos stand on black: `lighten` and a soft oval mask melt their backdrop into the hall
                     className={`w-auto ${s.image.kind === 'photo' ? 'h-[52svh] opacity-50 mix-blend-lighten [mask-image:radial-gradient(ellipse_closest-side,black_62%,transparent)] sm:h-[560px] sm:opacity-95' : 'h-[46svh] opacity-30 drop-shadow-[0_30px_40px_rgb(0_0_0/0.6)] sm:h-[460px] sm:opacity-85'}`}
                   />
+                  )}
                 </div>
               ) : (
                 // No image yet: the count itself, engraved large, holds the wall

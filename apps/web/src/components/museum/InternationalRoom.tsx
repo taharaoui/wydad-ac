@@ -15,7 +15,7 @@ export function InternationalRoom({ lang }: { lang: Lang }) {
       count: h.count,
       titles: t('titles', { count: h.count }),
       seasons: h.seasons,
-      image: image && { src: image.src, width: image.width, height: image.height, alt: image.alt[lang], kind: image.kind },
+      image: image && { src: image.src, width: image.width, height: image.height, mask: image.mask, alt: image.alt[lang], kind: image.kind },
     };
   });
 

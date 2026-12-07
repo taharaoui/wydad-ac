@@ -15,6 +15,8 @@ export interface MuseumImage {
   src: string;
   width: number;
   height: number;
+  /** White silhouette of the trophy (same framing), for the moving light; renders only */
+  mask?: string;
   alt: L10n;
 }
 
@@ -41,7 +43,7 @@ export interface Honour {
  * blank, never invented. The Botola plate is engraved « نادي الوداد الرياضي » with no year, as the
  * club asked. public/trophies/<id>-mask.png holds each trophy's silhouette, for light effects.
  */
-const render = (id: string, alt: L10n): MuseumImage => ({ src: `/trophies/${id}.jpg`, width: 899, height: 1205, alt });
+const render = (id: string, alt: L10n): MuseumImage => ({ src: `/trophies/${id}.jpg`, width: 899, height: 1205, mask: `/trophies/${id}-mask.png`, alt });
 
 const PHOTOS: Record<string, MuseumImage> = {
   botola: render('botola', {
