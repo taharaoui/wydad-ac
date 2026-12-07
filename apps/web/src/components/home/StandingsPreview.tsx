@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { StandingRow } from '@/types';
@@ -19,7 +20,11 @@ export function StandingsPreview({ standings, title }: StandingsPreviewProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-card">
       <div className="flex items-center justify-between bg-wydad-logo px-4 py-2.5 text-white">
-        <h3 className="font-condensed text-lg font-bold uppercase tracking-wide">{title ?? t('season_title')}</h3>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {/* The league's emblem in white, as on the Botola record card */}
+          <Image src="/competitions/botola-pro-emblem.svg" alt="Botola Pro" width={13} height={13} className="h-7 w-auto shrink-0 brightness-0 invert" />
+          <h3 className="font-condensed text-lg font-bold uppercase tracking-wide">{title ?? t('season_title')}</h3>
+        </div>
         <Link
           href="/standings"
           className="group/link inline-flex items-center gap-1 text-xs font-semibold text-white/90 transition-colors hover:text-white"

@@ -5,6 +5,9 @@ import { getHomeFeed, hasPicture } from '@/lib/feed';
 import { BotolaRecordCard } from '@/components/home/BotolaRecordCard';
 import { GoldShowcase } from '@/components/home/GoldShowcase';
 import { StandingsPreview } from '@/components/home/StandingsPreview';
+import { StandingsSlider } from '@/components/home/StandingsSlider';
+import { BasketballStandingsPreview } from '@/components/basketball/StandingsPreview';
+import { DISLOG_LOGO } from '@/lib/basketball';
 import { NewsPreview } from '@/components/home/NewsPreview';
 import { NewsletterBand } from '@/components/newsletter/NewsletterBand';
 import { HeroSection } from '@/components/home/HeroSection';
@@ -15,7 +18,7 @@ import { BrandRail } from '@/components/home/BrandRail';
 import { InstagramStories } from '@/components/home/InstagramStories';
 import { TeamsHub } from '@/components/home/TeamsHub';
 import { getInstagram } from '@/lib/instagram';
-import { getManualFixtures, homeFixtureItems } from '@/lib/cms/club';
+import { getBasketballStandings, getManualFixtures, homeFixtureItems } from '@/lib/cms/club';
 import { getHomeSections } from '@/lib/cms/site';
 import type { HomeSectionKey } from '@/lib/site-defaults';
 import type { ReactNode } from 'react';
@@ -30,10 +33,12 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'home' });
   const tCommon = await getTranslations({ locale, namespace: 'common' });
+  const tMatches = await getTranslations({ locale, namespace: 'matches' });
 
   const featured = getFeaturedCollection();
-  const [standings, feed, recentMatches, brandProducts, instagram, basketball, sections] = await Promise.all([
+  const [standings, basketballStandings, feed, recentMatches, brandProducts, instagram, basketball, sections] = await Promise.all([
     getStandings(),
+    getBasketballStandings(),
     getHomeFeed(9, locale),
     getRecentMatches(8),
     getBrandProducts(featured.handle),
@@ -74,7 +79,28 @@ export default async function HomePage({
     standings: (title) => (
       <ScrollReveal delay={100}>
         <section className="pt-12 min-w-0">
-          <StandingsPreview standings={standings} title={title} />
+          {/* Botola first; a button (or a swipe) slides to the basketball table, when there is one */}
+          {basketballStandings.length > 0 ? (
+            <StandingsSlider
+              label={tMatches('standings_tabs')}
+              slides={[
+                {
+                  key: 'football',
+                  label: tMatches('football_tag'),
+                  logo: { src: '/competitions/botola-pro-emblem.svg', width: 13, height: 13 },
+                  content: <StandingsPreview standings={standings} title={title} />,
+                },
+                {
+                  key: 'basketball',
+                  label: tMatches('basketball_tag'),
+                  logo: DISLOG_LOGO,
+                  content: <BasketballStandingsPreview rows={basketballStandings} wide />,
+                },
+              ]}
+            />
+          ) : (
+            <StandingsPreview standings={standings} title={title} />
+          )}
         </section>
       </ScrollReveal>
     ),
