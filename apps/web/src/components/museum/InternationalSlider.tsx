@@ -24,7 +24,7 @@ interface Labels {
 }
 
 /**
- * C. The international trophies, one per screen, the trophy standing large behind its name.
+ * The trophies of a room (national or international), one per screen, the trophy standing large behind its name.
  * Scroll snapping gives touch swipe; the arrows, the indicator and the keyboard (left / right, home /
  * end, when the slider has focus) move one trophy at a time, mirrored in RTL.
  */

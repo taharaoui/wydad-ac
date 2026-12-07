@@ -1,23 +1,12 @@
 import { useTranslations } from 'next-intl';
 import { INTERNATIONAL, type Lang } from '@/lib/palmares';
-import { InternationalSlider, type IntlSlide } from './InternationalSlider';
+import { InternationalSlider } from './InternationalSlider';
+import { sliderLabels, toSlides } from './slides';
 
 /** C. The international room: its title, then one trophy per screen (InternationalSlider) */
 export function InternationalRoom({ lang }: { lang: Lang }) {
   const t = useTranslations('museum');
-
-  const slides: IntlSlide[] = INTERNATIONAL.map((h) => {
-    const image = h.photo ? { ...h.photo, kind: 'photo' as const } : h.pennant ? { ...h.pennant, kind: 'pennant' as const } : undefined;
-    return {
-      id: h.id,
-      name: h.name[lang],
-      gallery: t(`gallery_${h.gallery}`),
-      count: h.count,
-      titles: t('titles', { count: h.count }),
-      seasons: h.seasons,
-      image: image && { src: image.src, width: image.width, height: image.height, mask: image.mask, alt: image.alt[lang], kind: image.kind },
-    };
-  });
+  const slides = toSlides(INTERNATIONAL, lang, t);
 
   return (
     <section aria-labelledby="salle-internationale" className="border-t border-museum-champagne/10 bg-museum-hall text-museum-ivory">
@@ -27,15 +16,7 @@ export function InternationalRoom({ lang }: { lang: Lang }) {
           {t('intl_title')}
         </h2>
       </header>
-      <InternationalSlider
-        slides={slides}
-        labels={{
-          region: t('intl_slider'),
-          prev: t('prev'),
-          next: t('next'),
-          positions: slides.map((_, i) => t('position', { n: i + 1, total: slides.length })),
-        }}
-      />
+      <InternationalSlider slides={slides} labels={sliderLabels(t('intl_slider'), slides.length, t)} />
     </section>
   );
 }
