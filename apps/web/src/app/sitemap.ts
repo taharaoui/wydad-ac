@@ -13,6 +13,7 @@ const PAGES = [
   '/team',
   '/team/staff',
   '/team/honours',
+  '/club/honours',
   '/matches',
   '/standings',
   '/team/espoirs',

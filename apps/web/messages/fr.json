@@ -883,5 +883,33 @@
     "instagram_text": "Restez informés des nouveautés et actualités de nos boutiques.",
     "instagram_cta": "Suivre sur Instagram",
     "new_tab": "(s’ouvre dans un nouvel onglet)"
+  },
+  "museum": {
+    "label": "Wydad Athletic Club — Musée",
+    "headline": "L’héritage de la grandeur",
+    "botola_titles": "titres de champion du Maroc",
+    "intro": "De {first} à {last}, titre après titre, le Wydad a écrit l’histoire de la Botola.",
+    "explore": "Explorer l’héritage",
+    "room_label": "Salle I · Le Maroc",
+    "room_title": "Les trophées nationaux",
+    "titles": "{count, plural, one {# titre} other {# titres}}",
+    "seasons": "Saisons gagnées",
+    "intl_label": "Salle II · L’international",
+    "intl_title": "Au-delà des frontières",
+    "intl_slider": "Trophées internationaux",
+    "national_slider": "Trophées nationaux",
+    "prev": "Trophée précédent",
+    "next": "Trophée suivant",
+    "position": "Trophée {n} sur {total}",
+    "hall_label": "Salle III · La gloire",
+    "hall_title": "Chaque titre, compté.",
+    "hall_total": "{count} trophées",
+    "gallery_morocco": "Maroc",
+    "gallery_africa": "Afrique",
+    "gallery_arab": "Monde arabe",
+    "gallery_world": "Afrique – Asie",
+    "closing_1": "Plus qu’un club.",
+    "closing_2": "Un héritage.",
+    "closing_caption": "Saison {season} · le {n}e titre de champion du Maroc."
   }
 }

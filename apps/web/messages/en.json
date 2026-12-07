@@ -883,5 +883,33 @@
     "instagram_text": "Stay up to date with news from our stores.",
     "instagram_cta": "Follow on Instagram",
     "new_tab": "(opens in a new tab)"
+  },
+  "museum": {
+    "label": "Wydad Athletic Club — Museum",
+    "headline": "The legacy of greatness",
+    "botola_titles": "Moroccan league titles",
+    "intro": "From {first} to {last}, title after title, Wydad wrote the history of the Botola.",
+    "explore": "Explore the legacy",
+    "room_label": "Room I · Morocco",
+    "room_title": "The national trophies",
+    "titles": "{count, plural, one {# title} other {# titles}}",
+    "seasons": "Seasons won",
+    "intl_label": "Room II · International",
+    "intl_title": "Beyond borders",
+    "intl_slider": "International trophies",
+    "national_slider": "National trophies",
+    "prev": "Previous trophy",
+    "next": "Next trophy",
+    "position": "Trophy {n} of {total}",
+    "hall_label": "Room III · Glory",
+    "hall_title": "Every title, counted.",
+    "hall_total": "{count} trophies",
+    "gallery_morocco": "Morocco",
+    "gallery_africa": "Africa",
+    "gallery_arab": "Arab world",
+    "gallery_world": "Africa – Asia",
+    "closing_1": "More than a club.",
+    "closing_2": "A legacy.",
+    "closing_caption": "Season {season} · Moroccan league title number {n}."
   }
 }
