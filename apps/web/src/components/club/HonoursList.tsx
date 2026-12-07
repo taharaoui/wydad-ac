@@ -3,7 +3,7 @@ import type { Trophy } from '@/lib/club-info';
 
 /** Trophy rows: count, competition, the seasons it was won. */
 /** `count` stands in for the number of seasons when they aren't listed */
-export function HonoursList({ title, trophies, lang }: { title: string; trophies: (Trophy & { count?: number })[]; lang: 'ar' | 'fr' | 'en' }) {
+export function HonoursList({ title, trophies, lang }: { title: string; trophies: (Omit<Trophy, 'id'> & { count?: number })[]; lang: 'ar' | 'fr' | 'en' }) {
   const t = useTranslations('club');
   return (
     <div>

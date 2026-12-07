@@ -1,8 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FootballNav } from '@/components/team/FootballNav';
-import { HonoursList } from '@/components/club/HonoursList';
-import { HonoursBanners } from '@/components/club/HonoursBanners';
-import { TROPHIES_INTERNATIONAL, TROPHIES_NATIONAL } from '@/lib/club-info';
+import { MuseumEntrance } from '@/components/museum/MuseumEntrance';
+import { NationalRoom } from '@/components/museum/NationalRoom';
+import { InternationalRoom } from '@/components/museum/InternationalRoom';
+import { HallOfGlory } from '@/components/museum/HallOfGlory';
+import { MuseumClosing } from '@/components/museum/MuseumClosing';
+import type { Lang } from '@/lib/palmares';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -10,28 +13,28 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('honours') };
 }
 
+/**
+ * The football honours as a museum visit: the entrance and its 22 league titles, the national
+ * trophy room, the international room, the Hall of Glory, and the way out. Every count comes from
+ * lib/palmares.ts (lib/club-info.ts). No timeline room yet: the key dates exist, but no archive
+ * photographs to show with them.
+ */
 export default async function FootballHonoursPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'football' });
-  const tClub = await getTranslations({ locale, namespace: 'club' });
-  const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as 'ar' | 'fr' | 'en';
-  const total = [...TROPHIES_NATIONAL, ...TROPHIES_INTERNATIONAL].reduce((n, tr) => n + tr.years.length, 0);
+  const lang = (locale === 'ar' || locale === 'fr' ? locale : 'en') as Lang;
 
   return (
-    <div>
-      <FootballNav active="honours" />
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-        <h1 className="font-condensed text-6xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic sm:text-7xl">{t('honours')}</h1>
-        <p className="mt-3 font-condensed text-2xl font-bold text-fg">{t('total_titles', { count: total })}</p>
-        <div className="mt-12">
-          <HonoursBanners lang={lang} />
-        </div>
-        <div className="mt-16 grid gap-12 lg:grid-cols-2">
-          <HonoursList title={tClub('honours_national')} trophies={TROPHIES_NATIONAL} lang={lang} />
-          <HonoursList title={tClub('honours_international')} trophies={TROPHIES_INTERNATIONAL} lang={lang} />
-        </div>
+    <div className="bg-museum-hall">
+      {/* The team's tabs keep the site's light bar above the dark hall */}
+      <div className="bg-surface">
+        <FootballNav active="honours" />
       </div>
+      <MuseumEntrance />
+      <NationalRoom lang={lang} />
+      <InternationalRoom lang={lang} />
+      <HallOfGlory lang={lang} />
+      <MuseumClosing lang={lang} />
     </div>
   );
 }
