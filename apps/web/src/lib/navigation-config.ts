@@ -103,7 +103,7 @@ export const MENU: MenuNode[] = [
     children: [
       { key: 'history', href: '/club#history' },
       { key: 'facilities', href: '/club#stadium' },
-      { key: 'honours', href: '/club#honours' },
+      { key: 'honours', href: '/club/honours' },
       { key: 'figures', href: '/club#figures' },
     ],
   },

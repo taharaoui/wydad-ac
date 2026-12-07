@@ -1,7 +1,7 @@
 import { TROPHIES_INTERNATIONAL, TROPHIES_NATIONAL, type Trophy } from '@/lib/club-info';
 
 /**
- * The honours museum (/team/honours), read from the club's one list of trophies and seasons
+ * The honours museum (/club/honours, /team/honours), read from the club's one list of trophies and seasons
  * (lib/club-info.ts: TROPHIES_NATIONAL, TROPHIES_INTERNATIONAL). Counts are always the number of
  * seasons listed there, never typed twice. This module only adds what the museum shows of each
  * trophy: a real photo or the club's pennant, and the gallery it hangs in.

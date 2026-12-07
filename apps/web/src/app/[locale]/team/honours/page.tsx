@@ -1,10 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FootballNav } from '@/components/team/FootballNav';
-import { MuseumEntrance } from '@/components/museum/MuseumEntrance';
-import { NationalRoom } from '@/components/museum/NationalRoom';
-import { InternationalRoom } from '@/components/museum/InternationalRoom';
-import { HallOfGlory } from '@/components/museum/HallOfGlory';
-import { MuseumClosing } from '@/components/museum/MuseumClosing';
+import { HonoursMuseum } from '@/components/museum/HonoursMuseum';
 import type { Lang } from '@/lib/palmares';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,12 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('honours') };
 }
 
-/**
- * The football honours as a museum visit: the entrance and its 22 league titles, the national
- * trophy room, the international room, the Hall of Glory, and the way out. Every count comes from
- * lib/palmares.ts (lib/club-info.ts). No timeline room yet: the key dates exist, but no archive
- * photographs to show with them.
- */
+/** The honours museum under the first team's tabs (the same visit as /club/honours) */
 export default async function FootballHonoursPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -30,11 +21,7 @@ export default async function FootballHonoursPage({ params }: { params: Promise<
       <div className="bg-surface">
         <FootballNav active="honours" />
       </div>
-      <MuseumEntrance />
-      <NationalRoom lang={lang} />
-      <InternationalRoom lang={lang} />
-      <HallOfGlory lang={lang} />
-      <MuseumClosing lang={lang} />
+      <HonoursMuseum lang={lang} />
     </div>
   );
 }
