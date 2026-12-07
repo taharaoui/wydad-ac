@@ -92,8 +92,9 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
         </div>
-        {/* Full-bleed: the margin below keeps the next section off its edge, whatever comes next */}
-        <div className="my-16">
+        {/* A rounded black panel inset from the page edges (GoldShowcase); the margins keep it off the
+            brand rail above and whatever section comes next */}
+        <div className="my-10 sm:my-12 md:my-16">
           <GoldShowcase locale={locale} />
         </div>
       </>
