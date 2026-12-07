@@ -42,7 +42,7 @@ test('the seed loads the 22 players of 2026-2027, names as written', async () =>
   const rows = await squad();
   assert.equal(rows.length, 22);
   const byLine = Object.fromEntries(['GK', 'DEF', 'MID', 'FWD'].map((p) => [p, rows.filter((r) => r.position === p).map((r) => r.shirt_number)]));
-  assert.deepEqual(byLine, { GK: [1, 12, 16], DEF: [2, 3, 13, 14, 25], MID: [4, 5, 6, 10, 18, 20, 23, 32, 33], FWD: [7, 15, 19, 22, 91] });
+  assert.deepEqual(byLine, { GK: [1, 12, 16], DEF: [2, 3, 13, 14, 20, 25, 32], MID: [4, 5, 6, 10, 18, 23, 33], FWD: [7, 15, 19, 22, 91] });
   const n = (num) => rows.find((r) => r.shirt_number === num);
   assert.equal(n(6).full_name, 'Naïm Byar');
   assert.equal(n(15).full_name, 'Silvère Ganvoula');
