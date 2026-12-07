@@ -13,6 +13,8 @@ export interface FeedItem {
   /** Site path */
   href: string;
   title: string;
+  /** lang/dir of a video's title (titleAttrs), so an untranslated title still reads the right way */
+  titleAttrs?: { lang?: string; dir?: 'rtl' | 'ltr' };
   /** Label above the title (category or "Wydad TV") */
   label: string;
   /** Filter keys this item belongs to, e.g. ["football", "match_report"] */
@@ -108,7 +110,7 @@ export function NewsFeed({ items, topics, locale }: { items: FeedItem[]; topics:
                   )}
                 </div>
                 <p className="mt-4 font-condensed text-sm font-bold uppercase tracking-wide text-fg-muted">{item.label}</p>
-                <h2 className="mt-1.5 line-clamp-3 text-lg font-bold leading-snug text-fg transition-colors group-hover:text-wydad-red">{item.title}</h2>
+                <h2 className="mt-1.5 line-clamp-3 text-lg font-bold leading-snug text-fg transition-colors group-hover:text-wydad-red" {...item.titleAttrs}>{item.title}</h2>
                 {item.published && item.dateLabel && (
                   <RelativeTime iso={item.published} locale={locale} fallback={item.dateLabel} className="mt-2 block text-sm text-fg-muted" />
                 )}

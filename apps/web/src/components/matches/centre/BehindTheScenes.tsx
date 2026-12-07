@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { videoThumbnail, type Video } from '@/lib/videos';
+import { titleAttrs, videoThumbnail, type Video } from '@/lib/videos';
 
 /** Club videos about this match (Inside The Match, press conference), from @WACofficiel. */
 export function BehindTheScenes({ videos }: { videos: Video[] }) {
@@ -26,7 +26,7 @@ export function BehindTheScenes({ videos }: { videos: Video[] }) {
                 </span>
               </div>
               <p className="mt-3 font-condensed text-xs font-bold uppercase tracking-wide text-wydad-red">{t(v.category)}</p>
-              <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-fg group-hover:text-wydad-red">{v.title}</p>
+              <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-fg group-hover:text-wydad-red" {...titleAttrs(v.title_lang)}>{v.title}</p>
             </Link>
           </li>
         ))}

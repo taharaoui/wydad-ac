@@ -14,6 +14,7 @@ import { buildMatchSummary, teamAverageRating } from '@/lib/match-summary';
 import { getPlayerPhotos } from '@/lib/player-photos';
 import { findArryadiaHighlight, highlightsSearchUrl } from '@/lib/highlights';
 import { getVideos, matchVideos } from '@/lib/videos';
+import { localizeVideos } from '@/lib/video-titles';
 import { BehindTheScenes } from '@/components/matches/centre/BehindTheScenes';
 import { isWydad } from '@/lib/clubs';
 import { currentWydadCoach } from '@/lib/match-notes';
@@ -201,7 +202,8 @@ export default async function MatchDetailPage({
     note?.highlightYoutubeId ?? findArryadiaHighlight(match),
     getVideos(),
   ]);
-  const btsVideos = matchVideos(clubVideos, match);
+  // Matched on the channel's own (English) titles, then shown in the page's language
+  const btsVideos = localizeVideos(matchVideos(clubVideos, match), locale);
 
   const extras = (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">

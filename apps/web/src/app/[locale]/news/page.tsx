@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getLatestNews } from '@/services/news';
-import { getVideos, videoThumbnail } from '@/lib/videos';
+import { getVideos, titleAttrs, videoThumbnail } from '@/lib/videos';
+import { localizeVideos } from '@/lib/video-titles';
 import { NewsFeed, type FeedItem } from '@/components/news/NewsFeed';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -22,7 +23,9 @@ export default async function NewsPage({ params }: { params: Promise<{ locale: s
   const date = (iso: string) =>
     new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Casablanca' }).format(new Date(iso));
 
-  const [articles, videos] = await Promise.all([getLatestNews(100, locale), getVideos()]);
+  const [articles, channel] = await Promise.all([getLatestNews(100, locale), getVideos()]);
+  // Wydad TV titles in the page's language (src/data/video-title-overrides.json)
+  const videos = localizeVideos(channel, locale);
 
   const items: FeedItem[] = [
     ...articles.map((a) => ({
@@ -42,6 +45,7 @@ export default async function NewsPage({ params }: { params: Promise<{ locale: s
       kind: 'video' as const,
       href: `/wydad-tv/${v.id}`,
       title: v.title,
+      titleAttrs: titleAttrs(v.title_lang),
       label: `${tTv('title')} · ${tTv(v.category)}`,
       tags: ['wydad_tv', 'football'],
       image: videoThumbnail(v.id, 'hq'),
