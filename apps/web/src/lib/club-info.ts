@@ -132,6 +132,8 @@ export const TIMELINE: TimelineEntry[] = [
 ];
 
 export interface Trophy {
+  /** Stable key (the honours museum keys its photos and groups on it) */
+  id: string;
   name: L10n;
   years: string[];
   /** Pennant artwork (public/images/honours) for the club's six headline trophies */
@@ -140,16 +142,19 @@ export interface Trophy {
 
 export const TROPHIES_NATIONAL: Trophy[] = [
   {
+    id: 'botola',
     name: { fr: 'Championnat du Maroc', en: 'Moroccan Championship', ar: 'البطولة الوطنية' },
     banner: '/images/honours/botola.png',
     years: ['1947-48', '1948-49', '1949-50', '1950-51', '1954-55', '1956-57', '1965-66', '1968-69', '1975-76', '1976-77', '1977-78', '1985-86', '1989-90', '1990-91', '1992-93', '2005-06', '2009-10', '2014-15', '2016-17', '2018-19', '2020-21', '2021-22'],
   },
   {
+    id: 'throne-cup',
     name: { fr: 'Coupe du Trône', en: 'Throne Cup', ar: 'كأس العرش' },
     banner: '/images/honours/throne-cup.png',
     years: ['1969-70', '1977-78', '1978-79', '1980-81', '1988-89', '1993-94', '1996-97', '1997-98', '2000-01'],
   },
   {
+    id: 'independence-cup',
     name: { fr: 'Coupe de l’Indépendance', en: 'Independence Cup', ar: 'كأس الاستقلال' },
     years: ['1956'],
   },
@@ -157,34 +162,41 @@ export const TROPHIES_NATIONAL: Trophy[] = [
 
 export const TROPHIES_INTERNATIONAL: Trophy[] = [
   {
+    id: 'caf-champions-league',
     name: { fr: 'Ligue des champions de la CAF', en: 'CAF Champions League', ar: 'دوري أبطال إفريقيا' },
     banner: '/images/honours/caf-champions-league.png',
     years: ['1992', '2017', '2021-22'],
   },
   {
+    id: 'african-cup-winners-cup',
     name: { fr: 'Coupe d’Afrique des vainqueurs de coupe', en: 'African Cup Winners’ Cup', ar: 'كأس إفريقيا للأندية الفائزة بالكؤوس' },
     years: ['2002'],
   },
   {
+    id: 'caf-super-cup',
     name: { fr: 'Supercoupe de la CAF', en: 'CAF Super Cup', ar: 'كأس السوبر الإفريقي' },
     banner: '/images/honours/caf-super-cup.png',
     years: ['2018'],
   },
   {
+    id: 'afro-asian-cup',
     name: { fr: 'Coupe afro-asiatique', en: 'Afro-Asian Club Championship', ar: 'الكأس الأفرو-آسيوية' },
     years: ['1993'],
   },
   {
+    id: 'arab-champions-cup',
     name: { fr: 'Coupe arabe des clubs champions', en: 'Arab Club Champions Cup', ar: 'كأس الأندية العربية البطلة' },
     years: ['1989'],
     banner: '/images/honours/arab-champions-cup.png',
   },
   {
+    id: 'arab-super-cup',
     name: { fr: 'Supercoupe arabe', en: 'Arab Super Cup', ar: 'كأس السوبر العربي' },
     years: ['1990'],
     banner: '/images/honours/arab-super-cup.png',
   },
   {
+    id: 'north-african-championship',
     name: { fr: 'Championnat d’Afrique du Nord', en: 'North African Championship', ar: 'بطولة شمال إفريقيا' },
     years: ['1948', '1949', '1950'],
   },
