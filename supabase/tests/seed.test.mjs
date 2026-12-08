@@ -35,7 +35,7 @@ test('the seed loads the bundled content', async () => {
   const c = await counts();
   for (const t of TABLES) assert.ok(c[t] > 0, `${t} has rows`);
   assert.equal(c.site_settings, 1);
-  assert.equal(c.home_sections, 7);
+  assert.equal(c.home_sections, 8);
   // Menu tree keeps its nesting: Football > First team > Squad
   const { rows } = await db.query(`
     select c.href from public.navigation_items c
@@ -61,7 +61,7 @@ test('the ecosystem migration upgrades an already seeded database without undoin
   // A database seeded before Live, Community, Quiz and the newsletter existed (so before the teams
   // section of a later migration too), with the old Fans links
   await db.exec(`
-    delete from public.home_sections where key in ('newsletter', 'teams');
+    delete from public.home_sections where key in ('newsletter', 'teams', 'museum');
     delete from public.navigation_items where label_key in ('wydad_live', 'community_hub', 'quiz', 'newsletter');
     insert into public.navigation_items (id, menu, label_key, href, sort, visible, parent_id) values
       (md5('nav:main:nav:main:/fans/podcasts')::uuid, 'main', 'podcasts', '/fans#podcasts', 10, true, md5('nav:main:/fans')::uuid),
@@ -107,8 +107,9 @@ test('the teams migration adds the teams section, the U23 team and the U23 staff
 
 test('the newsletter migration moves the band below Instagram, once, keeping the other sections in order', async () => {
   const migration = fs.readFileSync(path.join(supabaseDir, 'migrations', '20261125000300_newsletter_last.sql'), 'utf8');
-  // The order in production before it: the band between the Gold showcase (brand) and Instagram
+  // The order in production before it (no museum section yet): the band between the Gold showcase (brand) and Instagram
   await db.exec(`
+    delete from public.home_sections where key = 'museum';
     update public.home_sections set sort = case key
       when 'fixtures' then 0 when 'news' then 10 when 'teams' then 15 when 'standings' then 20
       when 'brand' then 30 when 'newsletter' then 35 when 'instagram' then 40 end;
@@ -128,4 +129,32 @@ test('the newsletter migration moves the band below Instagram, once, keeping the
   await db.exec(migration);
   const kept = await db.query(`select sort from public.home_sections where key = 'newsletter'`);
   assert.equal(kept.rows[0].sort, 12);
+});
+
+test('the museum migration puts the museum right after the news, once, keeping every other place', async () => {
+  const migration = fs.readFileSync(path.join(supabaseDir, 'migrations', '20261207000100_home_museum.sql'), 'utf8');
+  // Production before it: no museum section, the order the newsroom left
+  await db.exec(`
+    delete from public.home_sections where key = 'museum';
+    update public.home_sections set sort = case key
+      when 'fixtures' then 0 when 'news' then 10 when 'teams' then 15 when 'standings' then 20
+      when 'brand' then 30 when 'instagram' then 40 when 'newsletter' then 50 end;
+  `);
+  await db.exec(migration);
+  const once = await db.query(`select key, sort, visible from public.home_sections order by sort`);
+  await db.exec(migration);
+  const twice = await db.query(`select key, sort, visible from public.home_sections order by sort`);
+
+  assert.deepEqual(once.rows.map((r) => r.key), ['fixtures', 'news', 'museum', 'teams', 'standings', 'brand', 'instagram', 'newsletter']);
+  assert.deepEqual(once.rows.find((r) => r.key === 'museum'), { key: 'museum', sort: 11, visible: true });
+  assert.deepEqual(twice.rows, once.rows, 'second run changes nothing');
+
+  // An admin who hides it or moves it keeps that on a re-run
+  await db.exec(`update public.home_sections set visible = false, sort = 45 where key = 'museum'`);
+  await db.exec(migration);
+  const kept = await db.query(`select sort, visible from public.home_sections where key = 'museum'`);
+  assert.deepEqual(kept.rows[0], { sort: 45, visible: false });
+
+  // Any other key is still refused
+  await assert.rejects(db.exec(`insert into public.home_sections (key, visible, sort) values ('gallery', true, 99)`));
 });

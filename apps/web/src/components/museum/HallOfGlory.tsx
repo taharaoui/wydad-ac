@@ -34,7 +34,7 @@ export function HallOfGlory({ lang }: { lang: Lang }) {
               <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-9">
                 {honours.map((h) => (
                   <li key={h.id} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-5 sm:grid-cols-[7rem_minmax(0,1fr)]">
-                    <p className="text-end font-serif text-7xl font-medium leading-[0.8] text-museum-burgundy sm:text-8xl lining-nums">
+                    <p className="text-end font-serif text-7xl font-medium leading-[0.8] text-museum-hall/80 sm:text-8xl lining-nums">
                       {h.count}
                     </p>
                     <div>

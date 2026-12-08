@@ -910,6 +910,9 @@
     "gallery_world": "Afrique – Asie",
     "closing_1": "Plus qu’un club.",
     "closing_2": "Un héritage.",
-    "closing_caption": "Saison {season} · le {n}e titre de champion du Maroc."
+    "closing_caption": "Saison {season} · le {n}e titre de champion du Maroc.",
+    "home_label": "Le Musée du Wydad",
+    "home_title": "Un héritage écrit dans la gloire.",
+    "home_cta": "Entrer au musée"
   }
 }

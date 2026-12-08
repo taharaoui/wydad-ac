@@ -25,7 +25,8 @@ await db.exec(`
 const files = fs.readdirSync(migrationsDir).sort();
 const BASKETBALL = '20261130000100_basketball_admin.sql';
 for (const file of files.filter((f) => f < BASKETBALL)) await db.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
-await db.exec(fs.readFileSync(path.join(supabaseDir, 'seed.sql'), 'utf8'));
+// The seed of that time had no museum section on the home page (added by 20261207000100_home_museum)
+await db.exec(fs.readFileSync(path.join(supabaseDir, 'seed.sql'), 'utf8').replace(/^insert into public\.home_sections .*'museum'.*$/m, ''));
 for (const file of files.filter((f) => f >= BASKETBALL)) await db.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
 // Production's two games still have their former 18:00Z kickoff
 await db.exec(`update public.matches set kickoff = kickoff - interval '1 hour' where slug in ('bb-wac-fus-2026-10-26', 'bb-wac-ass-2026-11-30')`);

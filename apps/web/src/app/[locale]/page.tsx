@@ -4,6 +4,7 @@ import { getStandings, getRecentMatches, getMatchById } from '@/services/matches
 import { getHomeFeed, hasPicture } from '@/lib/feed';
 import { BotolaRecordCard } from '@/components/home/BotolaRecordCard';
 import { GoldShowcase } from '@/components/home/GoldShowcase';
+import { MuseumShowcase } from '@/components/home/MuseumShowcase';
 import { StandingsPreview } from '@/components/home/StandingsPreview';
 import { StandingsSlider } from '@/components/home/StandingsSlider';
 import { BasketballStandingsPreview } from '@/components/basketball/StandingsPreview';
@@ -132,6 +133,14 @@ export default async function HomePage({
         </section>
       </ScrollReveal>
     ),
+    // The museum, right after the news: a full-bleed panel like the Gold showcase
+    museum: (title) => (
+      <ScrollReveal delay={100}>
+        <div className="my-10 sm:my-12 md:my-16">
+          <MuseumShowcase locale={locale} title={title} />
+        </div>
+      </ScrollReveal>
+    ),
     teams: (title) => (
       <ScrollReveal delay={100}>
         <TeamsHub title={title} />
@@ -178,5 +187,6 @@ function HomeBlock({ id, children }: { id: HomeSectionKey; children: ReactNode }
   if (id === 'fixtures') return <>{children}</>;
   // The Gold showcase under the brand is full-bleed: only the rail sits in the container
   if (id === 'brand') return <>{children}</>;
+  if (id === 'museum') return <>{children}</>;
   return <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>;
 }

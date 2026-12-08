@@ -910,6 +910,9 @@
     "gallery_world": "Africa – Asia",
     "closing_1": "More than a club.",
     "closing_2": "A legacy.",
-    "closing_caption": "Season {season} · Moroccan league title number {n}."
+    "closing_caption": "Season {season} · Moroccan league title number {n}.",
+    "home_label": "The Wydad Museum",
+    "home_title": "A legacy written in glory.",
+    "home_cta": "Enter the museum"
   }
 }

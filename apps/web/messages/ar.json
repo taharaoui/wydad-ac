@@ -910,6 +910,9 @@
     "gallery_world": "إفريقيا – آسيا",
     "closing_1": "أكثر من نادٍ.",
     "closing_2": "إرث.",
-    "closing_caption": "موسم {season} · اللقب رقم {n} في البطولة الوطنية."
+    "closing_caption": "موسم {season} · اللقب رقم {n} في البطولة الوطنية.",
+    "home_label": "متحف الوداد",
+    "home_title": "إرثٌ كُتب بالمجد.",
+    "home_cta": "ادخل المتحف"
   }
 }

@@ -28,7 +28,8 @@ const files = fs.readdirSync(migrationsDir).sort();
 // Production already has the seed's rows when this migration arrives: apply everything before it,
 // then the seed, then the migration
 for (const file of files.filter((f) => f < MIGRATION)) await db.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
-const seed = fs.readFileSync(path.join(supabaseDir, 'seed.sql'), 'utf8');
+// The seed of that time had no museum section on the home page (added by 20261207000100_home_museum)
+const seed = fs.readFileSync(path.join(supabaseDir, 'seed.sql'), 'utf8').replace(/^insert into public\.home_sections .*'museum'.*$/m, '');
 await db.exec(seed);
 // A name changed in the admin before the migration runs: the migration must keep it
 await db.exec(`update public.teams set name = 'Wydad Athletic Club' where slug = 'basketball-tm_805667'`);
