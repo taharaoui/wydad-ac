@@ -4,7 +4,7 @@ import * as goalApi from './goal-api';
 /**
  * Football data provider, chosen by FOOTBALL_DATA_PROVIDER: "thestatsapi" (default) or "goal"
  * (Goal API, needs GOAL_API_KEY). Both return the same shapes, so services and pages don't change.
- * Fixtures, results, lineups and standings only: the first-team squad is read from Supabase.
+ * Fixtures, results and lineups only (standings always from TheStatsAPI): the first-team squad is read from Supabase.
  */
 export const PROVIDER = process.env.FOOTBALL_DATA_PROVIDER === 'goal' ? 'goal' : 'thestatsapi';
 const p = PROVIDER === 'goal' ? goalApi : statsApi;
@@ -30,6 +30,7 @@ export const fetchMatchTimeline = (matchId: string) => p.fetchMatchTimeline(matc
 export const fetchMatchStats = (matchId: string) => p.fetchMatchStats(matchId);
 export const fetchMatchLineups = (matchId: string) => p.fetchMatchLineups(matchId);
 export const fetchMatchPlayerStats = (matchId: string) => p.fetchMatchPlayerStats(matchId);
-export const fetchStandings = () => p.fetchStandings();
+/** Botola standings always come from TheStatsAPI, whatever the provider: the Goal API's are rate limited */
+export const fetchStandings = () => statsApi.fetchStandings();
 /** Referee of a match when the provider publishes it (Goal API) */
 export const fetchMatchReferee = (matchId: string): Promise<string | null> => (PROVIDER === 'goal' ? goalApi.fetchMatchReferee(matchId) : Promise.resolve(null));
