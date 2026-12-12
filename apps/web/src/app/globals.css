@@ -251,6 +251,8 @@
   .article-body ul { list-style: disc; }
   .article-body ol { list-style: decimal; }
   .article-body li + li { margin-top: 0.5rem; }
+  .article-body figure img { max-width: 100%; height: auto; }
+  .article-body figcaption { font-size: 0.875rem; color: rgb(var(--color-fg-secondary)); }
   .article-body blockquote { border-inline-start: 4px solid rgb(var(--color-wydad-red)); padding-inline-start: 1.25rem; font-size: 1.25rem; font-style: italic; color: rgb(var(--color-fg)); }
   [dir='rtl'] .article-body blockquote { font-style: normal; }
 
