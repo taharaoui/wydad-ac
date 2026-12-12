@@ -624,6 +624,16 @@ export type Database = {
           submitted_at: string | null;
           responsive_report: Json | null;
           content_hash: string | null;
+          cover_caption: string | null;
+          cover_credit: string | null;
+          pinned_at: string | null;
+          video_url: string | null;
+          video_duration: number | null;
+          og_image_url: string | null;
+          translation_group_id: string | null;
+          source_type: string;
+          external_url: string | null;
+          edited_at: string | null;
         };
         Insert: {
           id?: string;
@@ -658,6 +668,16 @@ export type Database = {
           submitted_at?: string | null;
           responsive_report?: Json | null;
           content_hash?: string | null;
+          cover_caption?: string | null;
+          cover_credit?: string | null;
+          pinned_at?: string | null;
+          video_url?: string | null;
+          video_duration?: number | null;
+          og_image_url?: string | null;
+          translation_group_id?: string | null;
+          source_type?: string;
+          external_url?: string | null;
+          edited_at?: string | null;
         };
         Update: {
           id?: string;
@@ -692,6 +712,16 @@ export type Database = {
           submitted_at?: string | null;
           responsive_report?: Json | null;
           content_hash?: string | null;
+          cover_caption?: string | null;
+          cover_credit?: string | null;
+          pinned_at?: string | null;
+          video_url?: string | null;
+          video_duration?: number | null;
+          og_image_url?: string | null;
+          translation_group_id?: string | null;
+          source_type?: string;
+          external_url?: string | null;
+          edited_at?: string | null;
         };
         Relationships: [];
       };
