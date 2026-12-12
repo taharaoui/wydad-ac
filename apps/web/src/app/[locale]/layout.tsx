@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/Footer';
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { getSiteSettings } from '@/lib/cms/site';
 import { SITE_URL } from '@/lib/links';
+import { ALLOW_INDEXING } from '@/lib/indexing';
 import { Analytics } from '@vercel/analytics/next';
 import '@/app/globals.css';
 
@@ -40,6 +41,8 @@ export async function generateMetadata({
       images: [{ url: '/images/og-default.jpg', width: 1200, height: 630, alt: t('club_name') }],
     },
     twitter: { card: 'summary_large_image' },
+    // Not indexed before the public launch (lib/indexing.ts)
+    ...(ALLOW_INDEXING ? {} : { robots: { index: false, follow: false } }),
   };
 }
 
