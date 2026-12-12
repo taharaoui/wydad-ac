@@ -48,5 +48,28 @@ export const NewsArticleSchema = z.object({
   /** 16:9 cover made to the newsroom standard (1200 × 675): shown whole instead of cropped */
   cover_wide: z.boolean().optional(),
   featured: z.boolean().optional(),
+  /** When it took the "À la une" slot; the most recent pin leads */
+  pinned_at: z.string().optional(),
+  /** Homepage and listing tab: Football, Basket or Club (from the category's group) */
+  tab: z.enum(['football', 'basket', 'club']).optional(),
+  cover_caption: z.string().optional(),
+  cover_credit: z.string().optional(),
+  /** YouTube or Vimeo link shown instead of the lead image */
+  video_url: z.string().optional(),
+  /** Video length in seconds */
+  video_duration: z.number().optional(),
+  /** Sharing image when it differs from the cover */
+  og_image_url: z.string().optional(),
+  /** Groups the FR, AR and EN versions of one story */
+  translation_group_id: z.string().optional(),
+  /** editorial, or one of the future automated sources; curated_external opens external_url */
+  source_type: z.enum(['editorial', 'auto_match_preview', 'auto_match_report', 'curated_external']).optional(),
+  external_url: z.string().optional(),
+  /** Last change to the text or images after publication ("Mis à jour") */
+  edited_at: z.string().optional(),
 });
 export type NewsArticle = z.infer<typeof NewsArticleSchema>;
+export type NewsTab = NonNullable<NewsArticle['tab']>;
+/** Tabs in display order ("all" is the default and is always shown when there is news) */
+export const NEWS_TABS = ['all', 'football', 'basket', 'club'] as const;
+export type NewsTabKey = (typeof NEWS_TABS)[number];
