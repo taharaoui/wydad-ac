@@ -1,6 +1,7 @@
 import type { Match } from '@/types';
 import { WYDAD_TEAM_ID, isBotola, isWydad } from '@/lib/clubs';
 import { SEASON_SCHEDULE } from '@/lib/season-schedule';
+import { API_BASE } from '@/lib/stats-api';
 
 /**
  * Wydad's Botola Pro 2026-27 games from TheStatsAPI, completing the main data source (Goal API),
@@ -63,9 +64,8 @@ interface ApiGame {
 export async function getSeasonComplement(): Promise<Match[]> {
   const key = process.env.STATS_API_KEY;
   if (!key) return SEASON_SNAPSHOT;
-  const base = process.env.STATS_API_BASE_URL || 'https://api.thestatsapi.com/api';
   try {
-    const res = await fetch(`${base}/football/matches?team_id=${WYDAD_TEAM_ID}&date_from=2026-08-01&date_to=2027-07-31&per_page=100`, {
+    const res = await fetch(`${API_BASE}/football/matches?team_id=${WYDAD_TEAM_ID}&date_from=2026-08-01&date_to=2027-07-31&per_page=100`, {
       headers: { Authorization: `Bearer ${key}` },
       next: { revalidate: REVALIDATE, tags: ['botola-season'] },
     });
