@@ -1,5 +1,5 @@
 import { TICKETS_PAGE } from './links';
-import { ACADEMY_URL, BRAND_URL, STORE_URL, type NavLink } from './navigation-config';
+import { BRAND_URL, STORE_URL, type NavLink } from './navigation-config';
 
 /**
  * Site-wide content bundled with the site: used until the Supabase CMS is live, and imported
@@ -38,9 +38,6 @@ export const FOOTER_CLUB_LINKS: NavLink[] = [
   { key: 'football', href: '/team' },
   { key: 'basketball', href: '/basketball' },
   { key: 'wydad_tv', href: '/wydad-tv' },
-  { key: 'club', href: '/club' },
-  { key: 'fans', href: '/fans' },
-  { key: 'academy', href: ACADEMY_URL },
 ];
 
 export const FOOTER_SERVICE_LINKS: NavLink[] = [
