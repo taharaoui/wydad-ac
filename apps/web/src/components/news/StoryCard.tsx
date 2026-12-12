@@ -86,7 +86,7 @@ export function StoryCard({ story, locale, variant, priority, headingLevel = 3 }
       iso={story.published_at}
       locale={locale}
       fallback={longDate(story.published_at, locale)}
-      className={`block text-fg-muted ${variant === 'hero' ? 'mt-3 text-sm' : 'mt-1.5 text-xs'}`}
+      className={`block text-fg-secondary ${variant === 'hero' ? 'mt-3 text-sm' : 'mt-1.5 text-xs'}`}
     />
   );
   const externalMark = external && (

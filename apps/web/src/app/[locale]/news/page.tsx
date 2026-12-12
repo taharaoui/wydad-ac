@@ -93,7 +93,7 @@ export default async function NewsPage({ params, searchParams }: Params) {
       )}
 
       {stories.length === 0 ? (
-        <p className="mt-12 rounded-lg border border-dashed border-border px-6 py-12 text-center text-fg-muted">
+        <p className="mt-12 rounded-lg border border-dashed border-border px-6 py-12 text-center text-fg-secondary">
           {tab === 'all' ? t('empty_home') : t('empty_tab')}
         </p>
       ) : (
@@ -122,7 +122,7 @@ export default async function NewsPage({ params, searchParams }: Params) {
               <span aria-hidden className="inline-block rtl:rotate-180">←</span> {t('previous_page')}
             </Link>
           ) : <span />}
-          <p className="text-sm text-fg-muted">{t('page_n', { page, pages })}</p>
+          <p className="text-sm text-fg-secondary">{t('page_n', { page, pages })}</p>
           {page < pages ? (
             <Link href={`/news${query(tab, page + 1)}`} rel="next" className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-fg hover:border-fg">
               {t('next_page')} <span aria-hidden className="inline-block rtl:rotate-180">→</span>

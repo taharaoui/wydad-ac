@@ -39,7 +39,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="me-1 font-condensed text-sm font-bold uppercase tracking-[0.12em] text-fg-muted">{t('share')}</span>
+      <span className="me-1 font-condensed text-sm font-bold uppercase tracking-[0.12em] text-fg-secondary">{t('share')}</span>
       {native && (
         <button type="button" className={btn} aria-label={t('share_native')} onClick={() => navigator.share({ title, url }).catch(() => {})}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -59,7 +59,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
           </svg>
         </a>
       ))}
-      <span role="status" className="ms-1 text-sm text-fg-muted">{copied ? t('share_copied') : ''}</span>
+      <span role="status" className="ms-1 text-sm text-fg-secondary">{copied ? t('share_copied') : ''}</span>
     </div>
   );
 }

@@ -67,7 +67,7 @@ export function NewsSection({ articles, locale, title }: { articles: NewsArticle
       </div>
 
       {tabs.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-6 py-12 text-center text-fg-muted">{t('empty_home')}</p>
+        <p className="rounded-lg border border-dashed border-border px-6 py-12 text-center text-fg-secondary">{t('empty_home')}</p>
       ) : (
         <NewsTabs
           label={t('tabs_label')}

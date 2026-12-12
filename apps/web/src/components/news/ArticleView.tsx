@@ -33,9 +33,9 @@ async function MatchCard({ matchId, locale }: { matchId: string; locale: string 
   const goals = (match.events ?? []).filter((e) => e.type === 'goal' || e.type === 'penalty_scored' || e.type === 'own_goal');
   return (
     <aside aria-labelledby="article-match" className="mt-12 border-t border-border pt-8">
-      <h2 id="article-match" className="font-condensed text-sm font-bold uppercase tracking-[0.14em] text-fg-muted">{t('related_match')}</h2>
+      <h2 id="article-match" className="font-condensed text-sm font-bold uppercase tracking-[0.14em] text-fg-secondary">{t('related_match')}</h2>
       <Link href={`/matches/${match.id}`} className="group mt-4 block rounded-lg bg-surface-secondary p-5 transition-colors hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wydad-red">
-        <p className="font-condensed text-sm font-bold uppercase tracking-wide text-fg-muted">
+        <p className="font-condensed text-sm font-bold uppercase tracking-wide text-fg-secondary">
           Botola Pro{match.matchday ? ` · ${tMatches('matchday')} ${match.matchday}` : ''}
         </p>
         <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3" dir="ltr">
@@ -47,7 +47,7 @@ async function MatchCard({ matchId, locale }: { matchId: string; locale: string 
               </div>
             ) : (
               <span key={i} className="font-condensed text-4xl font-extrabold tabular-nums text-fg">
-                {match.score_home ?? '-'}<span className="mx-1.5 text-fg-muted">-</span>{match.score_away ?? '-'}
+                {match.score_home ?? '-'}<span className="mx-1.5 text-fg-secondary">-</span>{match.score_away ?? '-'}
               </span>
             ),
           )}
@@ -57,12 +57,12 @@ async function MatchCard({ matchId, locale }: { matchId: string; locale: string 
             {goals.map((g) => (
               <li key={g.id} className="flex justify-between gap-3">
                 <span>{g.player_name}{g.type === 'penalty_scored' ? ` (${t('penalty')})` : ''}</span>
-                <span className="tabular-nums text-fg-muted">{g.minute}&apos;</span>
+                <span className="tabular-nums text-fg-secondary">{g.minute}&apos;</span>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-4 text-xs text-fg-muted"><LocalKickoff iso={match.kickoff} locale={locale} kind="long" /></p>
+        <p className="mt-4 text-xs text-fg-secondary"><LocalKickoff iso={match.kickoff} locale={locale} kind="long" /></p>
         <span className="mt-3 flex items-center justify-between font-condensed text-lg font-bold uppercase text-fg group-hover:text-wydad-red">
           {t('match_centre')}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="rtl:rotate-180" aria-hidden>
@@ -128,7 +128,7 @@ export async function ArticleView({ article, locale, extras = {} }: { article: N
       {(article.cover_caption || article.cover_credit) && (
         <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-sm leading-snug">
           {article.cover_caption && <span className="text-fg-secondary">{article.cover_caption}</span>}
-          {article.cover_credit && <span className="text-xs uppercase tracking-wide text-fg-muted">{t('photo_credit', { credit: article.cover_credit })}</span>}
+          {article.cover_credit && <span className="text-xs uppercase tracking-wide text-fg-secondary">{t('photo_credit', { credit: article.cover_credit })}</span>}
         </figcaption>
       )}
     </figure>
@@ -152,15 +152,15 @@ export async function ArticleView({ article, locale, extras = {} }: { article: N
         {standfirst && <p className="mt-5 text-xl leading-snug text-fg-secondary [overflow-wrap:anywhere] sm:text-[1.4rem]">{standfirst}</p>}
         <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-4 text-sm text-fg-secondary">
           <span className="font-semibold text-fg">{t('by', { name: article.author || t('byline_default') })}</span>
-          <span aria-hidden className="text-fg-muted">·</span>
+          <span aria-hidden className="text-fg-secondary">·</span>
           <time dateTime={article.published_at}>{t('published_on', { date: longDate(article.published_at, locale) })}</time>
           {edited && (
             <>
-              <span aria-hidden className="text-fg-muted">·</span>
+              <span aria-hidden className="text-fg-secondary">·</span>
               <time dateTime={edited}>{t('updated_on', { date: longDate(edited, locale) })}</time>
             </>
           )}
-          <span aria-hidden className="text-fg-muted">·</span>
+          <span aria-hidden className="text-fg-secondary">·</span>
           <span>{t('reading_time', { minutes: article.read_time_minutes })}</span>
         </div>
       </header>
@@ -199,7 +199,7 @@ export async function ArticleView({ article, locale, extras = {} }: { article: N
               const { href, external } = storyHref(story);
               const inner = (
                 <>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
                     {rel === 'prev' && <span aria-hidden className="me-1 inline-block rtl:rotate-180">{arrow}</span>}
                     {label}
                     {rel === 'next' && <span aria-hidden className="ms-1 inline-block rtl:rotate-180">{arrow}</span>}
