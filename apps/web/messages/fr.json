@@ -428,7 +428,13 @@
     "follow_us": "Suivez-nous",
     "sponsors": "Partenaires Officiels",
     "rights": "Tous droits réservés",
-    "services": "Services"
+    "services": "Services",
+    "legal_title": "Informations",
+    "legal_notice": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "cookies": "Politique de cookies",
+    "social_label": "{network} du Wydad (nouvel onglet)",
+    "partner_alt": "Partenaire officiel : {name}"
   },
   "tv": {
     "title": "Wydad TV",
@@ -914,5 +920,179 @@
     "home_label": "Le Musée du Wydad",
     "home_title": "Un héritage écrit dans la gloire.",
     "home_cta": "Entrer au musée"
+  },
+  "legal": {
+    "template_badge": "Modèle à compléter",
+    "template_notice": "Ce texte est un modèle de travail, rédigé à partir du fonctionnement réel du site. Il doit être complété et validé par le club et son conseil juridique avant toute mise en ligne publique : ce n’est pas une version juridique définitive. Les passages entre crochets restent à compléter.",
+    "updated": "Dernière mise à jour : [À COMPLÉTER PAR LE CLUB : date]",
+    "see_also": "Voir aussi",
+    "legal_notice": {
+      "title": "Mentions légales",
+      "intro": "Informations sur l’éditeur et l’hébergeur du site officiel du Wydad Athletic Club.",
+      "sections": [
+        {
+          "h": "Éditeur du site",
+          "list": [
+            "Raison sociale et forme juridique : [À COMPLÉTER PAR LE CLUB : raison sociale, forme juridique (association sportive, société sportive…)]",
+            "Siège : [À COMPLÉTER PAR LE CLUB : adresse complète]",
+            "Immatriculation : [À COMPLÉTER PAR LE CLUB : numéro RC / ICE / identifiant fiscal, selon la forme juridique]",
+            "Contact : [À COMPLÉTER PAR LE CLUB : adresse e-mail et téléphone de contact]"
+          ]
+        },
+        {
+          "h": "Directeur de la publication",
+          "p": [
+            "[À COMPLÉTER PAR LE CLUB : nom et fonction du directeur de la publication]"
+          ]
+        },
+        {
+          "h": "Hébergement",
+          "p": [
+            "Le site est hébergé par Vercel Inc. [À COMPLÉTER PAR LE CLUB : adresse de l’hébergeur, telle qu’indiquée dans le contrat du club]. Les données du site (contenus, inscriptions à la newsletter, comptes de l’équipe éditoriale) sont stockées chez Supabase [À COMPLÉTER PAR LE CLUB : société, adresse et région d’hébergement du projet Supabase]."
+          ]
+        },
+        {
+          "h": "Propriété intellectuelle",
+          "p": [
+            "Le nom, le logo et les emblèmes du Wydad Athletic Club, ainsi que les textes, photos et vidéos publiés sur ce site, sont protégés. [À COMPLÉTER PAR LE CLUB : titulaire des droits et conditions de réutilisation]",
+            "Les logos des partenaires et des autres clubs appartiennent à leurs titulaires respectifs. [À COMPLÉTER PAR LE CLUB : crédits photo et sources à mentionner]"
+          ]
+        },
+        {
+          "h": "Liens vers d’autres sites",
+          "p": [
+            "Le site renvoie vers des services externes, notamment la billetterie officielle (wydad.ticketing.ma), la boutique en ligne (wacofficialbrand.com) et les réseaux sociaux du club. Ces sites ont leurs propres conditions et politiques de confidentialité."
+          ]
+        },
+        {
+          "h": "Contact",
+          "p": [
+            "Pour toute question sur le site : [À COMPLÉTER PAR LE CLUB : adresse e-mail ou formulaire de contact]"
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "intro": "Ce que le site collecte, pourquoi, avec qui ces données sont partagées et comment exercer vos droits. Cette page décrit le fonctionnement actuel du site.",
+      "sections": [
+        {
+          "h": "Responsable du traitement",
+          "list": [
+            "Responsable : [À COMPLÉTER PAR LE CLUB : raison sociale et adresse du club]",
+            "Contact pour les données personnelles : [À COMPLÉTER PAR LE CLUB : adresse e-mail dédiée, référent ou délégué à la protection des données]",
+            "Déclaration ou autorisation auprès de la CNDP (loi 09-08) : [À COMPLÉTER PAR LE CLUB : numéro et date]"
+          ]
+        },
+        {
+          "h": "Newsletter",
+          "p": [
+            "Quand vous vous inscrivez à la newsletter, le site enregistre : votre adresse e-mail, les thèmes choisis, la langue, la page d’où vous vous êtes inscrit, la date et le texte exact du consentement donné, les dates de confirmation et de désinscription, le navigateur utilisé (identifiant technique tronqué à 300 caractères) et une empreinte chiffrée (hachage) de votre adresse IP, jamais l’adresse elle-même.",
+            "L’inscription n’est active qu’après confirmation par un lien envoyé par e-mail (double confirmation). Chaque e-mail contient un lien de désinscription. Pour limiter les abus, le site conserve aussi un journal des inscriptions qui ne contient que des empreintes chiffrées de l’adresse IP et de l’adresse e-mail.",
+            "Finalité : vous envoyer les actualités choisies. Base : votre consentement, que vous pouvez retirer à tout moment. Durée de conservation : [À COMPLÉTER PAR LE CLUB : durée, par exemple jusqu’à la désinscription puis X mois]"
+          ]
+        },
+        {
+          "h": "Espace d’administration",
+          "p": [
+            "Réservé à l’équipe du club qui publie le contenu. Le site enregistre l’adresse e-mail, le nom affiché, le rôle et les droits de publication de chaque membre ; le mot de passe est géré par le service d’authentification de Supabase et n’est jamais visible par le club. Une session de connexion est conservée dans des cookies (voir la politique de cookies). Durée de conservation : [À COMPLÉTER PAR LE CLUB : durée après le départ d’un membre]"
+          ]
+        },
+        {
+          "h": "Quiz",
+          "p": [
+            "Vos réponses et votre score au quiz restent dans votre navigateur (stockage local). Ils ne sont jamais envoyés au club."
+          ]
+        },
+        {
+          "h": "Ce que le site ne collecte pas",
+          "p": [
+            "Le site ne propose ni compte supporter, ni commande, ni paiement. L’achat de billets se fait sur la billetterie officielle (wydad.ticketing.ma) et l’achat de produits sur la boutique en ligne (wacofficialbrand.com), chacune avec sa propre politique de confidentialité. La recherche du site n’enregistre pas vos requêtes."
+          ]
+        },
+        {
+          "h": "Mesure d’audience",
+          "p": [
+            "Le site utilise Vercel Web Analytics pour compter les pages vues : page consultée, site d’origine, pays, type d’appareil, système et navigateur. Cet outil ne dépose aucun cookie et n’enregistre pas d’identifiant permettant de suivre un visiteur d’un jour à l’autre. [À COMPLÉTER PAR LE CLUB : base légale retenue et, le cas échéant, recueil du consentement]"
+          ]
+        },
+        {
+          "h": "Journaux techniques",
+          "p": [
+            "Comme tout site web, l’hébergeur (Vercel) traite l’adresse IP, le navigateur et la page demandée pour afficher le site et le protéger. Durée de conservation : [À COMPLÉTER PAR LE CLUB : selon le contrat d’hébergement]"
+          ]
+        },
+        {
+          "h": "Prestataires et services tiers",
+          "list": [
+            "Vercel : hébergement du site et mesure d’audience.",
+            "Supabase : base de données, authentification de l’équipe éditoriale et stockage des images publiées.",
+            "Resend : envoi des e-mails de la newsletter (confirmation et envois).",
+            "Google Fonts : les polices du site sont chargées depuis les serveurs de Google, qui reçoivent l’adresse IP du visiteur.",
+            "YouTube : les vidéos sont intégrées en mode « confidentialité renforcée » (youtube-nocookie.com). Sur la page d’une vidéo Wydad TV, le lecteur se charge dès l’ouverture de la page ; le résumé d’un match ne se charge qu’au clic. Les miniatures des vidéos viennent des serveurs de YouTube.",
+            "Images : certaines images (photos publiées, logos des clubs, miniatures) sont chargées directement depuis leur source (stockage Supabase, fournisseurs de données sportives, YouTube). Les images d’Instagram et de Facebook passent par le serveur du site : Meta ne reçoit pas l’adresse IP du visiteur.",
+            "Données sportives (TheStatsAPI, Goal API) et flux des réseaux sociaux : interrogés par le serveur du site, sans transmettre de données des visiteurs."
+          ]
+        },
+        {
+          "h": "Transferts hors du Maroc",
+          "p": [
+            "Ces prestataires peuvent héberger des données hors du Maroc. [À COMPLÉTER PAR LE CLUB : pays concernés, garanties retenues et autorisation de transfert de la CNDP le cas échéant]"
+          ]
+        },
+        {
+          "h": "Vos droits",
+          "p": [
+            "Conformément à la loi 09-08, vous pouvez demander l’accès à vos données, leur rectification ou leur suppression, et vous opposer à leur traitement pour un motif légitime. Les visiteurs de l’Union européenne disposent aussi des droits prévus par le RGPD. Pour exercer ces droits : [À COMPLÉTER PAR LE CLUB : adresse e-mail ou postale de contact]",
+            "Vous pouvez aussi saisir la Commission nationale de contrôle de la protection des données à caractère personnel (CNDP)."
+          ]
+        },
+        {
+          "h": "Sécurité",
+          "p": [
+            "Le site est servi en HTTPS. L’accès à l’administration est limité aux membres autorisés, avec des droits par rôle vérifiés par la base de données. Les liens de confirmation de la newsletter ne sont conservés que sous forme d’empreinte chiffrée."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Politique de cookies",
+      "intro": "Les cookies et le stockage local que le site utilise réellement. À ce jour, le site ne dépose aucun cookie publicitaire ni de mesure d’audience.",
+      "sections": [
+        {
+          "h": "Cookies nécessaires",
+          "list": [
+            "NEXT_LOCALE : mémorise la langue du site choisie (arabe, français ou anglais). Durée : 1 an.",
+            "sb-…-auth-token : session de connexion des membres de l’équipe éditoriale, uniquement dans l’espace d’administration. Supprimé à la déconnexion."
+          ]
+        },
+        {
+          "h": "Stockage local du navigateur",
+          "list": [
+            "wydad-quiz-v1 : votre progression au quiz. Reste dans votre navigateur.",
+            "wac-article-… : copie de secours d’un article en cours de rédaction, uniquement pour l’équipe éditoriale dans l’administration. Effacée à l’enregistrement."
+          ]
+        },
+        {
+          "h": "Mesure d’audience",
+          "p": [
+            "Vercel Web Analytics fonctionne sans cookie et sans identifiant stocké dans le navigateur (voir la politique de confidentialité)."
+          ]
+        },
+        {
+          "h": "Contenus de services tiers",
+          "p": [
+            "Les vidéos YouTube sont intégrées en mode « confidentialité renforcée » (youtube-nocookie.com). Lorsqu’une vidéo est chargée, YouTube peut enregistrer des informations dans votre navigateur. Les polices de Google Fonts ne déposent pas de cookie mais sont chargées depuis les serveurs de Google.",
+            "[À COMPLÉTER PAR LE CLUB : décision du club sur le recueil du consentement pour la mesure d’audience et les vidéos YouTube]"
+          ]
+        },
+        {
+          "h": "Gérer les cookies",
+          "p": [
+            "Vous pouvez supprimer les cookies et le stockage local depuis les réglages de votre navigateur. Sans le cookie de langue, le site s’affiche dans la langue par défaut ; sans le cookie de session, l’équipe éditoriale doit se reconnecter."
+          ]
+        }
+      ]
+    }
   }
 }

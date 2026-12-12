@@ -530,7 +530,7 @@ export const RESOURCES: ResourceDef[] = [
           { value: 'main', label: 'Menu latéral' },
           { value: 'bar', label: 'Barre du haut' },
           { value: 'footer_club', label: 'Pied de page – Club' },
-          { value: 'footer_services', label: 'Pied de page – Services' },
+          { value: 'footer_services', label: 'Pied de page – Services (masqué du site)' },
         ],
       },
       { name: 'parent_id', label: 'Sous-menu de', type: 'relation', relation: { table: 'navigation_items', labelColumn: 'label_key' }, half: true, help: 'Vide : au premier niveau.' },

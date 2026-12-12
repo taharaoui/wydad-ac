@@ -11,6 +11,12 @@ const nextConfig = {
   // Images load from their source (Goal API, YouTube, Supabase, Shopify, ticketing S3); Instagram and
   // Facebook ones through /api/media. See src/lib/image-loader.ts
   images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts' },
+  // Before the public launch every response (pages, API, images, files) asks not to be indexed.
+  // NEXT_PUBLIC_ALLOW_INDEXING=true at launch lifts it, with src/lib/indexing.ts
+  async headers() {
+    if (process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true') return [];
+    return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }];
+  },
   // The store's old placeholder (still the href of its CMS menu rows) leads to the store page
   async redirects() {
     return [

@@ -428,7 +428,13 @@
     "follow_us": "Follow us",
     "sponsors": "Official Partners",
     "rights": "All rights reserved",
-    "services": "Services"
+    "services": "Services",
+    "legal_title": "Information",
+    "legal_notice": "Legal notice",
+    "privacy": "Privacy policy",
+    "cookies": "Cookie policy",
+    "social_label": "Wydad on {network} (opens in a new tab)",
+    "partner_alt": "Official partner: {name}"
   },
   "tv": {
     "title": "Wydad TV",
@@ -914,5 +920,179 @@
     "home_label": "The Wydad Museum",
     "home_title": "A legacy written in glory.",
     "home_cta": "Enter the museum"
+  },
+  "legal": {
+    "template_badge": "Template to complete",
+    "template_notice": "This text is a working template, written from how the site actually works. The club and its legal counsel must complete and approve it before any public launch: it is not a final legal version. Passages in square brackets are still to be completed.",
+    "updated": "Last updated: [TO BE COMPLETED BY THE CLUB: date]",
+    "see_also": "See also",
+    "legal_notice": {
+      "title": "Legal notice",
+      "intro": "Information about the publisher and host of the official Wydad Athletic Club website.",
+      "sections": [
+        {
+          "h": "Publisher",
+          "list": [
+            "Company name and legal form: [TO BE COMPLETED BY THE CLUB: name, legal form (sports association, sports company…)]",
+            "Registered office: [TO BE COMPLETED BY THE CLUB: full address]",
+            "Registration: [TO BE COMPLETED BY THE CLUB: trade register / ICE / tax ID, depending on the legal form]",
+            "Contact: [TO BE COMPLETED BY THE CLUB: contact email and phone]"
+          ]
+        },
+        {
+          "h": "Publication director",
+          "p": [
+            "[TO BE COMPLETED BY THE CLUB: name and role of the publication director]"
+          ]
+        },
+        {
+          "h": "Hosting",
+          "p": [
+            "The site is hosted by Vercel Inc. [TO BE COMPLETED BY THE CLUB: host address, as stated in the club’s contract]. Site data (content, newsletter sign-ups, newsroom accounts) is stored with Supabase [TO BE COMPLETED BY THE CLUB: company, address and hosting region of the Supabase project]."
+          ]
+        },
+        {
+          "h": "Intellectual property",
+          "p": [
+            "The Wydad Athletic Club name, logo and emblems, and the texts, photos and videos published on this site, are protected. [TO BE COMPLETED BY THE CLUB: rights holder and conditions for reuse]",
+            "Partner and other club logos belong to their respective owners. [TO BE COMPLETED BY THE CLUB: photo credits and sources to mention]"
+          ]
+        },
+        {
+          "h": "Links to other sites",
+          "p": [
+            "The site links to external services, including the official ticketing platform (wydad.ticketing.ma), the online store (wacofficialbrand.com) and the club’s social networks. Those sites have their own terms and privacy policies."
+          ]
+        },
+        {
+          "h": "Contact",
+          "p": [
+            "For any question about the site: [TO BE COMPLETED BY THE CLUB: email address or contact form]"
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "What the site collects, why, who it is shared with and how to exercise your rights. This page describes how the site currently works.",
+      "sections": [
+        {
+          "h": "Data controller",
+          "list": [
+            "Controller: [TO BE COMPLETED BY THE CLUB: club name and address]",
+            "Contact for personal data: [TO BE COMPLETED BY THE CLUB: dedicated email address, privacy contact or data protection officer]",
+            "Declaration or authorisation with the CNDP (Moroccan law 09-08): [TO BE COMPLETED BY THE CLUB: number and date]"
+          ]
+        },
+        {
+          "h": "Newsletter",
+          "p": [
+            "When you sign up for the newsletter, the site records: your email address, the topics you chose, your language, the page you signed up from, the date and exact wording of the consent you gave, the confirmation and unsubscribe dates, the browser used (technical identifier cut to 300 characters) and an encrypted fingerprint (hash) of your IP address, never the address itself.",
+            "The sign-up only becomes active once you confirm it through a link sent by email (double opt-in). Every email contains an unsubscribe link. To limit abuse, the site also keeps a sign-up log holding only encrypted fingerprints of the IP address and email address.",
+            "Purpose: sending you the news you chose. Basis: your consent, which you can withdraw at any time. Retention: [TO BE COMPLETED BY THE CLUB: period, for example until unsubscribing then X months]"
+          ]
+        },
+        {
+          "h": "Admin area",
+          "p": [
+            "Reserved for the club staff who publish content. The site records each member’s email address, display name, role and publishing rights; the password is handled by Supabase’s authentication service and is never visible to the club. A sign-in session is kept in cookies (see the cookie policy). Retention: [TO BE COMPLETED BY THE CLUB: period after a member leaves]"
+          ]
+        },
+        {
+          "h": "Quiz",
+          "p": [
+            "Your quiz answers and score stay in your browser (local storage). They are never sent to the club."
+          ]
+        },
+        {
+          "h": "What the site does not collect",
+          "p": [
+            "The site offers no supporter account, orders or payments. Tickets are bought on the official ticketing platform (wydad.ticketing.ma) and merchandise on the online store (wacofficialbrand.com), each with its own privacy policy. The site search does not record your queries."
+          ]
+        },
+        {
+          "h": "Audience measurement",
+          "p": [
+            "The site uses Vercel Web Analytics to count page views: page visited, referring site, country, device type, operating system and browser. This tool sets no cookie and stores no identifier that could follow a visitor from one day to the next. [TO BE COMPLETED BY THE CLUB: legal basis chosen and, where applicable, consent collection]"
+          ]
+        },
+        {
+          "h": "Technical logs",
+          "p": [
+            "Like any website, the host (Vercel) processes the IP address, browser and requested page to serve and protect the site. Retention: [TO BE COMPLETED BY THE CLUB: according to the hosting contract]"
+          ]
+        },
+        {
+          "h": "Service providers and third-party services",
+          "list": [
+            "Vercel: site hosting and audience measurement.",
+            "Supabase: database, newsroom authentication and storage of published images.",
+            "Resend: sending newsletter emails (confirmation and mailings).",
+            "Google Fonts: the site’s fonts load from Google’s servers, which receive the visitor’s IP address.",
+            "YouTube: videos are embedded in privacy-enhanced mode (youtube-nocookie.com). On a Wydad TV video page the player loads when the page opens; a match’s highlights load only on click. Video thumbnails come from YouTube’s servers.",
+            "Images: some images (published photos, club crests, thumbnails) load directly from their source (Supabase storage, sports data providers, YouTube). Instagram and Facebook images go through the site’s server: Meta does not receive the visitor’s IP address.",
+            "Sports data (TheStatsAPI, Goal API) and social media feeds: queried by the site’s server, without passing on any visitor data."
+          ]
+        },
+        {
+          "h": "Transfers outside Morocco",
+          "p": [
+            "These providers may store data outside Morocco. [TO BE COMPLETED BY THE CLUB: countries concerned, safeguards and CNDP transfer authorisation where applicable]"
+          ]
+        },
+        {
+          "h": "Your rights",
+          "p": [
+            "Under Moroccan law 09-08 you can ask to access, correct or delete your data, and object to its processing on legitimate grounds. Visitors from the European Union also have the rights provided by the GDPR. To exercise these rights: [TO BE COMPLETED BY THE CLUB: contact email or postal address]",
+            "You can also contact the CNDP, Morocco’s personal data protection authority."
+          ]
+        },
+        {
+          "h": "Security",
+          "p": [
+            "The site is served over HTTPS. Access to the admin is limited to authorised members, with role-based rights checked by the database. Newsletter confirmation links are only stored as an encrypted fingerprint."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "intro": "The cookies and local storage the site actually uses. At present the site sets no advertising or audience-measurement cookie.",
+      "sections": [
+        {
+          "h": "Necessary cookies",
+          "list": [
+            "NEXT_LOCALE: remembers the site language you chose (Arabic, French or English). Duration: 1 year.",
+            "sb-…-auth-token: sign-in session of newsroom members, only in the admin area. Deleted on sign-out."
+          ]
+        },
+        {
+          "h": "Browser local storage",
+          "list": [
+            "wydad-quiz-v1: your quiz progress. Stays in your browser.",
+            "wac-article-…: backup copy of an article being written, only for the newsroom in the admin. Cleared on save."
+          ]
+        },
+        {
+          "h": "Audience measurement",
+          "p": [
+            "Vercel Web Analytics works without cookies and without any identifier stored in the browser (see the privacy policy)."
+          ]
+        },
+        {
+          "h": "Content from third-party services",
+          "p": [
+            "YouTube videos are embedded in privacy-enhanced mode (youtube-nocookie.com). When a video loads, YouTube may store information in your browser. Google Fonts sets no cookie but loads from Google’s servers.",
+            "[TO BE COMPLETED BY THE CLUB: club decision on collecting consent for audience measurement and YouTube videos]"
+          ]
+        },
+        {
+          "h": "Managing cookies",
+          "p": [
+            "You can delete cookies and local storage in your browser settings. Without the language cookie the site shows in its default language; without the session cookie, newsroom members must sign in again."
+          ]
+        }
+      ]
+    }
   }
 }

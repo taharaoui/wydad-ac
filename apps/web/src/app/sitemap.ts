@@ -3,6 +3,7 @@ import { defaultLocale, locales } from '@/i18n/config';
 import { SITE_URL } from '@/lib/links';
 import { getLatestNews } from '@/services/news';
 import { getVideos } from '@/lib/videos';
+import { ALLOW_INDEXING } from '@/lib/indexing';
 
 export const revalidate = 3600;
 
@@ -49,6 +50,8 @@ const entry = (path: string, lastModified?: string): MetadataRoute.Sitemap[numbe
 });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Nothing listed before the public launch (lib/indexing.ts)
+  if (!ALLOW_INDEXING) return [];
   const [news, videos] = await Promise.all([getLatestNews(200).catch(() => []), getVideos().catch(() => [])]);
   return [
     ...PAGES.map((path) => entry(path)),
