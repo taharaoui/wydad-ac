@@ -27,6 +27,10 @@ interface PreviewContent {
   category_name: Record<string, string> | null;
   category_slug: string | null;
   published_at: string;
+  cover_caption?: string | null;
+  cover_credit?: string | null;
+  video_url?: string | null;
+  video_duration?: number | null;
 }
 
 /**
@@ -63,6 +67,10 @@ export default async function ArticlePreview({ params }: { params: Promise<{ loc
     author: c.author ?? undefined,
     language: c.language,
     featured: c.featured,
+    cover_caption: c.cover_caption ?? undefined,
+    cover_credit: c.cover_credit ?? undefined,
+    video_url: c.video_url ?? undefined,
+    video_duration: c.video_duration ?? undefined,
   };
   return (
     <div data-preview-hash={preview.content_hash}>

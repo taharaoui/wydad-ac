@@ -7,6 +7,7 @@ import { blocking, checkArticle, stats, type ArticleDraft, type Check } from './
 import { CHECKLIST, DEVICES, isLang, SLUG_PATTERN, type Lang } from './spec';
 import { contentHash } from './hash';
 import { plain, sanitizeArticleHtml } from './sanitize';
+import { videoEmbedUrl } from '@/lib/video-embed';
 import type { DeviceResult, LayoutIssue } from './responsive';
 
 export type Intent = 'autosave' | 'draft' | 'review' | 'publish';
@@ -64,6 +65,12 @@ function normalize(input: ArticleDraft): ArticleDraft {
     seoTitle: plain(String(input.seoTitle ?? '')).slice(0, 200),
     seoDescription: plain(String(input.seoDescription ?? '')).slice(0, 400),
     matchId: String(input.matchId ?? '').trim(),
+    coverCaption: plain(String(input.coverCaption ?? '')).replace(/\s+/g, ' ').slice(0, 300),
+    coverCredit: plain(String(input.coverCredit ?? '')).replace(/\s+/g, ' ').slice(0, 120),
+    videoUrl: videoEmbedUrl(String(input.videoUrl ?? '').trim()) ? String(input.videoUrl).trim() : '',
+    videoDuration: num(input.videoDuration),
+    ogImageUrl: url(input.ogImageUrl),
+    translationOf: String(input.translationOf ?? '').trim().toLowerCase(),
   };
 }
 
@@ -89,6 +96,11 @@ function toRow(d: ArticleDraft, lang: Lang, sport: string | null) {
     author: d.author || null,
     featured: d.featured,
     match_id: d.matchId || null,
+    cover_caption: d.coverCaption || null,
+    cover_credit: d.coverCredit || null,
+    video_url: d.videoUrl || null,
+    video_duration: d.videoUrl ? d.videoDuration : null,
+    og_image_url: d.ogImageUrl || null,
     read_time_minutes: stats(d.bodyHtml).readMinutes,
     seo_title: d.seoTitle ? { [lang]: d.seoTitle } : null,
     seo_description: d.seoDescription ? { [lang]: d.seoDescription } : null,
@@ -151,6 +163,16 @@ export async function saveArticle(input: ArticleDraft, intent: Intent, extras: {
     row.status = 'published';
     row.published_at = d.publishedAt || new Date().toISOString();
     row.responsive_report = { hash, ok: true, checked_at: report.checked_at, devices: report.devices, checklist: [...ticked], checked_by: member.userId };
+  }
+
+  // Link to the same story in another language: both versions share one translation group
+  if (d.translationOf) {
+    const { data: other } = await supabase.from('news_articles').select('id, language, translation_group_id').eq('slug', d.translationOf).maybeSingle();
+    if (!other || other.id === d.id) return { ok: false, message: `Aucun autre article à l’adresse « ${d.translationOf} ».`, checks };
+    if (other.language === lang) return { ok: false, message: 'L’autre version doit être dans une autre langue.', checks };
+    const group = other.translation_group_id ?? other.id;
+    row.translation_group_id = group;
+    if (!other.translation_group_id) await supabase.from('news_articles').update({ translation_group_id: group }).eq('id', other.id);
   }
 
   const query = existing
@@ -218,6 +240,16 @@ export async function unpublishArticle(id: string): Promise<SaveResult> {
   return { ok: true, id, status: data.status, updatedAt: data.updated_at, message: 'Article retiré du site : il redevient un brouillon.' };
 }
 
+/** Puts an article in the "À la une" slot of its tab (the most recent pin wins), or takes it out */
+export async function setPinned(id: string, pinned: boolean): Promise<SaveResult> {
+  const { supabase, member } = await requireStaffAction();
+  if (!member.canPublish) return { ok: false, message: 'Seules les personnes autorisées à publier peuvent changer la une.' };
+  const { data, error } = await supabase.from('news_articles').update({ featured: pinned }).eq('id', id).select('slug, status, updated_at').single();
+  if (error) return { ok: false, message: explain(error) };
+  refreshSite(data.slug);
+  return { ok: true, id, status: data.status, updatedAt: data.updated_at, message: pinned ? 'Article mis à la une.' : 'Article retiré de la une.' };
+}
+
 export async function deleteArticle(id: string): Promise<{ ok: boolean; message: string }> {
   const { supabase } = await requireStaffAction();
   const { data, error } = await supabase.from('news_articles').delete().eq('id', id).select('slug, status');
@@ -253,6 +285,11 @@ export async function duplicateArticle(id: string): Promise<{ ok: boolean; id?: 
     cover_orientation: src.cover_orientation,
     author: src.author,
     match_id: src.match_id,
+    cover_caption: src.cover_caption,
+    cover_credit: src.cover_credit,
+    video_url: src.video_url,
+    video_duration: src.video_duration,
+    og_image_url: src.og_image_url,
     read_time_minutes: src.read_time_minutes,
     seo_title: src.seo_title,
     seo_description: src.seo_description,

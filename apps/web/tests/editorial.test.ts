@@ -21,7 +21,7 @@ const good: ArticleDraft = {
   featured: false,
   seoTitle: '',
   seoDescription: '',
-  matchId: '',
+  matchId: '', coverCaption: '', coverCredit: '', videoUrl: '', videoDuration: null, ogImageUrl: '', translationOf: '',
 };
 const ids = (d: ArticleDraft) => blocking(checkArticle(d)).map((c) => c.id);
 

@@ -7,6 +7,8 @@ import { checkArticle, stats, type ArticleDraft, type Check, type Field } from '
 import { CHECKLIST, COVER, COVER_MOBILE, LANGUAGES, LIMITS, MAX_IMAGE_BYTES, dirOf, slugify, type Lang } from '@/lib/editorial/spec';
 import { createPreview, deleteArticle, recordPreviewReport, saveArticle, unpublishArticle, type Intent } from '@/lib/editorial/actions';
 import type { DeviceResult } from '@/lib/editorial/responsive';
+import { ImageInput } from '../ImageInput';
+import type { PinSlot } from '@/lib/editorial/data';
 import { RichTextEditor } from './RichTextEditor';
 import { CoverCropper } from './CoverCropper';
 import { PreviewPanel } from './PreviewPanel';
@@ -28,6 +30,21 @@ interface Props {
   canPublish: boolean;
   /** An editor opening an article that is online without publishing rights: read only */
   readOnly?: boolean;
+  /** Who holds "À la une" in each homepage tab now */
+  pins?: PinSlot[];
+  /** Other language versions already linked to this article */
+  versions?: { slug: string; language: string | null }[];
+}
+
+const TAB_NAMES: Record<PinSlot['tab'], string> = { all: 'Tout', football: 'Football', basket: 'Basket', club: 'Club' };
+
+/** "3:05" ↔ 185 seconds */
+const toClock = (s: number | null) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '');
+function fromClock(v: string): number | null {
+  const m = v.trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$|^(\d+)$/);
+  if (!m) return v.trim() ? -1 : null;
+  if (m[4]) return Number(m[4]) * 60;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }
 
 const inputCls =
@@ -102,7 +119,7 @@ const toLocalInput = (iso: string) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-export function ArticleEditor({ initial, status: initialStatus, updatedAt: initialUpdated, categories, canPublish, readOnly }: Props) {
+export function ArticleEditor({ initial, status: initialStatus, updatedAt: initialUpdated, categories, canPublish, readOnly, pins = [], versions = [] }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [d, setD] = useState<ArticleDraft>(initial);
@@ -117,7 +134,8 @@ export function ArticleEditor({ initial, status: initialStatus, updatedAt: initi
   const [previewOpen, setPreviewOpen] = useState(false);
   const [backup, setBackup] = useState<{ d: ArticleDraft; at: string } | null>(null);
   const [showGuide, setShowGuide] = useState(false);
-  const [advanced, setAdvanced] = useState(!!(initial.seoTitle || initial.seoDescription || initial.matchId));
+  const [advanced, setAdvanced] = useState(!!(initial.seoTitle || initial.seoDescription || initial.matchId || initial.ogImageUrl || versions.length));
+  const [clock, setClock] = useState(toClock(initial.videoDuration));
   const lastSaved = useRef(JSON.stringify(initial));
 
   const lang = (d.language || 'fr') as Lang;
@@ -488,6 +506,22 @@ export function ArticleEditor({ initial, status: initialStatus, updatedAt: initi
               <Messages checks={checks} field="coverAlt" />
             </div>
 
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div>
+                <div className="flex items-baseline justify-between">
+                  <Label htmlFor="caption" help="Affichée sous la photo, sur la page de l’article. Facultative.">Légende</Label>
+                  <Counter value={d.coverCaption} max={300} />
+                </div>
+                <input id="caption" dir={dir} lang={lang} value={d.coverCaption} onChange={(e) => update({ coverCaption: e.target.value })} className={`${inputCls} border-border`} />
+                <Messages checks={checks} field="coverCaption" />
+              </div>
+              <div>
+                <Label htmlFor="credit" help="Auteur ou source de la photo, ex. « Service photo du club ». Facultatif.">Crédit photo</Label>
+                <input id="credit" dir={dir} lang={lang} value={d.coverCredit} onChange={(e) => update({ coverCredit: e.target.value })} maxLength={120} className={`${inputCls} border-border`} />
+                <Messages checks={checks} field="coverCredit" />
+              </div>
+            </div>
+
             <details className="rounded-xl border border-border px-4 py-3" open={!!d.coverMobileUrl}>
               <summary className="cursor-pointer text-sm font-semibold text-fg">Version mobile (facultative) · {COVER_MOBILE.label}</summary>
               <p className="mt-2 text-sm text-fg-secondary">Sur téléphone, une image verticale remplit mieux l’écran. Sans elle, l’image 16:9 est utilisée partout.</p>
@@ -507,6 +541,34 @@ export function ArticleEditor({ initial, status: initialStatus, updatedAt: initi
                     Ajouter une version mobile
                   </button>
                 )}
+              </div>
+            </details>
+
+            <details className="rounded-xl border border-border px-4 py-3" open={!!d.videoUrl}>
+              <summary className="cursor-pointer text-sm font-semibold text-fg">Vidéo (facultative) · YouTube ou Vimeo</summary>
+              <p className="mt-2 text-sm text-fg-secondary">La vidéo remplace la photo en tête de l’article ; la photo reste utilisée sur les cartes, qui affichent un bouton lecture et la durée.</p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+                <div>
+                  <Label htmlFor="video">Lien de la vidéo</Label>
+                  <input id="video" dir="ltr" value={d.videoUrl} onChange={(e) => update({ videoUrl: e.target.value.trim() })} placeholder="https://www.youtube.com/watch?v=…" className={`${inputCls} border-border`} />
+                  <Messages checks={checks} field="videoUrl" />
+                </div>
+                <div>
+                  <Label htmlFor="video-duration" help="Ex. 3:05. Facultative.">Durée</Label>
+                  <input
+                    id="video-duration"
+                    dir="ltr"
+                    inputMode="numeric"
+                    value={clock}
+                    onChange={(e) => {
+                      setClock(e.target.value);
+                      update({ videoDuration: fromClock(e.target.value) });
+                    }}
+                    placeholder="3:05"
+                    className={`${inputCls} border-border`}
+                  />
+                  <Messages checks={checks} field="videoDuration" />
+                </div>
               </div>
             </details>
           </Section>
@@ -542,15 +604,46 @@ export function ArticleEditor({ initial, status: initialStatus, updatedAt: initi
               <input type="checkbox" checked={d.featured} onChange={(e) => update({ featured: e.target.checked })} className="mt-1 h-5 w-5 accent-wydad-logo" />
               <span>
                 <span className="block font-semibold text-fg">À la une</span>
-                <span className="text-sm text-fg-secondary">L’article passe en tête du grand bandeau de la page d’accueil. À réserver aux informations majeures.</span>
+                <span className="text-sm text-fg-secondary">L’article passe en tête des actualités de la page d’accueil (onglet « Tout » et onglet de son équipe) et en tête de la liste des actualités. Le plus récemment épinglé l’emporte. À réserver aux informations majeures.</span>
+                {pins.length > 0 && (
+                  <span className="mt-2 block text-sm text-fg-secondary">
+                    Actuellement à la une :
+                    <span className="mt-1 block space-y-0.5">
+                      {pins.map((p) => (
+                        <span key={p.tab} className="block">
+                          <span className="font-semibold text-fg">{TAB_NAMES[p.tab]}</span> · {p.id === d.id ? 'cet article' : p.title}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                )}
               </span>
             </label>
           </Section>
 
           {/* Advanced */}
           <details open={advanced} onToggle={(e) => setAdvanced((e.target as HTMLDetailsElement).open)} className="rounded-2xl border border-border bg-white px-5 py-4 shadow-sm sm:px-6">
-            <summary className="cursor-pointer font-semibold text-fg">Options avancées (Google, match lié)</summary>
+            <summary className="cursor-pointer font-semibold text-fg">Options avancées (Google, partage, traductions, match lié)</summary>
             <div className="mt-4 space-y-4">
+              <div>
+                <Label htmlFor="og-image" help="Image montrée quand l’article est partagé (WhatsApp, X, Facebook). Par défaut : l’image principale.">
+                  Image de partage
+                </Label>
+                <ImageInput id="og-image" bucket="news" value={d.ogImageUrl} onChange={(v) => update({ ogImageUrl: v ?? '' })} />
+                <Messages checks={checks} field="ogImageUrl" />
+              </div>
+              <div>
+                <Label htmlFor="translation" help="Pour relier les versions FR, AR et EN d’une même information : l’adresse (slug) de l’article dans une autre langue. Google proposera la bonne version à chaque lecteur.">
+                  Même article dans une autre langue
+                </Label>
+                <input id="translation" dir="ltr" value={d.translationOf} onChange={(e) => update({ translationOf: e.target.value.trim() })} placeholder="ex. wydad-raja-2-1" className={`${inputCls} border-border font-mono text-sm`} />
+                {versions.length > 0 && (
+                  <p className="mt-1 text-sm text-fg-secondary">
+                    Versions liées : {versions.map((v) => `${(v.language ?? '?').toUpperCase()} · ${v.slug}`).join(', ')}
+                  </p>
+                )}
+                <Messages checks={checks} field="translationOf" />
+              </div>
               <div>
                 <div className="flex items-baseline justify-between">
                   <Label htmlFor="seo-title" help="Titre affiché dans les résultats Google. Par défaut : le titre de l’article.">
