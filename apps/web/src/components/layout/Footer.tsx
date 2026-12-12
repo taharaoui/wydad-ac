@@ -51,7 +51,7 @@ const NETWORKS: Record<SocialNetwork, { name: string; icon: JSX.Element }> = {
   },
 };
 
-// Contrast on the crest red (#D9292F): white 4.9:1; titles are large text, white/80 is 3.6:1
+// Same deep red gradient as the newsletter band (NewsletterBand): white is 6.6:1 or more, white/80 4.8:1
 const colTitle = 'font-condensed text-xl font-bold uppercase tracking-wide text-white/80';
 const colLink = 'text-[17px] font-medium text-white transition-opacity hover:opacity-70';
 
@@ -87,7 +87,7 @@ export async function Footer() {
   );
 
   return (
-    <footer className="overflow-hidden bg-wydad-logo text-white [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white">
+    <footer className="overflow-hidden bg-[linear-gradient(135deg,#AE2126_0%,#A61F24_55%,#9C1D22_100%)] text-white [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white">
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
           {column(t('club_name'), nav.footerClub)}
@@ -103,7 +103,7 @@ export async function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t('social_label', { network: NETWORKS[network].name })}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-wydad-logo [&:focus-visible]:rounded-full"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-[#A61F24] [&:focus-visible]:rounded-full"
                 >
                   <span aria-hidden>{NETWORKS[network].icon}</span>
                 </a>
