@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { API_BASE, COMPETITION_ID } from '@/lib/stats-api';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,17 +9,16 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   const key = process.env.STATS_API_KEY;
-  const base = process.env.STATS_API_BASE_URL || 'https://api.thestatsapi.com/api';
   const result: Record<string, unknown> = {
     statsApiKeyConfigured: Boolean(key),
     statsApiKeyLength: key?.length ?? 0,
-    statsApiBaseUrl: base,
+    statsApiBaseUrl: API_BASE,
     vercelEnv: process.env.VERCEL_ENV ?? null,
   };
 
   if (key) {
     try {
-      const res = await fetch(`${base}/football/competitions/${process.env.BOTOLA_COMPETITION_ID || 'comp_30610'}`, {
+      const res = await fetch(`${API_BASE}/football/competitions/${COMPETITION_ID}`, {
         headers: { Authorization: `Bearer ${key}` },
         cache: 'no-store',
       });

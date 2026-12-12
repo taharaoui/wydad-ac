@@ -11,15 +11,9 @@
       ],
       "env": [
         "STATS_API_KEY",
-        "STATS_API_BASE_URL",
-        "WYDAD_TEAM_ID",
-        "WYDAD_ESPOIR_TEAM_ID",
-        "BOTOLA_COMPETITION_ID",
         "NEXT_PUBLIC_*",
         "CMS_SOURCE",
-        "SUPABASE_SERVICE_ROLE_KEY",
-        "FOOTBALL_DATA_PROVIDER",
-        "GOAL_API_KEY"
+        "SUPABASE_SERVICE_ROLE_KEY"
       ]
     },
     "dev": {

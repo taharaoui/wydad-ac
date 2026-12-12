@@ -7,11 +7,12 @@ import { clubCrestUrl, clubName, isWydad } from '@/lib/clubs';
  */
 
 const API_KEY = process.env.STATS_API_KEY;
-const API_BASE = process.env.STATS_API_BASE_URL || 'https://api.thestatsapi.com/api';
-const TEAM_ID = process.env.WYDAD_TEAM_ID || 'tm_805667';
+export const API_BASE = 'https://api.thestatsapi.com/api';
+const TEAM_ID = 'tm_805667';
 /** Wydad AC Espoir (U25 reserve team) */
-export const ESPOIR_TEAM_ID = process.env.WYDAD_ESPOIR_TEAM_ID || 'tm_83439338';
-const COMPETITION_ID = process.env.BOTOLA_COMPETITION_ID || 'comp_30610';
+export const ESPOIR_TEAM_ID = 'tm_83439338';
+/** Botola Pro */
+const COMPETITION_ID = 'comp_30610';
 
 export const IS_MOCK = !API_KEY;
 
@@ -341,6 +342,22 @@ export async function fetchMatch(matchId: string): Promise<MappedMatch | null> {
       { revalidate: 60 },
     );
     return mapMatch(res.data, await resolveCompetition(res.data));
+  } catch {
+    return null;
+  }
+}
+
+/** Referee of a match when TheStatsAPI publishes one (a name, or an object with a name), else null */
+export async function fetchMatchReferee(matchId: string): Promise<string | null> {
+  if (IS_MOCK) return null;
+  try {
+    const res = await apiFetch<{ data: { referee: string | { name?: string } | null } }>(
+      `/football/matches/${matchId}/referee`,
+      { revalidate: 3600 },
+    );
+    const ref = res.data?.referee;
+    const name = typeof ref === 'string' ? ref : ref?.name;
+    return name?.trim() || null;
   } catch {
     return null;
   }
