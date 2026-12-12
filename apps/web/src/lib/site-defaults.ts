@@ -23,6 +23,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   { network: 'instagram', url: 'https://www.instagram.com/wacofficiel/' },
   { network: 'x', url: 'https://x.com/WACofficiel' },
   { network: 'facebook', url: 'https://www.facebook.com/WACofficiel/' },
+  { network: 'tiktok', url: 'https://www.tiktok.com/@wacofficiel' },
 ];
 
 export const PARTNERS: Partner[] = [
