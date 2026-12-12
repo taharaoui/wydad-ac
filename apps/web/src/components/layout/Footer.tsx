@@ -5,6 +5,7 @@ import type { SocialNetwork } from '@/lib/site-defaults';
 import { getNavigation, getSiteSettings } from '@/lib/cms/site';
 import { SmartLink } from './header/SmartLink';
 import Image from 'next/image';
+import { LEGAL_PATHS, type LegalDoc } from '@/components/legal/LegalPage';
 
 /** Icons and names of the social networks the footer can link to (links come from site settings) */
 const NETWORKS: Record<SocialNetwork, { name: string; icon: JSX.Element }> = {
@@ -55,11 +56,7 @@ const colTitle = 'font-condensed text-xl font-bold uppercase tracking-wide text-
 const colLink = 'text-[17px] font-medium text-white transition-opacity hover:opacity-70';
 
 /** Legal pages (templates until the club completes them) */
-const LEGAL_LINKS = [
-  { key: 'legal_notice', href: '/mentions-legales' },
-  { key: 'privacy', href: '/confidentialite' },
-  { key: 'cookies', href: '/cookies' },
-] as const;
+const LEGAL_LINKS = (Object.keys(LEGAL_PATHS) as LegalDoc[]).map((key) => ({ key, href: LEGAL_PATHS[key] }));
 
 /**
  * psg.fr-style footer in Wydad red: club links, social networks, legal pages, crest, partners, then
