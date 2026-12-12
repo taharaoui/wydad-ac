@@ -50,10 +50,21 @@ const NETWORKS: Record<SocialNetwork, { name: string; icon: JSX.Element }> = {
   },
 };
 
-const colTitle = 'font-condensed text-xl font-bold uppercase tracking-wide text-white/70';
+// Contrast on the crest red (#D9292F): white 4.9:1; titles are large text, white/80 is 3.6:1
+const colTitle = 'font-condensed text-xl font-bold uppercase tracking-wide text-white/80';
 const colLink = 'text-[17px] font-medium text-white transition-opacity hover:opacity-70';
 
-/** psg.fr-style footer in Wydad red: link columns, crest, partners, then a full-width DIMA WYDAD wordmark. */
+/** Legal pages (templates until the club completes them) */
+const LEGAL_LINKS = [
+  { key: 'legal_notice', href: '/mentions-legales' },
+  { key: 'privacy', href: '/confidentialite' },
+  { key: 'cookies', href: '/cookies' },
+] as const;
+
+/**
+ * psg.fr-style footer in Wydad red: club links, social networks, legal pages, crest, partners, then
+ * a full-width DIMA WYDAD wordmark. Focus rings are white: the site's red outline vanishes on red.
+ */
 export async function Footer() {
   const locale = await getLocale();
   const [t, tH, settings, nav] = await Promise.all([
@@ -79,45 +90,57 @@ export async function Footer() {
   );
 
   return (
-    <footer className="overflow-hidden bg-wydad-logo text-white">
+    <footer className="overflow-hidden bg-wydad-logo text-white [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white">
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
           {column(t('club_name'), nav.footerClub)}
-          {column(t('services'), nav.footerServices)}
 
           <div>
             <h2 className={colTitle}>{t('follow_us')}</h2>
             <p className="mt-6 max-w-xs text-[17px] leading-snug">{t('description')}</p>
-            <div className="mt-6 flex gap-2.5">
+            <div className="mt-6 flex flex-wrap gap-2.5">
               {settings.socialLinks.filter((l) => NETWORKS[l.network]).map(({ network, url }) => (
                 <a
                   key={network}
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={NETWORKS[network].name}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-wydad-logo"
+                  aria-label={t('social_label', { network: NETWORKS[network].name })}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-wydad-logo [&:focus-visible]:rounded-full"
                 >
-                  {NETWORKS[network].icon}
+                  <span aria-hidden>{NETWORKS[network].icon}</span>
                 </a>
               ))}
             </div>
           </div>
 
-          <Link href="/" aria-label={tH('home_label')} className="hidden lg:block">
-            <Image src="/images/wydad-crest-white.svg" alt="" width={150} height={190} className="h-44 w-auto" />
+          <nav aria-label={t('legal_title')}>
+            <h2 className={colTitle}>{t('legal_title')}</h2>
+            <ul className="mt-6 space-y-3">
+              {LEGAL_LINKS.map((l) => (
+                <li key={l.key}>
+                  <Link href={l.href} className={colLink}>
+                    {t(l.key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <Link href="/" className="hidden lg:block">
+            <Image src="/images/wydad-crest-white.svg" alt={tH('home_label')} width={150} height={190} className="h-44 w-auto" />
           </Link>
         </div>
 
         {/* Partners */}
         <div className="mt-16 border-t border-white/20 pt-8">
-          <h2 className="text-center font-condensed text-sm font-bold uppercase tracking-[0.16em] text-white/70">{t('sponsors')}</h2>
+          <h2 className="text-center font-condensed text-sm font-bold uppercase tracking-[0.16em] text-white">{t('sponsors')}</h2>
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
             {settings.partners.map((p) => {
               const logo = (
                 // Partner logos have various ratios: fixed height, natural width
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.logo_url} alt={p.name} className="h-9 w-auto brightness-0 invert opacity-80 transition-opacity hover:opacity-100" />
+                <img src={p.logo_url} alt={t('partner_alt', { name: p.name })} className="h-9 w-auto brightness-0 invert opacity-80 transition-opacity hover:opacity-100" />
               );
               return (
                 <li key={p.name}>
@@ -144,7 +167,7 @@ export async function Footer() {
           <span className="font-semibold">Dima</span> Wydad
         </p>
 
-        <p className="border-t border-white/20 py-6 text-center text-xs text-white/70">
+        <p className="border-t border-white/20 py-6 text-center text-xs text-white">
           © {new Date().getFullYear()} {t('club_name')}. {t('rights')}
         </p>
       </div>

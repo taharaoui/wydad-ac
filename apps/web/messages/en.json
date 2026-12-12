@@ -428,7 +428,13 @@
     "follow_us": "Follow us",
     "sponsors": "Official Partners",
     "rights": "All rights reserved",
-    "services": "Services"
+    "services": "Services",
+    "legal_title": "Information",
+    "legal_notice": "Legal notice",
+    "privacy": "Privacy policy",
+    "cookies": "Cookie policy",
+    "social_label": "Wydad on {network} (opens in a new tab)",
+    "partner_alt": "Official partner: {name}"
   },
   "tv": {
     "title": "Wydad TV",

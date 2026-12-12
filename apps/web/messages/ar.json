@@ -428,7 +428,13 @@
     "follow_us": "تابعنا",
     "sponsors": "الشركاء الرسميون",
     "rights": "جميع الحقوق محفوظة",
-    "services": "الخدمات"
+    "services": "الخدمات",
+    "legal_title": "معلومات",
+    "legal_notice": "الإشعار القانوني",
+    "privacy": "سياسة الخصوصية",
+    "cookies": "سياسة ملفات تعريف الارتباط",
+    "social_label": "الوداد على {network} (علامة تبويب جديدة)",
+    "partner_alt": "الشريك الرسمي: {name}"
   },
   "tv": {
     "title": "وداد TV",
