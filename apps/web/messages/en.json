@@ -331,7 +331,8 @@
     "next_story": "Next story",
     "related_match": "The match",
     "video_title": "Video: {title}",
-    "pinned": "Top story"
+    "pinned": "Top story",
+    "page_short": "Page {page}"
   },
   "team": {
     "squad": "First Team Squad",

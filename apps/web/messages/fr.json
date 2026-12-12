@@ -331,7 +331,8 @@
     "next_story": "Article suivant",
     "related_match": "Le match",
     "video_title": "Vidéo : {title}",
-    "pinned": "À la une"
+    "pinned": "À la une",
+    "page_short": "Page {page}"
   },
   "team": {
     "squad": "Effectif",

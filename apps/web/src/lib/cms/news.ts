@@ -3,6 +3,7 @@ import type { NewsArticle, NewsTab, NewsTabKey } from '@/types';
 import type { Tables } from '@/types/database';
 import { mockNews } from '@/lib/mock-data';
 import { cmsRead, unwrap } from './read';
+import { leadOf, storiesOf } from '@/lib/news-layout';
 import { full, pick, toLang } from './l10n';
 
 type Client = Parameters<Parameters<typeof cmsRead>[2]>[0];
@@ -118,12 +119,20 @@ export interface NewsPage {
 }
 
 /**
- * One page of the news listing for a tab, newest first. The tab's pinned story leads page 1 and is
- * left out of the pages, so it never shows twice.
+ * One page of the news listing for a tab, newest first. The tab's pinned story opens page 1 and is
+ * left out of the list, so it never shows twice; every page holds `perPage` stories in all.
  */
 export async function cmsNewsPage(locale: string, tab: NewsTabKey, page: number, perPage: number): Promise<NewsPage> {
-  const all = mockNews.map(withTab).filter((a) => tab === 'all' || a.tab === tab);
-  const bundled: NewsPage = { items: all.slice((page - 1) * perPage, page * perPage), total: all.length, pinned: null };
+  // Bundled articles follow the same rule: the most recent pin opens page 1
+  const all = storiesOf(mockNews.map(withTab), tab);
+  const pin = leadOf(all.filter((a) => a.featured));
+  const rest = all.filter((a) => a !== pin);
+  const from = (page - 1) * perPage - (pin && page > 1 ? 1 : 0);
+  const bundled: NewsPage = {
+    items: rest.slice(from, from + (pin && page === 1 ? perPage - 1 : perPage)),
+    total: all.length,
+    pinned: page === 1 ? pin : null,
+  };
   return cmsRead('news_articles/page', bundled, async (db) => {
     const categories = await categoryMap(db, locale);
     const ids = [...categories].filter(([, c]) => tab === 'all' || c.tab === tab).map(([id]) => id);
@@ -131,13 +140,16 @@ export async function cmsNewsPage(locale: string, tab: NewsTabKey, page: number,
     const base = () =>
       db.from('news_articles').select('*', { count: 'exact' }).or(`language.is.null,language.eq.${toLang(locale)}`).in('category_id', ids);
 
-    const pinnedRow = unwrap(await base().eq('featured', true).order('pinned_at', { ascending: false, nullsFirst: false }).limit(1)) ?? [];
-    const pinned = pinnedRow[0] ? toArticle(pinnedRow[0], categories, locale) : null;
+    const pinnedRow = (unwrap(await base().eq('featured', true).order('pinned_at', { ascending: false, nullsFirst: false }).limit(1)) ?? [])[0];
+    const pinned = pinnedRow ? toArticle(pinnedRow, categories, locale) : null;
+    // With a pin, page 1 keeps a slot for it and the next pages start one story earlier
+    const from = (page - 1) * perPage - (pinned && page > 1 ? 1 : 0);
+    const size = pinned && page === 1 ? perPage - 1 : perPage;
     let query = base().order('published_at', { ascending: false });
-    if (pinnedRow[0]) query = query.neq('id', pinnedRow[0].id);
-    const res = await query.range((page - 1) * perPage, page * perPage - 1);
+    if (pinnedRow) query = query.neq('id', pinnedRow.id);
+    const res = await query.range(from, from + size - 1);
     const rows = unwrap(res) ?? [];
-    return { items: rows.map((r) => toArticle(r, categories, locale)), total: (res.count ?? 0) + (pinned ? 1 : 0), pinned };
+    return { items: rows.map((r) => toArticle(r, categories, locale)), total: (res.count ?? 0) + (pinned ? 1 : 0), pinned: page === 1 ? pinned : null };
   });
 }
 

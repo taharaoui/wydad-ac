@@ -331,7 +331,8 @@
     "next_story": "المقال التالي",
     "related_match": "المباراة",
     "video_title": "فيديو: {title}",
-    "pinned": "في الواجهة"
+    "pinned": "في الواجهة",
+    "page_short": "الصفحة {page}"
   },
   "team": {
     "squad": "الفريق الأول",
