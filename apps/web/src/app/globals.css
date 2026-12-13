@@ -349,8 +349,9 @@
   to { transform: scale(1.04); }
 }
 
-/* Home museum: the year slider (HonoursPanel). The thumb is a pill the year is written on; the
-   track fills up to its centre (--fill), from the right in Arabic. */
+/* Home museum: the year slider (HonoursPanel). A thick track, filled in dark burgundy up to the
+   thumb's centre (--fill), from the right in Arabic. The native thumb is invisible: the framed year
+   drawn over it (same 96 x 44 box) is what shows. */
 .honours-range {
   appearance: none;
   -webkit-appearance: none;
@@ -359,48 +360,37 @@
   margin: 0;
 }
 .honours-range::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 16px;
   border-radius: 9999px;
-  background: linear-gradient(to right, rgb(var(--color-wydad-red)) 0 var(--fill), rgb(242 237 227 / 0.15) var(--fill));
+  background: linear-gradient(to right, #6e1418 0 var(--fill), #ececea var(--fill));
 }
 [dir='rtl'] .honours-range::-webkit-slider-runnable-track {
-  background: linear-gradient(to left, rgb(var(--color-wydad-red)) 0 var(--fill), rgb(242 237 227 / 0.15) var(--fill));
+  background: linear-gradient(to left, #6e1418 0 var(--fill), #ececea var(--fill));
 }
 .honours-range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 64px;
-  height: 28px;
-  margin-top: -12px;
-  border-radius: 9999px;
-  background: #f2ede3;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+  width: 96px;
+  height: 44px;
+  margin-top: -14px;
+  background: transparent;
+  border: 0;
 }
 .honours-range::-moz-range-track {
-  height: 4px;
+  height: 16px;
   border-radius: 9999px;
-  background: rgb(242 237 227 / 0.15);
+  background: #ececea;
 }
 .honours-range::-moz-range-progress {
-  height: 4px;
+  height: 16px;
   border-radius: 9999px;
-  background: rgb(var(--color-wydad-red));
+  background: #6e1418;
 }
 .honours-range::-moz-range-thumb {
-  width: 64px;
-  height: 28px;
+  width: 96px;
+  height: 44px;
   border: 0;
-  border-radius: 9999px;
-  background: #f2ede3;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+  background: transparent;
 }
 .honours-range:focus {
   outline: none;
-}
-.honours-range:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid #c8b183;
-  outline-offset: 3px;
-}
-.honours-range:focus-visible::-moz-range-thumb {
-  outline: 2px solid #c8b183;
-  outline-offset: 3px;
 }

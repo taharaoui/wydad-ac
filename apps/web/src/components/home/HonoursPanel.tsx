@@ -43,7 +43,7 @@ const CROP = 0.76;
 /** The tallest trophy, as a share of the niche's height (the LED strip stays clear above it) */
 const TALLEST = 0.8;
 /** Share of the shelf's width the trophies may take together, so they always fit with air between */
-const FILL = 0.74;
+const FILL = 0.8;
 
 /**
  * The home museum's interactive part: the trophies on the shelf, then the titles per competition up
@@ -105,10 +105,10 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
   const pct = currentYear > firstYear ? (year - firstYear) / (currentYear - firstYear) : 1;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 pb-10 pt-8 lg:px-12 lg:pb-16">
-      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-12">
+    <div className="mt-8 lg:mt-10">
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-12">
         {/* The photo of the museum wall, on its own: as tall as the records beside it */}
-        <div className="relative aspect-[16/10] overflow-hidden rounded-3xl xl:aspect-auto xl:h-full xl:min-h-[28rem]" style={{ containerType: 'size' }}>
+        <div className="relative aspect-[16/10] overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] xl:aspect-auto xl:h-full xl:min-h-[28rem]" style={{ containerType: 'size' }}>
           <div
             className="absolute left-1/2 top-0 -translate-x-1/2"
             style={{ width: `max(100%, ${100 / (WALL.ratio * CROP)}cqh)`, aspectRatio: `${1 / WALL.ratio}` }}
@@ -171,7 +171,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
 
         {/* The records, beside the photo */}
         <div className="mt-8 flex flex-col xl:mt-0">
-          <div role="tablist" aria-label={t('home_sports')} className="flex h-11 shrink-0 rounded-full border border-museum-ivory/20 bg-museum-ivory/[0.05] p-1">
+          <div role="tablist" aria-label={t('home_sports')} className="flex h-12 shrink-0 rounded-full bg-[#f1f1ef]">
             {sports.map((s, i) => {
               const selected = s.key === sportKey;
               return (
@@ -188,8 +188,8 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                   tabIndex={selected ? 0 : -1}
                   onClick={() => choose(s.key)}
                   onKeyDown={(e) => onTabKey(e, i)}
-                  className={`flex-1 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-ivory ${
-                    selected ? 'bg-museum-ivory text-[#181d22]' : 'text-museum-ivory/80 hover:text-museum-ivory'
+                  className={`flex-1 rounded-full text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A61F24] focus-visible:ring-offset-2 ${
+                    selected ? 'bg-[#A61F24] text-white' : 'text-fg-secondary hover:text-fg'
                   }`}
                 >
                   {t(s.key === 'football' ? 'home_football' : 'home_basket')}
@@ -202,12 +202,12 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
             {/* On wide screens the longest list, invisible, keeps the column (and the photo) the same height from one tab to the other */}
             <div aria-hidden className="invisible col-start-1 row-start-1 hidden flex-col xl:flex">
               <StatGrid competitions={longest.competitions} />
-              <div className="h-[6.25rem]" />
+              <div className="h-[4.75rem]" />
             </div>
 
             <div className="col-start-1 row-start-1 flex flex-col">
               {sport.competitions.length === 0 ? (
-                <p className="mt-8 max-w-md text-sm leading-relaxed text-museum-ivory/80">{t('home_basket_empty')}</p>
+                <p className="mt-8 max-w-md text-sm leading-relaxed text-fg-secondary">{t('home_basket_empty')}</p>
               ) : (
                 <>
                   {/* This sport's full list, invisible, keeps the slider in place while the year changes */}
@@ -234,20 +234,19 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                         onKeyDown={onRangeKey}
                         aria-label={t('home_year')}
                         aria-valuetext={t('home_year_value', { year })}
-                        className="honours-range absolute inset-0 h-11 w-full"
-                        style={{ '--fill': `calc(32px + ${pct} * (100% - 64px))` } as CSSProperties}
+                        className="honours-range peer absolute inset-0 h-11 w-full"
+                        style={{ '--fill': `calc(48px + ${pct} * (100% - 96px))` } as CSSProperties}
                       />
+                      {/* The thumb as drawn: the year in a framed box, between its arrows */}
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute top-1/2 flex h-7 w-16 -translate-y-1/2 items-center justify-center text-[13px] font-bold text-[#181d22] [font-variant-numeric:tabular-nums]"
-                        style={{ insetInlineStart: `calc(${pct} * (100% - 64px))` }}
+                        className="pointer-events-none absolute top-1/2 flex h-11 w-24 -translate-y-1/2 items-center justify-between rounded-xl border-2 border-[#A61F24] bg-white px-2 text-[17px] font-bold text-fg [font-variant-numeric:tabular-nums] peer-focus-visible:ring-2 peer-focus-visible:ring-[#A61F24] peer-focus-visible:ring-offset-2"
+                        style={{ insetInlineStart: `calc(${pct} * (100% - 96px))` }}
                       >
+                        <Chevron />
                         {year}
+                        <Chevron flip />
                       </span>
-                    </div>
-                    <div aria-hidden className="mt-1 flex justify-between text-[11px] text-museum-ivory/65 [font-variant-numeric:tabular-nums]">
-                      <span>{firstYear}</span>
-                      <span>{currentYear}</span>
                     </div>
                   </div>
                 </>
@@ -262,7 +261,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
   );
 }
 
-const GRID = 'mt-8 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-5 xl:grid-cols-2 xl:gap-x-6 xl:gap-y-5';
+const GRID = 'mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-5 xl:grid-cols-2 xl:gap-x-8 xl:gap-y-5';
 
 /** Every competition at its full count: the space the list can take (rendered invisible) */
 function StatGrid({ competitions }: { competitions: HonoursCompetition[] }) {
@@ -278,42 +277,39 @@ function StatGrid({ competitions }: { competitions: HonoursCompetition[] }) {
 function Stat({ name, scope, count, share, onLight }: { name: string; scope: HonoursCompetition['scope']; count: number; share: number; onLight?: (on: boolean) => void }) {
   return (
     <li onMouseEnter={() => onLight?.(true)} onMouseLeave={() => onLight?.(false)}>
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <CompetitionIcon scope={scope} />
-        <span aria-hidden className="font-serif text-3xl font-semibold leading-none [font-variant-numeric:lining-nums_tabular-nums] sm:text-4xl">
+        <span aria-hidden className="font-body text-[2.1rem] font-extrabold leading-none tracking-tight text-fg [font-variant-numeric:tabular-nums]">
           <Counter value={count} />
         </span>
         <span className="sr-only">{count}, </span>
       </div>
-      <p className="mt-2 line-clamp-2 min-h-[2.5em] text-xs leading-[1.25] text-museum-ivory/80 sm:text-[13px]">{name}</p>
-      <div aria-hidden className="mt-2 h-1 rounded-full bg-museum-ivory/15">
-        <div className="h-full rounded-full bg-wydad-red transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${share * 100}%` }} />
-      </div>
+      <p className="mt-2 text-[14px] font-medium leading-snug text-[#A61F24]">{name}</p>
+      <div aria-hidden className="mt-1.5 h-[5px] rounded-full bg-[#A61F24] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(share * 100, 6)}%` }} />
     </li>
   );
 }
 
-/** A cup for national titles, a globe for international ones */
+/** Filled trophies: a cup with handles for national titles, a tall cup for international ones */
 function CompetitionIcon({ scope }: { scope: HonoursCompetition['scope'] }) {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-6 w-6 shrink-0 text-museum-champagne sm:h-7 sm:w-7"
-    >
+    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="h-8 w-8 shrink-0 text-[#A61F24]">
       {scope === 'national' ? (
-        <path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 1.5H5a3 3 0 0 0 3 3.5m8-3.5h3a3 3 0 0 1-3 3.5M12 13v4m-3.5 3h7l-1-3h-5l-1 3Z" />
+        <path
+          fillRule="evenodd"
+          d="M7 2h10v2h4v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 14.9V18h3v4H8v-4h3v-3.1A5 5 0 0 1 7.6 12 5 5 0 0 1 3 7V4h4V2Zm0 4H5v1a3 3 0 0 0 2 2.8V6Zm10 0v3.8A3 3 0 0 0 19 7V6h-2Z"
+        />
       ) : (
-        <>
-          <circle cx="12" cy="12" r="8" />
-          <path d="M4 12h16M12 4c2.2 2.2 3.2 5 3.2 8s-1 5.8-3.2 8c-2.2-2.2-3.2-5-3.2-8s1-5.8 3.2-8Z" />
-        </>
+        <path d="M8 2h8c0 3.2-.8 5.6-1.8 7.5A4 4 0 0 1 16 13c0 1.9-1.3 3.4-3 3.9V19h3v3H8v-3h3v-2.1c-1.7-.5-3-2-3-3.9a4 4 0 0 1 1.8-3.5C8.8 7.6 8 5.2 8 2Z" />
       )}
+    </svg>
+  );
+}
+
+function Chevron({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} className={`h-3.5 w-3.5 text-fg-muted ${flip ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180'}`}>
+      <path d="M10 3 5 8l5 5" />
     </svg>
   );
 }

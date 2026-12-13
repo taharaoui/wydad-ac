@@ -47,35 +47,27 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
   });
 
   return (
-    <div className="relative mx-3 sm:mx-4 md:mx-8">
-      <section
-        aria-labelledby="home-museum"
-        className="relative isolate overflow-hidden rounded-[1.25rem] bg-[#181d22] text-museum-ivory sm:rounded-[1.5rem] md:rounded-[2rem]"
-      >
-        <div className="mx-auto max-w-[1280px] px-6 pt-10 lg:px-12 lg:pt-16">
-          <p className="font-body text-[11px] font-medium uppercase tracking-[0.42em] text-museum-champagne sm:text-xs rtl:tracking-normal">{t('home_label')}</p>
-          <h2 id="home-museum" className="mt-3 max-w-3xl font-serif text-[2.2rem] font-medium leading-[1.05] sm:text-5xl lg:text-[3.5rem]">
-            {title ?? t('home_title')}
-          </h2>
-        </div>
+    <section aria-labelledby="home-museum" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 id="home-museum" className="font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-[#A61F24] sm:text-5xl lg:text-[3.6rem]">
+        {title ?? t('home_title')}
+      </h2>
 
-        <HonoursPanel
-          sports={[football, basket]}
-          shelf={shelf}
-          currentYear={new Date().getFullYear()}
-          cta={
-            <Link
-              href="/club/honours"
-              className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-museum-ivory/35 px-6 py-2.5 font-body text-sm font-semibold text-museum-ivory transition-colors hover:border-museum-ivory hover:bg-museum-ivory hover:text-[#181d22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-[#181d22]"
-            >
-              {t('home_cta_full')}
-              <span aria-hidden className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">
-                →
-              </span>
-            </Link>
-          }
-        />
-      </section>
-    </div>
+      <HonoursPanel
+        sports={[football, basket]}
+        shelf={shelf}
+        currentYear={new Date().getFullYear()}
+        cta={
+          <Link
+            href="/club/honours"
+            className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[17px] font-semibold text-[#A61F24] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A61F24] focus-visible:ring-offset-2"
+          >
+            {t('home_cta_full')}
+            <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-5 w-5 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">
+              <path d="M3 10h14m-5-5 5 5-5 5" />
+            </svg>
+          </Link>
+        }
+      />
+    </section>
   );
 }
