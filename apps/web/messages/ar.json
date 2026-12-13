@@ -954,7 +954,15 @@
     "closing_caption": "موسم {season} · اللقب رقم {n} في البطولة الوطنية.",
     "home_label": "متحف الوداد",
     "home_title": "إرثٌ كُتب بالمجد.",
-    "home_cta": "ادخل المتحف"
+    "home_cta": "ادخل المتحف",
+    "home_sports": "الرياضة",
+    "home_football": "كرة القدم",
+    "home_basket": "كرة السلة",
+    "home_basket_empty": "سيُعرض سجل ألقاب فرع كرة السلة هنا قريباً.",
+    "home_year": "سنة السجل",
+    "home_year_value": "السجل حتى سنة {year}",
+    "home_total": "{count, plural, zero {لقب} one {لقب} two {لقبان} few {ألقاب} many {لقباً} other {لقب}}",
+    "home_cta_full": "عرض السجل الكامل للألقاب"
   },
   "legal": {
     "ar_notice": "هذه الصفحة متوفرة حالياً باللغتين الفرنسية والإنجليزية فقط. النص أدناه نموذج بالفرنسية سيكمله النادي.",

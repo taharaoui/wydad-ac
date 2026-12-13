@@ -1,75 +1,131 @@
-import Image from 'next/image';
-import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
-import { BOTOLA, HONOURS, type Honour, type Lang } from '@/lib/palmares';
-
-const CHAMPIONS_LEAGUE = HONOURS.find((h) => h.id === 'caf-champions-league')!;
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { HONOURS, seasonYear, type Lang } from "@/lib/palmares";
+import {
+  HonoursPanel,
+  type HonoursSport,
+  type ShelfTrophy,
+} from "./HonoursPanel";
 
 /**
- * The museum on the home page, as the entrance of a real hall: the Botola plate and the Champions
- * League trophy side by side on one ledge under a single warm light, each with its museum label,
- * and the way in (/club/honours) set like carved signage. No figures, no effects. The whole panel
- * is clickable through its one link.
+ * Trophies on the home shelf, left to right: the league plate and the Champions League trophy in the
+ * middle, the others around them. `box` is the trophy's silhouette inside its render (left, top,
+ * right, bottom, as fractions of the image), measured on public/trophies/<id>-mask.png, so every
+ * trophy stands on the same shelf line whatever the framing of its render. `height` is relative to
+ * the tallest (1). Renders exist only for these eight; the others are counted on the right.
  */
-export async function MuseumShowcase({ locale, title }: { locale: string; title?: string }) {
-  const t = await getTranslations('museum');
+const SHELF: {
+  id: string;
+  box: [number, number, number, number];
+  height: number;
+}[] = [
+  {
+    id: "north-african-championship",
+    box: [0.281, 0.012, 0.692, 0.952],
+    height: 0.74,
+  },
+  { id: "arab-champions-cup", box: [0.242, 0.083, 0.806, 0.996], height: 0.7 },
+  { id: "throne-cup", box: [0.089, 0.046, 0.883, 0.996], height: 0.84 },
+  { id: "botola", box: [0.014, 0.102, 0.964, 0.861], height: 0.8 },
+  { id: "caf-champions-league", box: [0.331, 0.098, 0.667, 0.888], height: 1 },
+  {
+    id: "african-cup-winners-cup",
+    box: [0.256, 0.075, 0.714, 0.923],
+    height: 0.74,
+  },
+  { id: "caf-super-cup", box: [0.228, 0.145, 0.783, 0.813], height: 0.66 },
+  { id: "afro-asian-cup", box: [0.128, 0.05, 0.864, 0.871], height: 0.68 },
+];
+
+/**
+ * The museum on the home page: the club's trophies on one shelf, and beside it the titles per
+ * competition up to a chosen year, for football and basketball. Counts come from the club's one list
+ * of honours (lib/club-info.ts, through lib/palmares.ts), never typed here. The full museum stays on
+ * /club/honours.
+ */
+export async function MuseumShowcase({
+  locale,
+  title,
+}: {
+  locale: string;
+  title?: string;
+}) {
+  const t = await getTranslations("museum");
   const lang = locale as Lang;
+
+  const football: HonoursSport = {
+    key: "football",
+    competitions: HONOURS.map((h) => ({
+      id: h.id,
+      name: h.name[lang],
+      scope: h.scope,
+      years: h.seasons.map(seasonYear),
+    })),
+  };
+  // No basketball honours are recorded on the site yet: the tab says so instead of showing numbers
+  const basket: HonoursSport = { key: "basket", competitions: [] };
+
+  const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, box, height }) => {
+    const h = HONOURS.find((x) => x.id === id);
+    if (!h?.photo?.mask) return [];
+    return [
+      {
+        id,
+        src: h.photo.src,
+        mask: h.photo.mask,
+        alt: h.photo.alt[lang],
+        box,
+        height,
+        aspect: h.photo.width / h.photo.height,
+      },
+    ];
+  });
 
   return (
     <div className="relative mx-3 sm:mx-4 md:mx-8">
-      <section aria-labelledby="home-museum" className="group relative isolate overflow-hidden rounded-[1.25rem] bg-museum-hall text-museum-ivory sm:rounded-[1.5rem] md:rounded-[2rem]">
-        {/* One warm light from the ceiling; the floor falls into shadow */}
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(242_226_196/0.09),transparent_75%)]" aria-hidden />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/50 to-transparent" aria-hidden />
+      <section
+        aria-labelledby="home-museum"
+        className="relative isolate overflow-hidden rounded-[1.25rem] bg-museum-hall text-museum-ivory sm:rounded-[1.5rem] md:rounded-[2rem]"
+      >
+        {/* One warm light from the ceiling */}
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_55%_at_30%_0%,rgb(242_226_196/0.07),transparent_75%)]"
+          aria-hidden
+        />
 
-        <div className="mx-auto max-w-6xl px-6 pb-14 pt-14 text-center sm:px-10 sm:pb-20 sm:pt-20">
-          <p className="font-body text-[11px] font-medium uppercase tracking-[0.42em] text-museum-champagne sm:text-xs rtl:tracking-normal">{t('home_label')}</p>
-          <h2 id="home-museum" className="mx-auto mt-5 max-w-3xl font-serif text-[2.4rem] font-medium leading-[1.05] sm:text-6xl lg:text-[4.25rem]">
-            {title ?? t('home_title')}
+        <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-12 lg:py-16">
+          <p className="font-body text-[11px] font-medium uppercase tracking-[0.42em] text-museum-champagne sm:text-xs rtl:tracking-normal">
+            {t("home_label")}
+          </p>
+          <h2
+            id="home-museum"
+            className="mt-3 max-w-3xl font-serif text-[2.2rem] font-medium leading-[1.05] sm:text-5xl lg:text-[3.5rem]"
+          >
+            {title ?? t("home_title")}
           </h2>
 
-          {/* The two trophies on one ledge */}
-          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 items-end gap-4 sm:mt-16 sm:gap-10">
-            {[BOTOLA, CHAMPIONS_LEAGUE].map((h) => (
-              <Exhibit key={h.id} honour={h} lang={lang} />
-            ))}
-          </div>
-          <div className="relative mx-auto -mt-6 h-px max-w-4xl bg-museum-champagne/25 sm:-mt-10" aria-hidden />
-          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-4 pt-5 sm:gap-10">
-            {[BOTOLA, CHAMPIONS_LEAGUE].map((h) => (
-              <p key={h.id} className="font-serif text-base italic leading-snug text-museum-ivory/75 sm:text-xl rtl:not-italic">
-                {h.name[lang]}
-              </p>
-            ))}
+          <div className="mt-8">
+            <HonoursPanel
+              sports={[football, basket]}
+              shelf={shelf}
+              currentYear={new Date().getFullYear()}
+            />
           </div>
 
-          {/* The entrance, set like carved signage; its ::after makes the whole panel the link */}
           <Link
             href="/club/honours"
-            className="mx-auto mt-14 flex max-w-md items-center justify-center gap-3 py-3 font-serif text-[15px] uppercase tracking-[0.26em] sm:gap-5 sm:tracking-[0.34em] text-museum-ivory transition-colors duration-700 after:absolute after:inset-0 after:content-[''] group-hover:text-museum-champagne focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-museum-champagne sm:mt-16 sm:text-xl rtl:tracking-normal"
+            className="group mt-8 inline-flex min-h-11 items-center gap-3 rounded-full border border-museum-champagne/40 px-6 py-2.5 font-body text-sm font-semibold text-museum-ivory transition-colors hover:border-museum-champagne hover:bg-museum-champagne hover:text-museum-hall focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-museum-hall"
           >
-            <span aria-hidden className="h-px w-8 shrink-0 bg-museum-champagne/50 transition-[width,background-color] duration-700 group-hover:w-12 group-hover:bg-museum-champagne motion-reduce:transition-none sm:w-16 sm:group-hover:w-24" />
-            <span className="shrink-0">{t('home_cta')}</span>
-            <span aria-hidden className="h-px w-8 shrink-0 bg-museum-champagne/50 transition-[width,background-color] duration-700 group-hover:w-12 group-hover:bg-museum-champagne motion-reduce:transition-none sm:w-16 sm:group-hover:w-24" />
+            {t("home_cta_full")}
+            <span
+              aria-hidden
+              className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+            >
+              →
+            </span>
           </Link>
         </div>
       </section>
     </div>
-  );
-}
-
-/** A trophy on the ledge: the photograph only, its black backdrop melted into the hall */
-function Exhibit({ honour, lang }: { honour: Honour; lang: Lang }) {
-  const photo = honour.photo;
-  if (!photo) return <div />;
-  return (
-    <Image
-      src={photo.src}
-      alt={photo.alt[lang]}
-      width={photo.width}
-      height={photo.height}
-      sizes="(min-width: 1024px) 420px, 45vw"
-      className="mx-auto h-auto w-full max-w-[380px] mix-blend-lighten [mask-image:radial-gradient(ellipse_closest-side,black_74%,transparent)] transition-transform duration-1000 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-    />
   );
 }
