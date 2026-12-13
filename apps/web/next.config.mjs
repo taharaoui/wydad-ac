@@ -22,6 +22,9 @@ const nextConfig = {
     return [
       { source: '/coming-soon/store', destination: '/boutique', permanent: false },
       { source: '/:locale(ar|fr|en)/coming-soon/store', destination: '/:locale/boutique', permanent: false },
+      // The French word for the news pages leads to them (the site's paths are in English)
+      { source: '/actualites/:slug*', destination: '/news/:slug*', permanent: true },
+      { source: '/:locale(ar|fr|en)/actualites/:slug*', destination: '/:locale/news/:slug*', permanent: true },
     ];
   },
 };

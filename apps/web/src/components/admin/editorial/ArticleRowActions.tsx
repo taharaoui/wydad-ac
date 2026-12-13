@@ -3,11 +3,30 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
-import { deleteArticle, duplicateArticle } from '@/lib/editorial/actions';
+import { deleteArticle, duplicateArticle, setPinned, unpublishArticle } from '@/lib/editorial/actions';
 import { useToast } from '../Toast';
 
-/** Edit, view, duplicate and delete buttons of a row of the article table */
-export function ArticleRowActions({ id, title, publicUrl, canEdit, canDelete }: { id: string; title: string; publicUrl?: string; canEdit: boolean; canDelete: boolean }) {
+/** Edit, view, pin, unpublish, duplicate and delete buttons of a row of the article table */
+export function ArticleRowActions({
+  id,
+  title,
+  publicUrl,
+  canEdit,
+  canDelete,
+  online = false,
+  pinned = false,
+  canPublish = false,
+}: {
+  id: string;
+  title: string;
+  publicUrl?: string;
+  canEdit: boolean;
+  canDelete: boolean;
+  /** Published (or scheduled): it can be pinned or taken off the site */
+  online?: boolean;
+  pinned?: boolean;
+  canPublish?: boolean;
+}) {
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -22,6 +41,40 @@ export function ArticleRowActions({ id, title, publicUrl, canEdit, canDelete }: 
         <a href={publicUrl} target="_blank" rel="noopener" className={`${btn} text-fg-secondary hover:text-wydad-logo`}>
           Voir
         </a>
+      )}
+      {canPublish && online && (
+        <button
+          type="button"
+          disabled={pending}
+          aria-pressed={pinned}
+          onClick={() =>
+            start(async () => {
+              const res = await setPinned(id, !pinned);
+              toast(res.message ?? '', res.ok ? 'success' : 'error');
+              router.refresh();
+            })
+          }
+          className={`${btn} ${pinned ? 'bg-wydad-logo/10 text-wydad-logo' : 'text-fg-secondary hover:text-wydad-logo'}`}
+        >
+          {pinned ? 'Retirer de la une' : 'Mettre à la une'}
+        </button>
+      )}
+      {canPublish && online && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            if (!window.confirm(`Retirer « ${title} » du site ? L’article redevient un brouillon.`)) return;
+            start(async () => {
+              const res = await unpublishArticle(id);
+              toast(res.message ?? '', res.ok ? 'success' : 'error');
+              router.refresh();
+            });
+          }}
+          className={`${btn} text-fg-secondary hover:text-wydad-logo`}
+        >
+          Dépublier
+        </button>
       )}
       <button
         type="button"

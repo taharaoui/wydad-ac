@@ -5,6 +5,7 @@ import { pick } from '@/lib/cms/l10n';
 import type { ArticleDraft } from './checks';
 import type { CategoryOption } from '@/components/admin/editorial/ArticleEditor';
 import { isLang } from './spec';
+import { tabOf } from '@/lib/cms/news';
 
 type Db = SupabaseClient<Database>;
 
@@ -91,7 +92,58 @@ export function rowToDraft(row: Tables<'news_articles'>): ArticleDraft {
     seoTitle: text(row.seo_title),
     seoDescription: text(row.seo_description),
     matchId: row.match_id ?? '',
+    coverCaption: row.cover_caption ?? '',
+    coverCredit: row.cover_credit ?? '',
+    videoUrl: row.video_url ?? '',
+    videoDuration: row.video_duration,
+    ogImageUrl: row.og_image_url ?? '',
+    // Linked versions are listed by the editor page; this field links a new one
+    translationOf: '',
   };
 }
 
 export const articleTitle = (row: Pick<Tables<'news_articles'>, 'title' | 'language'>) => pick(row.title as never, row.language ?? 'fr');
+
+export interface PinSlot {
+  tab: 'all' | 'football' | 'basket' | 'club';
+  id: string;
+  title: string;
+}
+
+/**
+ * Who holds "À la une" in each homepage tab now: the most recently pinned published story of the
+ * tab ("all": of every tab). Shown next to the editor's pin checkbox and in the article list.
+ */
+export async function currentPins(db: Db): Promise<PinSlot[]> {
+  const [{ data: cats }, { data: rows }] = await Promise.all([
+    db.from('categories').select('id, slug, parent_id, sport'),
+    db
+      .from('news_articles')
+      .select('id, title, language, category_id, sport, pinned_at')
+      .eq('featured', true)
+      .eq('status', 'published')
+      .lte('published_at', new Date().toISOString())
+      .order('pinned_at', { ascending: false, nullsFirst: false })
+      .limit(50),
+  ]);
+  const slugs = new Map((cats ?? []).map((c) => [c.id, c.slug]));
+  const tabs = new Map((cats ?? []).map((c) => [c.id, tabOf(c.slug, c.parent_id ? slugs.get(c.parent_id) : undefined, c.sport)]));
+  const out: PinSlot[] = [];
+  for (const r of rows ?? []) {
+    const tab = tabs.get(r.category_id) ?? tabOf('', undefined, r.sport);
+    const title = articleTitle(r) || '(sans titre)';
+    if (!out.some((p) => p.tab === 'all')) out.push({ tab: 'all', id: r.id, title });
+    if (!out.some((p) => p.tab === tab)) out.push({ tab, id: r.id, title });
+  }
+  return out;
+}
+
+/** Other language versions linked to an article (same translation group) */
+export async function linkedVersions(db: Db, row: { id: string; translation_group_id: string | null }): Promise<{ slug: string; language: string | null }[]> {
+  if (!row.translation_group_id) return [];
+  const { data } = await db
+    .from('news_articles')
+    .select('id, slug, language')
+    .or(`translation_group_id.eq.${row.translation_group_id},id.eq.${row.translation_group_id}`);
+  return (data ?? []).filter((v) => v.id !== row.id).map((v) => ({ slug: v.slug, language: v.language }));
+}

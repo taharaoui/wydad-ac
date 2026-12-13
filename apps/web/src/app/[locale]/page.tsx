@@ -9,7 +9,8 @@ import { StandingsPreview } from '@/components/home/StandingsPreview';
 import { StandingsSlider } from '@/components/home/StandingsSlider';
 import { BasketballStandingsPreview } from '@/components/basketball/StandingsPreview';
 import { DISLOG_LOGO } from '@/lib/basketball';
-import { NewsPreview } from '@/components/home/NewsPreview';
+import { NewsSection } from '@/components/news/NewsSection';
+import { getLatestNews } from '@/services/news';
 import { NewsletterBand } from '@/components/newsletter/NewsletterBand';
 import { HeroSection } from '@/components/home/HeroSection';
 import { FixturesCarousel } from '@/components/home/FixturesCarousel';
@@ -37,7 +38,7 @@ export default async function HomePage({
   const tMatches = await getTranslations({ locale, namespace: 'matches' });
 
   const featured = getFeaturedCollection();
-  const [standings, basketballStandings, feed, recentMatches, brandProducts, instagram, basketball, sections] = await Promise.all([
+  const [standings, basketballStandings, feed, recentMatches, brandProducts, instagram, basketball, sections, articles] = await Promise.all([
     getStandings(),
     getBasketballStandings(),
     getHomeFeed(9, locale),
@@ -46,6 +47,8 @@ export default async function HomePage({
     getInstagram(),
     getManualFixtures('basketball'),
     getHomeSections(locale),
+    // Layout C needs enough stories to fill each tab's hero, rail and grid
+    getLatestNews(60, locale),
   ]);
 
   // Calendar: football from the feed, and basketball (always its last three results)
@@ -129,11 +132,11 @@ export default async function HomePage({
     news: (title) => (
       <ScrollReveal delay={150}>
         <section className="py-12 sm:py-16">
-          <NewsPreview items={feed} locale={locale} title={title} />
+          <NewsSection articles={articles} locale={locale} title={title} />
         </section>
       </ScrollReveal>
     ),
-    // The museum, right after the news: a full-bleed panel like the Gold showcase
+    // The museum: a full-bleed panel like the Gold showcase (right under it, by default)
     museum: (title) => (
       <ScrollReveal delay={100}>
         <div className="my-10 sm:my-12 md:my-16">
@@ -141,9 +144,12 @@ export default async function HomePage({
         </div>
       </ScrollReveal>
     ),
+    // Its own space above: it can follow any section (the standings table, by default)
     teams: (title) => (
       <ScrollReveal delay={100}>
-        <TeamsHub title={title} />
+        <div className="pt-12 sm:pt-16">
+          <TeamsHub title={title} />
+        </div>
       </ScrollReveal>
     ),
     // Last section before the footer by default; the section above it ends with pb-16, so the band

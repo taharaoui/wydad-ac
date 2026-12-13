@@ -1,3 +1,4 @@
+import { videoEmbedUrl } from '@/lib/video-embed';
 import { COVER, LIMITS, SLUG_PATTERN, type Lang } from './spec';
 
 /**
@@ -27,6 +28,17 @@ export interface ArticleDraft {
   seoTitle: string;
   seoDescription: string;
   matchId: string;
+  /** Caption and photo credit, under the lead image */
+  coverCaption: string;
+  coverCredit: string;
+  /** YouTube or Vimeo link, shown instead of the lead image on the article page */
+  videoUrl: string;
+  /** Video length in seconds (play badge on the cards) */
+  videoDuration: number | null;
+  /** Sharing image when it should differ from the lead image */
+  ogImageUrl: string;
+  /** Address (slug) of the same story in another language, to link the versions */
+  translationOf: string;
 }
 
 export type Field = keyof ArticleDraft | 'body';
@@ -129,6 +141,12 @@ export function checkArticle(d: ArticleDraft, opts: { categoryActive?: boolean }
   }
   if (d.publishedAt && Number.isNaN(Date.parse(d.publishedAt))) err('date', 'publishedAt', 'Date de publication invalide.');
   if (d.matchId && !/^(mt_[0-9]+|[a-z0-9]{20,32}|[a-z0-9-]+)$/.test(d.matchId)) err('match', 'matchId', 'Identifiant de match invalide.');
+  if (d.coverCaption.length > 300) err('caption-long', 'coverCaption', `Légende trop longue (${d.coverCaption.length}/300).`);
+  if (d.coverCredit.length > 120) err('credit-long', 'coverCredit', `Crédit trop long (${d.coverCredit.length}/120).`);
+  if (d.videoUrl && !videoEmbedUrl(d.videoUrl)) err('video', 'videoUrl', 'Lien vidéo non reconnu : collez l’adresse d’une vidéo YouTube ou Vimeo (https://…).');
+  if (d.videoDuration !== null && !(d.videoDuration >= 1 && d.videoDuration <= 36000)) err('video-duration', 'videoDuration', 'Durée de la vidéo invalide (ex. 3:05).');
+  if (d.ogImageUrl && !/^(https:\/\/|\/)[^\s"'<>]*$/.test(d.ogImageUrl)) err('og-image', 'ogImageUrl', 'Image de partage invalide.');
+  if (d.translationOf && !SLUG_PATTERN.test(d.translationOf)) err('translation', 'translationOf', 'Adresse de l’autre version invalide (ex. wydad-raja-2-1).');
   if (d.seoTitle.length > LIMITS.seoTitle) warn('seo-title', 'seoTitle', `Titre Google long (${d.seoTitle.length}/${LIMITS.seoTitle}).`);
   if (d.seoDescription.length > LIMITS.seoDescription) warn('seo-description', 'seoDescription', `Description Google longue (${d.seoDescription.length}/${LIMITS.seoDescription}).`);
   return c;

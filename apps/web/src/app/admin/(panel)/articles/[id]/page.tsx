@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireStaffPage } from '@/lib/admin/auth';
-import { editorCategories, rowToDraft } from '@/lib/editorial/data';
+import { currentPins, editorCategories, linkedVersions, rowToDraft } from '@/lib/editorial/data';
 import { ArticleEditor } from '@/components/admin/editorial/ArticleEditor';
 
 export const metadata = { title: 'Modifier l’article' };
@@ -10,7 +10,7 @@ export default async function EditArticlePage({ params }: { params: { id: string
   if (!/^[0-9a-f-]{36}$/.test(params.id)) notFound();
   const { data: row } = await supabase.from('news_articles').select('*').eq('id', params.id).maybeSingle();
   if (!row) notFound();
-  const categories = await editorCategories(supabase, row.category_id);
+  const [categories, pins, versions] = await Promise.all([editorCategories(supabase, row.category_id), currentPins(supabase), linkedVersions(supabase, row)]);
   const own = row.created_by === member.userId;
   // Same rule as the database: editors change their own articles, and only drafts unless allowed to publish
   const readOnly = member.role !== 'admin' && (!own || (row.status === 'published' && !member.canPublish));
@@ -23,6 +23,8 @@ export default async function EditArticlePage({ params }: { params: { id: string
       categories={categories}
       canPublish={member.canPublish && !readOnly}
       readOnly={readOnly}
+      pins={pins}
+      versions={versions}
     />
   );
 }
