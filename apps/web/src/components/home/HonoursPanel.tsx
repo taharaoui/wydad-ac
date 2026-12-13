@@ -135,7 +135,8 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                   className="absolute -bottom-[0.5cqh] left-1/2 h-[1.6cqh] w-[115%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/0.6),transparent)]"
                 />
                 {/* Its shadow on the back wall, from the light above */}
-                <div className={`absolute inset-0 transition-[filter] duration-500 [filter:drop-shadow(0_0.9cqh_1.4cqh_rgb(8_12_16/0.4))] motion-reduce:transition-none`}>
+                {/* Clipped at its base: nothing of the render's own display stand shows under it */}
+                <div className="absolute inset-0 [clip-path:inset(-50%_-50%_0_-50%)] [filter:drop-shadow(0_0.9cqh_1.4cqh_rgb(8_12_16/0.4))]">
                   <div
                     className={`absolute transition-[filter] duration-500 motion-reduce:transition-none ${light}`}
                     style={{
