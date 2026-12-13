@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getStaff } from '@/lib/admin/auth';
 import { LoginForm } from './LoginForm';
@@ -34,6 +35,11 @@ export default async function LoginPage({ searchParams }: { searchParams: { next
             />
           )}
         </div>
+        {admin.status !== 'unconfigured' && (
+          <p className="mt-4 text-center text-sm">
+            <Link href="/admin/forgot" className="font-semibold text-wydad-logo hover:underline">Mot de passe oublié ?</Link>
+          </p>
+        )}
         <p className="mt-6 text-center text-xs text-fg-muted">Accès réservé à la rédaction et aux administrateurs du club. Vous avez reçu une invitation ? Ouvrez le lien qu’elle contient.</p>
       </div>
     </main>

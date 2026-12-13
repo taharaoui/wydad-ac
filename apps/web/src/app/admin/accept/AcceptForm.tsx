@@ -8,12 +8,12 @@ function Submit() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="min-h-12 w-full rounded-lg bg-wydad-logo font-semibold text-white hover:bg-wydad-red-hover disabled:opacity-60">
-      {pending ? 'Activation…' : 'Activer mon compte'}
+      {pending ? 'Enregistrement…' : 'Enregistrer le mot de passe'}
     </button>
   );
 }
 
-export function AcceptForm({ tokenHash, type }: { tokenHash: string; type: string }) {
+export function AcceptForm({ tokenHash, code = '', type }: { tokenHash: string; code?: string; type: string }) {
   const [state, action] = useFormState<FormState, FormData>(acceptInvite, {});
   return (
     <form action={action} className="space-y-4">
@@ -23,6 +23,7 @@ export function AcceptForm({ tokenHash, type }: { tokenHash: string; type: strin
         </p>
       )}
       <input type="hidden" name="token_hash" value={tokenHash} />
+      <input type="hidden" name="code" value={code} />
       <input type="hidden" name="type" value={type} />
       <div>
         <label htmlFor="password" className="mb-1.5 block text-sm font-semibold">Choisissez un mot de passe</label>

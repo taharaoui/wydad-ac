@@ -6,6 +6,7 @@ import { CMS_TAG } from '@/lib/supabase/config';
 import { createServiceClient } from '@/lib/supabase/service';
 import { requireAdminAction } from '@/lib/admin/auth';
 import { plain } from './sanitize';
+import { passwordProblem } from './password';
 
 export interface ActionState {
   ok?: boolean;
@@ -74,6 +75,12 @@ export async function inviteMember(_: ActionState, form: FormData): Promise<Acti
   const canPublish = role === 'admin' || form.get('can_publish') === 'on';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { message: 'Adresse e-mail invalide.' };
   if (!displayName) return { message: 'Indiquez le nom de la personne (il signe ses articles).' };
+  const withPassword = form.get('mode') === 'password';
+  const password = String(form.get('password') ?? '');
+  if (withPassword) {
+    const problem = passwordProblem(password, email);
+    if (problem) return { message: problem };
+  }
 
   let service;
   try {
@@ -81,6 +88,31 @@ export async function inviteMember(_: ActionState, form: FormData): Promise<Acti
   } catch {
     return { message: 'SUPABASE_SERVICE_ROLE_KEY n’est pas configurée sur le serveur : impossible de créer le compte.' };
   }
+  // Account created directly with the password the administrator chose (e-mail already confirmed)
+  if (withPassword) {
+    const created = await service.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: displayName } });
+    if (created.error || !created.data.user) {
+      if (/already|registered|exists/i.test(created.error?.message ?? '')) {
+        return { message: 'Un compte existe déjà avec cet e-mail : choisissez « Envoyer un lien d’invitation » pour lui donner accès (il choisira son mot de passe).' };
+      }
+      return { message: `Création impossible : ${created.error?.message ?? 'réponse inattendue'}` };
+    }
+    const { error: rowError } = await supabase.from('admin_users').upsert(
+      { user_id: created.data.user.id, email, display_name: displayName, role, can_publish: canPublish, active: true, invited_by: member.userId, note: `created by ${member.email}` },
+      { onConflict: 'user_id' },
+    );
+    if (rowError) {
+      // No account without its newsroom row
+      await service.auth.admin.deleteUser(created.data.user.id);
+      return { message: `Erreur : ${rowError.message}` };
+    }
+    revalidatePath('/admin/users');
+    return {
+      ok: true,
+      message: `Compte créé pour ${displayName} (${email}). Transmettez-lui le mot de passe par un canal privé ; il peut se connecter dès maintenant sur /admin/login. En cas d’oubli, « Nouveau lien » lui permet d’en choisir un autre.`,
+    };
+  }
+
   let { data, error } = await service.auth.admin.generateLink({ type: 'invite', email });
   let type: 'invite' | 'recovery' = 'invite';
   // Already has an account (e.g. a fan account, or a previous invitation): a link to set a password
