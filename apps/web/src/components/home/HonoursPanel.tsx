@@ -1,26 +1,19 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-} from "react";
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 
 export interface HonoursCompetition {
   id: string;
   name: string;
-  scope: "national" | "international";
+  scope: 'national' | 'international';
   /** Year of each title won (a season counts in the year it ended) */
   years: number[];
 }
 
 export interface HonoursSport {
-  key: "football" | "basket";
+  key: 'football' | 'basket';
   competitions: HonoursCompetition[];
 }
 
@@ -37,53 +30,47 @@ export interface ShelfTrophy {
   aspect: number;
 }
 
-/** Share of the shelf's width the trophies take, in cqw (the rest is air at both ends) */
-const SHELF_WIDTH = 92;
-const GAP = 0.045;
-/** Height of the ledge's front, where the total is engraved, in cqw */
-const FRONT = 16;
+/**
+ * The museum wall (generated with Higgsfield, empty: the trophies are the club's own renders, set on
+ * it here). Measured on the image: the lit niche starts at 35.5% of its height and the shelf's
+ * surface, where the plinths stand, is at 63.5%. The wall is shown down to 76% of its height.
+ */
+const WALL = { src: '/images/honours/museum-wall.webp', ratio: 1520 / 2688 };
+const NICHE_TOP = 0.355;
+const SHELF_LINE = 0.635;
+const CROP = 0.76;
+/** Below this width the wall is cropped at both sides rather than shrunk further, in px */
+const MIN_WALL = 560;
+/** Shares of the niche's height: the tallest trophy, and the plinths */
+const TROPHY = 0.8;
+const PLINTH = 0.15;
 
 /**
- * The home museum's interactive part: the shelf of trophies on the left, and on the right the titles
- * per competition up to the year chosen on the slider. Moving back in time dims the trophies not yet
- * won; pointing at a competition lights its trophy.
+ * The home museum's interactive part: the trophies on the shelf, then the titles per competition up
+ * to the year chosen on the slider. Moving back in time dims the trophies not yet won; pointing at a
+ * competition lights its trophy.
  */
-export function HonoursPanel({
-  sports,
-  shelf,
-  currentYear,
-}: {
-  sports: HonoursSport[];
-  shelf: ShelfTrophy[];
-  currentYear: number;
-}) {
-  const t = useTranslations("museum");
+export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: HonoursSport[]; shelf: ShelfTrophy[]; currentYear: number; cta: ReactNode }) {
+  const t = useTranslations('museum');
   const id = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [sportKey, setSportKey] = useState<HonoursSport["key"]>(sports[0].key);
+  const [sportKey, setSportKey] = useState<HonoursSport['key']>(sports[0].key);
   const [year, setYear] = useState(currentYear);
   const [lit, setLit] = useState<string | null>(null);
 
   const sport = sports.find((s) => s.key === sportKey) ?? sports[0];
+  const longest = sports.reduce((a, b) => (b.competitions.length > a.competitions.length ? b : a));
   const allYears = sport.competitions.flatMap((c) => c.years);
   const firstYear = allYears.length ? Math.min(...allYears) : currentYear;
-  const counts = sport.competitions.map((c) => ({
-    ...c,
-    count: c.years.filter((y) => y <= year).length,
-  }));
+  const counts = sport.competitions.map((c) => ({ ...c, count: c.years.filter((y) => y <= year).length }));
   const shown = counts.filter((c) => c.count > 0);
   const most = Math.max(1, ...shown.map((c) => c.count));
-  const total = shown.reduce((n, c) => n + c.count, 0);
-  const football = sports.find((s) => s.key === "football");
-  const longest = sports.reduce((a, b) =>
-    b.competitions.length > a.competitions.length ? b : a,
-  );
-  const wonBy = (trophy: string) =>
-    (football?.competitions.find((c) => c.id === trophy)?.years ?? []).some(
-      (y) => y <= (sportKey === "football" ? year : currentYear),
-    );
+  const football = sports.find((s) => s.key === 'football');
+  // The shelf holds the football trophies: on the basketball tab it shows them as they are today
+  const titlesOf = (trophy: string) =>
+    (football?.competitions.find((c) => c.id === trophy)?.years ?? []).filter((y) => y <= (sportKey === 'football' ? year : currentYear)).length;
 
-  const choose = (key: HonoursSport["key"], focus = false) => {
+  const choose = (key: HonoursSport['key'], focus = false) => {
     setSportKey(key);
     setYear(currentYear);
     setLit(null);
@@ -91,12 +78,12 @@ export function HonoursPanel({
   };
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
     const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
     let next: number | undefined;
     if (step) next = (index + step + sports.length) % sports.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = sports.length - 1;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = sports.length - 1;
     if (next === undefined) return;
     e.preventDefault();
     choose(sports[next].key, true);
@@ -109,297 +96,194 @@ export function HonoursPanel({
     setYear((y) => Math.min(currentYear, Math.max(firstYear, y + step)));
   };
 
-  // Shelf geometry: every trophy's silhouette height in cqw, scaled so the row fills SHELF_WIDTH
-  const silhouette = (s: ShelfTrophy) =>
-    ((s.box[2] - s.box[0]) * s.aspect) / (s.box[3] - s.box[1]);
-  const units =
-    shelf.reduce((w, s) => w + s.height * silhouette(s), 0) +
-    GAP * Math.max(0, shelf.length - 1);
-  const unit = SHELF_WIDTH / units;
-  const pct =
-    currentYear > firstYear
-      ? (year - firstYear) / (currentYear - firstYear)
-      : 1;
+  // Sizes on the shelf, in cqh of the stage: the niche's height, then each trophy and its plinth
+  const niche = ((SHELF_LINE - NICHE_TOP) / CROP) * 100;
+  const plinthH = PLINTH * niche;
+  const silhouette = (s: ShelfTrophy) => ((s.box[2] - s.box[0]) * s.aspect) / (s.box[3] - s.box[1]);
+  const pct = currentYear > firstYear ? (year - firstYear) / (currentYear - firstYear) : 1;
 
   return (
-    <div className="lg:grid lg:grid-cols-[8fr_3fr] lg:gap-12">
-      {/* The shelf */}
+    <div style={{ containerType: 'inline-size' }}>
+      {/* The museum wall, edge to edge, its top and bottom melting into the section */}
       <div
-        className="relative isolate aspect-[16/10] overflow-hidden rounded-3xl bg-museum-stone lg:aspect-auto lg:min-h-[30rem]"
-        style={{ containerType: "size" }}
+        className="relative mt-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_86%,transparent)] lg:mt-0"
+        style={{ height: `calc(max(100cqw, ${MIN_WALL}px) * ${WALL.ratio * CROP})`, containerType: 'size' }}
       >
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_75%_80%_at_50%_0%,rgb(242_226_196/0.11),transparent_70%)]"
-        />
+        <div className="absolute left-1/2 top-0 -translate-x-1/2" style={{ width: `max(100%, ${MIN_WALL}px)`, aspectRatio: `${1 / WALL.ratio}` }}>
+          <Image src={WALL.src} alt="" fill sizes={`max(100vw, ${MIN_WALL}px)`} className="object-cover" />
+        </div>
 
-        {/* Trophies standing on the ledge */}
         <ul
-          className="absolute inset-x-0 flex items-end justify-center"
-          style={{ bottom: `${FRONT}cqw`, gap: `${GAP * unit}cqw` }}
+          className="absolute flex items-end justify-evenly"
+          style={{ top: `${(NICHE_TOP / CROP) * 100}%`, bottom: `${(1 - SHELF_LINE / CROP) * 100}%`, insetInline: 'max(8px, 6%)' }}
         >
           {shelf.map((s) => {
-            const h = s.height * unit;
+            const h = s.height * TROPHY * niche;
+            const w = h * silhouette(s);
             const [x0, y0, x1, y1] = s.box;
-            const inner = (h / (y1 - y0)) * s.aspect;
-            const won = wonBy(s.id);
-            const dim = !won || (lit !== null && lit !== s.id);
+            const titles = titlesOf(s.id);
+            const dim = titles === 0 || (lit !== null && lit !== s.id);
             const mask = `url(${s.mask}) center / 100% 100% no-repeat`;
+            const inner = (h / (y1 - y0)) * s.aspect;
             return (
-              <li
-                key={s.id}
-                className="relative shrink-0"
-                style={{ width: `${h * silhouette(s)}cqw`, height: `${h}cqw` }}
-              >
-                {/* Its own light, falling from the ceiling */}
+              <li key={s.id} className="flex flex-col items-center" style={{ width: `${Math.max(w * 1.2, plinthH * 1.6)}cqh` }}>
+                <div className="relative" style={{ width: `${w}cqh`, height: `${h}cqh` }}>
+                  <div
+                    className={`absolute transition-[opacity,filter] duration-500 motion-reduce:transition-none ${dim ? (titles ? 'opacity-40' : 'opacity-20 grayscale') : 'opacity-100'}`}
+                    style={{
+                      width: `${100 / (x1 - x0)}%`,
+                      height: `${100 / (y1 - y0)}%`,
+                      left: `${(-x0 / (x1 - x0)) * 100}%`,
+                      top: `${(-y0 / (y1 - y0)) * 100}%`,
+                      mask,
+                      WebkitMask: mask,
+                    }}
+                  >
+                    <Image src={s.src} alt={s.alt} fill sizes={`(min-width: 1024px) ${Math.ceil(inner * 6)}px, ${Math.ceil(inner * 2.2)}px`} className="object-cover" />
+                  </div>
+                </div>
+                {/* The white plinth, with the number of times it was won */}
                 <div
                   aria-hidden
-                  className={`absolute bottom-0 left-1/2 -z-10 h-[100cqh] w-[150%] min-w-[10cqw] -translate-x-1/2 bg-gradient-to-b from-transparent via-[rgb(242_226_196/0.025)] to-[rgb(242_226_196/0.075)] blur-[1.2cqw] transition-opacity duration-500 [clip-path:polygon(42%_0,58%_0,96%_100%,4%_100%)] motion-reduce:transition-none ${dim ? "opacity-0" : "opacity-100"}`}
-                />
-                <div
-                  aria-hidden
-                  className="absolute -bottom-[0.6cqw] left-1/2 h-[1.4cqw] w-[115%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-[0.8cqw]"
-                />
-                <div
-                  className={`absolute transition-[opacity,filter] duration-500 motion-reduce:transition-none ${dim ? (won ? "opacity-35" : "opacity-15 grayscale") : "opacity-100"}`}
-                  style={{
-                    width: `${100 / (x1 - x0)}%`,
-                    height: `${100 / (y1 - y0)}%`,
-                    left: `${(-x0 / (x1 - x0)) * 100}%`,
-                    top: `${(-y0 / (y1 - y0)) * 100}%`,
-                    mask,
-                    WebkitMask: mask,
-                  }}
+                  className="flex w-full items-center justify-center bg-gradient-to-b from-[#f6f7f8] to-[#d5d9dd] shadow-[0_6px_14px_-6px_rgb(0_0_0/0.55)]"
+                  style={{ height: `${plinthH}cqh` }}
                 >
-                  <Image
-                    src={s.src}
-                    alt={s.alt}
-                    fill
-                    sizes={`(min-width: 1024px) ${Math.ceil(inner * 8.6)}px, ${Math.ceil(inner * 0.92)}vw`}
-                    className="object-cover"
-                  />
+                  <span className="hidden font-serif font-semibold leading-none text-[#3a434c] [font-variant-numeric:lining-nums_tabular-nums] sm:inline" style={{ fontSize: `${plinthH * 0.5}cqh` }}>
+                    {titles > 0 ? `× ${titles}` : ''}
+                  </span>
                 </div>
               </li>
             );
           })}
         </ul>
-
-        {/* The ledge, and its front with the total engraved like a museum plaque */}
-        <div
-          className="absolute inset-x-0 bottom-0 flex flex-col"
-          style={{ height: `${FRONT}cqw` }}
-        >
-          <div
-            aria-hidden
-            className="h-[1.1cqw] shrink-0 border-t border-museum-champagne/40 bg-gradient-to-b from-[#3a332b] to-[#221e1a]"
-          />
-          <div
-            aria-hidden
-            className="flex flex-1 items-center justify-center bg-gradient-to-b from-[#141210] to-[#0d0c0b] shadow-[inset_0_10px_18px_-10px_rgb(0_0_0/0.9)]"
-          >
-            <span
-              className={`flex items-center gap-[1.6cqw] transition-opacity duration-500 ${sportKey === "football" ? "opacity-100" : "opacity-0"}`}
-            >
-              <span className="font-serif text-[7.5cqw] font-medium leading-none text-museum-ivory/90 [font-variant-numeric:lining-nums_tabular-nums]">
-                <Counter value={sportKey === "football" ? total : 0} />
-              </span>
-              <span className="flex flex-col gap-[0.5cqw] font-body text-[max(10px,1.3cqw)] font-medium uppercase leading-none tracking-[0.3em] text-museum-champagne rtl:tracking-normal">
-                <span>{t("home_total", { count: total })}</span>
-                <span className="text-museum-ivory/60 [font-variant-numeric:tabular-nums]">
-                  {firstYear} – {year}
-                </span>
-              </span>
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* The numbers */}
-      <div className="mt-8 flex flex-col lg:mt-0">
-        <div
-          role="tablist"
-          aria-label={t("home_sports")}
-          className="flex h-11 rounded-full border border-museum-ivory/15 bg-museum-ivory/[0.04] p-1"
-        >
-          {sports.map((s, i) => {
-            const selected = s.key === sportKey;
-            return (
-              <button
-                key={s.key}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`${id}-tab-${s.key}`}
-                aria-selected={selected}
-                aria-controls={`${id}-panel`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => choose(s.key)}
-                onKeyDown={(e) => onTabKey(e, i)}
-                className={`flex-1 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-champagne ${
-                  selected
-                    ? "bg-museum-ivory text-museum-hall"
-                    : "text-museum-ivory/75 hover:text-museum-ivory"
-                }`}
-              >
-                {t(s.key === "football" ? "home_football" : "home_basket")}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          role="tabpanel"
-          id={`${id}-panel`}
-          aria-labelledby={`${id}-tab-${sportKey}`}
-          className="grid flex-1"
-        >
-          {/* On wide screens the column sets the shelf's height: the longest sport, invisible, keeps it
-              the same from one tab to the other */}
-          <div
-            aria-hidden
-            className="invisible col-start-1 row-start-1 hidden flex-col lg:flex"
-          >
-            <StatGrid competitions={longest.competitions} />
-            <div className="h-[6.25rem]" />
+      <div className="mx-auto max-w-[1280px] px-6 pb-10 lg:px-12 lg:pb-16">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-12">
+          <div role="tablist" aria-label={t('home_sports')} className="flex h-11 shrink-0 rounded-full border border-museum-ivory/20 bg-museum-ivory/[0.05] p-1 lg:w-80">
+            {sports.map((s, i) => {
+              const selected = s.key === sportKey;
+              return (
+                <button
+                  key={s.key}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${id}-tab-${s.key}`}
+                  aria-selected={selected}
+                  aria-controls={`${id}-panel`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => choose(s.key)}
+                  onKeyDown={(e) => onTabKey(e, i)}
+                  className={`flex-1 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-ivory ${
+                    selected ? 'bg-museum-ivory text-[#252c33]' : 'text-museum-ivory/80 hover:text-museum-ivory'
+                  }`}
+                >
+                  {t(s.key === 'football' ? 'home_football' : 'home_basket')}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="col-start-1 row-start-1 flex flex-col">
-            {sport.competitions.length === 0 ? (
-              <p className="mt-8 max-w-xs text-sm leading-relaxed text-museum-ivory/75">
-                {t("home_basket_empty")}
-              </p>
-            ) : (
-              <>
-                {/* This sport's full list, invisible, keeps the slider in place while the year changes */}
-                <div className="grid">
-                  <ul className="col-start-1 row-start-1 mt-8 grid grid-cols-2 content-start gap-x-5 gap-y-4 sm:gap-x-6 sm:gap-y-5">
-                    {shown.map((c) => (
-                      <Stat
-                        key={c.id}
-                        name={c.name}
-                        scope={c.scope}
-                        count={c.count}
-                        share={c.count / most}
-                        onLight={(on) => setLit(on ? c.id : null)}
-                      />
-                    ))}
-                  </ul>
-                  <div
-                    aria-hidden
-                    className="invisible col-start-1 row-start-1"
-                  >
-                    <StatGrid competitions={sport.competitions} />
-                  </div>
-                </div>
+          {/* The year; kept in place (invisible) on a tab without titles */}
+          <div className={`flex-1 ${sport.competitions.length ? '' : 'invisible'}`}>
+            <div className="relative h-11">
+              <input
+                type="range"
+                min={firstYear}
+                max={currentYear}
+                step={1}
+                value={year}
+                disabled={!sport.competitions.length}
+                onChange={(e) => setYear(Number(e.target.value))}
+                onKeyDown={onRangeKey}
+                aria-label={t('home_year')}
+                aria-valuetext={t('home_year_value', { year })}
+                className="honours-range absolute inset-0 h-11 w-full"
+                style={{ '--fill': `calc(32px + ${pct} * (100% - 64px))` } as CSSProperties}
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 flex h-7 w-16 -translate-y-1/2 items-center justify-center text-[13px] font-bold text-[#252c33] [font-variant-numeric:tabular-nums]"
+                style={{ insetInlineStart: `calc(${pct} * (100% - 64px))` }}
+              >
+                {year}
+              </span>
+            </div>
+            <div aria-hidden className="mt-1 flex justify-between text-[11px] text-museum-ivory/65 [font-variant-numeric:tabular-nums]">
+              <span>{firstYear}</span>
+              <span>{currentYear}</span>
+            </div>
+          </div>
+        </div>
 
-                <div className="mt-auto pt-8">
-                  <div className="relative h-11">
-                    <input
-                      type="range"
-                      min={firstYear}
-                      max={currentYear}
-                      step={1}
-                      value={year}
-                      onChange={(e) => setYear(Number(e.target.value))}
-                      onKeyDown={onRangeKey}
-                      aria-label={t("home_year")}
-                      aria-valuetext={t("home_year_value", { year })}
-                      className="honours-range absolute inset-0 h-11 w-full"
-                      style={
-                        {
-                          "--fill": `calc(32px + ${pct} * (100% - 64px))`,
-                        } as CSSProperties
-                      }
-                    />
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute top-1/2 flex h-7 w-16 -translate-y-1/2 items-center justify-center text-[13px] font-bold text-museum-hall [font-variant-numeric:tabular-nums]"
-                      style={{
-                        insetInlineStart: `calc(${pct} * (100% - 64px))`,
-                      }}
-                    >
-                      {year}
-                    </span>
-                  </div>
-                  <div
-                    aria-hidden
-                    className="mt-1 flex justify-between text-[11px] text-museum-ivory/60 [font-variant-numeric:tabular-nums]"
-                  >
-                    <span>{firstYear}</span>
-                    <span>{currentYear}</span>
-                  </div>
+        <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${sportKey}`} className="grid">
+          {/* On wide screens the longest list, invisible, keeps the section's height from one tab to the other */}
+          <div aria-hidden className="invisible col-start-1 row-start-1 hidden lg:block">
+            <StatGrid competitions={longest.competitions} />
+          </div>
+
+          <div className="col-start-1 row-start-1">
+            {sport.competitions.length === 0 ? (
+              <p className="mt-8 max-w-md text-sm leading-relaxed text-museum-ivory/80">{t('home_basket_empty')}</p>
+            ) : (
+              // This sport's full list, invisible, keeps what follows in place while the year changes
+              <div className="grid">
+                <ul className={`col-start-1 row-start-1 content-start ${GRID}`}>
+                  {shown.map((c) => (
+                    <Stat key={c.id} name={c.name} scope={c.scope} count={c.count} share={c.count / most} onLight={(on) => setLit(on ? c.id : null)} />
+                  ))}
+                </ul>
+                <div aria-hidden className="invisible col-start-1 row-start-1">
+                  <StatGrid competitions={sport.competitions} />
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
+
+        <div className="mt-10">{cta}</div>
       </div>
     </div>
   );
 }
 
+const GRID = 'mt-8 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-5';
+
 /** Every competition at its full count: the space the list can take (rendered invisible) */
 function StatGrid({ competitions }: { competitions: HonoursCompetition[] }) {
   return (
-    <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-4 sm:gap-x-6 sm:gap-y-5">
+    <ul className={GRID}>
       {competitions.map((c) => (
-        <Stat
-          key={c.id}
-          name={c.name}
-          scope={c.scope}
-          count={c.years.length}
-          share={1}
-        />
+        <Stat key={c.id} name={c.name} scope={c.scope} count={c.years.length} share={1} />
       ))}
     </ul>
   );
 }
 
-function Stat({
-  name,
-  scope,
-  count,
-  share,
-  onLight,
-}: {
-  name: string;
-  scope: HonoursCompetition["scope"];
-  count: number;
-  share: number;
-  onLight?: (on: boolean) => void;
-}) {
+function Stat({ name, scope, count, share, onLight }: { name: string; scope: HonoursCompetition['scope']; count: number; share: number; onLight?: (on: boolean) => void }) {
   return (
-    <li
-      onMouseEnter={() => onLight?.(true)}
-      onMouseLeave={() => onLight?.(false)}
-    >
+    <li onMouseEnter={() => onLight?.(true)} onMouseLeave={() => onLight?.(false)}>
       <div className="flex items-center gap-2.5">
         <CompetitionIcon scope={scope} />
-        <span
-          aria-hidden
-          className="font-serif text-3xl font-semibold leading-none sm:text-4xl [font-variant-numeric:lining-nums_tabular-nums]"
-        >
+        <span aria-hidden className="font-serif text-3xl font-semibold leading-none [font-variant-numeric:lining-nums_tabular-nums] sm:text-4xl">
           <Counter value={count} />
         </span>
         <span className="sr-only">{count}, </span>
       </div>
-      <p className="mt-2 line-clamp-2 min-h-[2.5em] text-xs sm:text-[13px] leading-[1.25] text-museum-ivory/75">
-        {name}
-      </p>
-      <div aria-hidden className="mt-2 h-1 rounded-full bg-museum-ivory/10">
-        <div
-          className="h-full rounded-full bg-wydad-red transition-[width] duration-500 motion-reduce:transition-none"
-          style={{ width: `${share * 100}%` }}
-        />
+      <p className="mt-2 line-clamp-2 min-h-[2.5em] text-xs leading-[1.25] text-museum-ivory/80 sm:text-[13px]">{name}</p>
+      <div aria-hidden className="mt-2 h-1 rounded-full bg-museum-ivory/15">
+        <div className="h-full rounded-full bg-wydad-red transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${share * 100}%` }} />
       </div>
     </li>
   );
 }
 
 /** A cup for national titles, a globe for international ones */
-function CompetitionIcon({ scope }: { scope: HonoursCompetition["scope"] }) {
+function CompetitionIcon({ scope }: { scope: HonoursCompetition['scope'] }) {
   return (
     <svg
       aria-hidden
@@ -411,7 +295,7 @@ function CompetitionIcon({ scope }: { scope: HonoursCompetition["scope"] }) {
       strokeLinejoin="round"
       className="h-6 w-6 shrink-0 text-museum-champagne sm:h-7 sm:w-7"
     >
-      {scope === "national" ? (
+      {scope === 'national' ? (
         <path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 1.5H5a3 3 0 0 0 3 3.5m8-3.5h3a3 3 0 0 1-3 3.5M12 13v4m-3.5 3h7l-1-3h-5l-1 3Z" />
       ) : (
         <>
@@ -431,7 +315,7 @@ function Counter({ value }: { value: number }) {
   useEffect(() => {
     const start = from.current;
     if (start === value) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       from.current = value;
       setShown(value);
       return;
