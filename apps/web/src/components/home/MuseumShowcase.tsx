@@ -50,7 +50,7 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
     <div className="relative mx-3 sm:mx-4 md:mx-8">
       <section
         aria-labelledby="home-museum"
-        className="relative isolate overflow-hidden rounded-[1.25rem] bg-[#252c33] text-museum-ivory sm:rounded-[1.5rem] md:rounded-[2rem]"
+        className="relative isolate overflow-hidden rounded-[1.25rem] bg-[#181d22] text-museum-ivory sm:rounded-[1.5rem] md:rounded-[2rem]"
       >
         <div className="mx-auto max-w-[1280px] px-6 pt-10 lg:px-12 lg:pt-16">
           <p className="font-body text-[11px] font-medium uppercase tracking-[0.42em] text-museum-champagne sm:text-xs rtl:tracking-normal">{t('home_label')}</p>
@@ -66,7 +66,7 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
           cta={
             <Link
               href="/club/honours"
-              className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-museum-ivory/35 px-6 py-2.5 font-body text-sm font-semibold text-museum-ivory transition-colors hover:border-museum-ivory hover:bg-museum-ivory hover:text-[#252c33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-[#252c33]"
+              className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-museum-ivory/35 px-6 py-2.5 font-body text-sm font-semibold text-museum-ivory transition-colors hover:border-museum-ivory hover:bg-museum-ivory hover:text-[#181d22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-ivory focus-visible:ring-offset-2 focus-visible:ring-offset-[#181d22]"
             >
               {t('home_cta_full')}
               <span aria-hidden className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">

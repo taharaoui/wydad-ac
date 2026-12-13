@@ -33,18 +33,17 @@ export interface ShelfTrophy {
 /**
  * The museum wall (generated with Higgsfield, empty: the trophies are the club's own renders, set on
  * it here). Measured on the image: the lit niche starts at 35.5% of its height and the trophies
- * stand on the shelf's surface at 63.5%. The wall is shown down to 76% of its height.
+ * stand on the shelf's surface at 63.5%. The photo is filled from its top down to 76% of its
+ * height, and cropped at both sides to the shape of its column.
  */
 const WALL = { src: '/images/honours/museum-wall.webp', ratio: 1520 / 2688 };
 const NICHE_TOP = 0.355;
 const SHELF_LINE = 0.635;
 const CROP = 0.76;
-/** Below this width the wall is cropped at both sides rather than shrunk further, in px */
-const MIN_WALL = 560;
 /** The tallest trophy, as a share of the niche's height (the LED strip stays clear above it) */
 const TALLEST = 0.8;
 /** Share of the shelf's width the trophies may take together, so they always fit with air between */
-const FILL = 0.7;
+const FILL = 0.74;
 
 /**
  * The home museum's interactive part: the trophies on the shelf, then the titles per competition up
@@ -97,8 +96,8 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
     setYear((y) => Math.min(currentYear, Math.max(firstYear, y + step)));
   };
 
-  // The tallest trophy's height: set by the niche's height (cqh of the stage), and capped by the
-  // stage's width (cqw) so the whole row always fits on the shelf
+  // The tallest trophy's height: set by the niche's height (cqh of the photo), and capped by the
+  // photo's visible width (cqw) so the whole row always fits on the shelf
   const niche = ((SHELF_LINE - NICHE_TOP) / CROP) * 100;
   const silhouette = (s: ShelfTrophy) => ((s.box[2] - s.box[0]) * s.aspect) / (s.box[3] - s.box[1]);
   const rowWidth = shelf.reduce((sum, s) => sum + s.height * silhouette(s), 0);
@@ -106,19 +105,19 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
   const pct = currentYear > firstYear ? (year - firstYear) / (currentYear - firstYear) : 1;
 
   return (
-    <div style={{ containerType: 'inline-size' }}>
-      {/* The museum wall, edge to edge, its top and bottom melting into the section */}
-      <div
-        className="relative mt-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_86%,transparent)] lg:mt-0"
-        style={{ height: `calc(max(100cqw, ${MIN_WALL}px) * ${WALL.ratio * CROP})`, containerType: 'size' }}
-      >
-        <div className="absolute left-1/2 top-0 -translate-x-1/2" style={{ width: `max(100%, ${MIN_WALL}px)`, aspectRatio: `${1 / WALL.ratio}` }}>
-          <Image src={WALL.src} alt="" fill sizes={`max(100vw, ${MIN_WALL}px)`} className="object-cover" />
-        </div>
+    <div className="mx-auto max-w-[1280px] px-6 pb-10 pt-8 lg:px-12 lg:pb-16">
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-12">
+        {/* The photo of the museum wall, on its own: as tall as the records beside it */}
+        <div className="relative aspect-[16/10] overflow-hidden rounded-3xl xl:aspect-auto xl:h-full xl:min-h-[28rem]" style={{ containerType: 'size' }}>
+          <div
+            className="absolute left-1/2 top-0 -translate-x-1/2"
+            style={{ width: `max(100%, ${100 / (WALL.ratio * CROP)}cqh)`, aspectRatio: `${1 / WALL.ratio}` }}
+          >
+            <Image src={WALL.src} alt="" fill sizes="(min-width: 1280px) 1500px, 150vw" className="object-cover" />
 
         <ul
           className="absolute flex items-end justify-evenly"
-          style={{ top: `${(NICHE_TOP / CROP) * 100}%`, bottom: `${(1 - SHELF_LINE / CROP) * 100}%`, insetInline: 'max(12px, 7%)' }}
+          style={{ top: `${NICHE_TOP * 100}%`, bottom: `${(1 - SHELF_LINE) * 100}%`, insetInline: 'calc((100% - 100cqw) / 2 + max(12px, 6cqw))' }}
         >
           {shelf.map((s) => {
             const [x0, y0, x1, y1] = s.box;
@@ -167,12 +166,12 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
             );
           })}
         </ul>
-      </div>
+          </div>
+        </div>
 
-      {/* The numbers */}
-      <div className="mx-auto max-w-[1280px] px-6 pb-10 lg:px-12 lg:pb-16">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-12">
-          <div role="tablist" aria-label={t('home_sports')} className="flex h-11 shrink-0 rounded-full border border-museum-ivory/20 bg-museum-ivory/[0.05] p-1 lg:w-80">
+        {/* The records, beside the photo */}
+        <div className="mt-8 flex flex-col xl:mt-0">
+          <div role="tablist" aria-label={t('home_sports')} className="flex h-11 shrink-0 rounded-full border border-museum-ivory/20 bg-museum-ivory/[0.05] p-1">
             {sports.map((s, i) => {
               const selected = s.key === sportKey;
               return (
@@ -190,7 +189,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                   onClick={() => choose(s.key)}
                   onKeyDown={(e) => onTabKey(e, i)}
                   className={`flex-1 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-museum-ivory ${
-                    selected ? 'bg-museum-ivory text-[#252c33]' : 'text-museum-ivory/80 hover:text-museum-ivory'
+                    selected ? 'bg-museum-ivory text-[#181d22]' : 'text-museum-ivory/80 hover:text-museum-ivory'
                   }`}
                 >
                   {t(s.key === 'football' ? 'home_football' : 'home_basket')}
@@ -199,70 +198,71 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
             })}
           </div>
 
-          {/* The year; kept in place (invisible) on a tab without titles */}
-          <div className={`flex-1 ${sport.competitions.length ? '' : 'invisible'}`}>
-            <div className="relative h-11">
-              <input
-                type="range"
-                min={firstYear}
-                max={currentYear}
-                step={1}
-                value={year}
-                disabled={!sport.competitions.length}
-                onChange={(e) => setYear(Number(e.target.value))}
-                onKeyDown={onRangeKey}
-                aria-label={t('home_year')}
-                aria-valuetext={t('home_year_value', { year })}
-                className="honours-range absolute inset-0 h-11 w-full"
-                style={{ '--fill': `calc(32px + ${pct} * (100% - 64px))` } as CSSProperties}
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 flex h-7 w-16 -translate-y-1/2 items-center justify-center text-[13px] font-bold text-[#252c33] [font-variant-numeric:tabular-nums]"
-                style={{ insetInlineStart: `calc(${pct} * (100% - 64px))` }}
-              >
-                {year}
-              </span>
+          <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${sportKey}`} className="grid flex-1">
+            {/* On wide screens the longest list, invisible, keeps the column (and the photo) the same height from one tab to the other */}
+            <div aria-hidden className="invisible col-start-1 row-start-1 hidden flex-col xl:flex">
+              <StatGrid competitions={longest.competitions} />
+              <div className="h-[6.25rem]" />
             </div>
-            <div aria-hidden className="mt-1 flex justify-between text-[11px] text-museum-ivory/65 [font-variant-numeric:tabular-nums]">
-              <span>{firstYear}</span>
-              <span>{currentYear}</span>
+
+            <div className="col-start-1 row-start-1 flex flex-col">
+              {sport.competitions.length === 0 ? (
+                <p className="mt-8 max-w-md text-sm leading-relaxed text-museum-ivory/80">{t('home_basket_empty')}</p>
+              ) : (
+                <>
+                  {/* This sport's full list, invisible, keeps the slider in place while the year changes */}
+                  <div className="grid">
+                    <ul className={`col-start-1 row-start-1 content-start ${GRID}`}>
+                      {shown.map((c) => (
+                        <Stat key={c.id} name={c.name} scope={c.scope} count={c.count} share={c.count / most} onLight={(on) => setLit(on ? c.id : null)} />
+                      ))}
+                    </ul>
+                    <div aria-hidden className="invisible col-start-1 row-start-1">
+                      <StatGrid competitions={sport.competitions} />
+                    </div>
+                  </div>
+
+                  <div className="mt-auto pt-8">
+                    <div className="relative h-11">
+                      <input
+                        type="range"
+                        min={firstYear}
+                        max={currentYear}
+                        step={1}
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                        onKeyDown={onRangeKey}
+                        aria-label={t('home_year')}
+                        aria-valuetext={t('home_year_value', { year })}
+                        className="honours-range absolute inset-0 h-11 w-full"
+                        style={{ '--fill': `calc(32px + ${pct} * (100% - 64px))` } as CSSProperties}
+                      />
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute top-1/2 flex h-7 w-16 -translate-y-1/2 items-center justify-center text-[13px] font-bold text-[#181d22] [font-variant-numeric:tabular-nums]"
+                        style={{ insetInlineStart: `calc(${pct} * (100% - 64px))` }}
+                      >
+                        {year}
+                      </span>
+                    </div>
+                    <div aria-hidden className="mt-1 flex justify-between text-[11px] text-museum-ivory/65 [font-variant-numeric:tabular-nums]">
+                      <span>{firstYear}</span>
+                      <span>{currentYear}</span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
-
-        <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${sportKey}`} className="grid">
-          {/* On wide screens the longest list, invisible, keeps the section's height from one tab to the other */}
-          <div aria-hidden className="invisible col-start-1 row-start-1 hidden lg:block">
-            <StatGrid competitions={longest.competitions} />
-          </div>
-
-          <div className="col-start-1 row-start-1">
-            {sport.competitions.length === 0 ? (
-              <p className="mt-8 max-w-md text-sm leading-relaxed text-museum-ivory/80">{t('home_basket_empty')}</p>
-            ) : (
-              // This sport's full list, invisible, keeps what follows in place while the year changes
-              <div className="grid">
-                <ul className={`col-start-1 row-start-1 content-start ${GRID}`}>
-                  {shown.map((c) => (
-                    <Stat key={c.id} name={c.name} scope={c.scope} count={c.count} share={c.count / most} onLight={(on) => setLit(on ? c.id : null)} />
-                  ))}
-                </ul>
-                <div aria-hidden className="invisible col-start-1 row-start-1">
-                  <StatGrid competitions={sport.competitions} />
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-10">{cta}</div>
       </div>
+
+      <div className="mt-10">{cta}</div>
     </div>
   );
 }
 
-const GRID = 'mt-8 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-5';
+const GRID = 'mt-8 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-5 xl:grid-cols-2 xl:gap-x-6 xl:gap-y-5';
 
 /** Every competition at its full count: the space the list can take (rendered invisible) */
 function StatGrid({ competitions }: { competitions: HonoursCompetition[] }) {
