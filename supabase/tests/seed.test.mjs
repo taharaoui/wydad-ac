@@ -90,6 +90,8 @@ test('the teams migration adds the teams section, the U23 team and the U23 staff
     delete from public.navigation_items where href = '/team/espoirs/staff';
     delete from public.teams where slug = 'wydad-espoirs';
     update public.home_sections set sort = 999 where key = 'news';
+    -- The seed of that time had the standings further down (the current seed puts them right after the fixtures)
+    update public.home_sections set sort = 40 where key = 'standings';
   `);
   await db.exec(migration);
   await db.exec(migration); // runs twice harmlessly

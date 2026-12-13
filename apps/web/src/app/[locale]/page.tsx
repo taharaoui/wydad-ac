@@ -136,7 +136,7 @@ export default async function HomePage({
         </section>
       </ScrollReveal>
     ),
-    // The museum, right after the news: a full-bleed panel like the Gold showcase
+    // The museum: a full-bleed panel like the Gold showcase (right under it, by default)
     museum: (title) => (
       <ScrollReveal delay={100}>
         <div className="my-10 sm:my-12 md:my-16">
@@ -144,9 +144,12 @@ export default async function HomePage({
         </div>
       </ScrollReveal>
     ),
+    // Its own space above: it can follow any section (the standings table, by default)
     teams: (title) => (
       <ScrollReveal delay={100}>
-        <TeamsHub title={title} />
+        <div className="pt-12 sm:pt-16">
+          <TeamsHub title={title} />
+        </div>
       </ScrollReveal>
     ),
     // Last section before the footer by default; the section above it ends with pb-16, so the band
