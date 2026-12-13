@@ -6,7 +6,7 @@ export const metadata = { title: 'Activer mon compte' };
 export const dynamic = 'force-dynamic';
 
 /** Landing page of an invitation link: the new member chooses their password */
-export default function AcceptPage({ searchParams }: { searchParams: { token_hash?: string; type?: string } }) {
+export default function AcceptPage({ searchParams }: { searchParams: { token_hash?: string; code?: string; type?: string } }) {
   const type = searchParams.type === 'recovery' ? 'recovery' : 'invite';
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
@@ -17,8 +17,8 @@ export default function AcceptPage({ searchParams }: { searchParams: { token_has
           <p className="mt-1 text-sm text-fg-muted">Wydad Athletic Club</p>
         </div>
         <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
-          {searchParams.token_hash ? (
-            <AcceptForm tokenHash={searchParams.token_hash} type={type} />
+          {searchParams.token_hash || searchParams.code ? (
+            <AcceptForm tokenHash={searchParams.token_hash ?? ''} code={searchParams.code ?? ''} type={type} />
           ) : (
             <p className="text-sm text-fg-secondary">Lien incomplet. Ouvrez le lien d’invitation en entier, ou demandez-en un nouveau à un administrateur.</p>
           )}

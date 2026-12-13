@@ -9,7 +9,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from './config'
  */
 export async function adminMiddleware(request: NextRequest) {
   // Pages open without a session: sign-in and invitation acceptance
-  const isLogin = request.nextUrl.pathname === '/admin/login' || request.nextUrl.pathname === '/admin/accept';
+  const isLogin = ['/admin/login', '/admin/accept', '/admin/forgot'].includes(request.nextUrl.pathname);
   if (!isSupabaseConfigured()) return isLogin ? NextResponse.next() : NextResponse.redirect(new URL('/admin/login', request.url));
 
   let response = NextResponse.next({ request });

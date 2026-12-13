@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSessionClient } from '@/lib/supabase/server';
 import { CMS_TAG, isSupabaseConfigured } from '@/lib/supabase/config';
@@ -61,22 +62,52 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
 }
 
 /**
+ * "Mot de passe oublié" : Supabase e-mails a link to choose a new password (/admin/accept). The
+ * answer is the same whether the address has an account or not, so the form can't be used to find
+ * out who has one.
+ */
+export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured()) return { message: 'Supabase n’est pas encore configuré (voir docs/ADMIN.md).' };
+  const email = String(form.get('email') ?? '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { message: 'Adresse e-mail invalide.', errors: { email: 'Invalide' } };
+  const h = headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host');
+  const proto = h.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https');
+  const origin = host ? `${proto}://${host}` : process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const { error } = await createSessionClient().auth.resetPasswordForEmail(email, { redirectTo: `${origin}/admin/accept?type=recovery` });
+  // Logged for the team; the person sees the same answer either way (except when sending is throttled)
+  if (error) {
+    console.warn('[admin] password reset e-mail:', error.message);
+    if (/rate|limit|seconds/i.test(error.message)) return { message: 'Trop de demandes rapprochées : réessayez dans quelques minutes.' };
+  }
+  return { ok: true, message: 'Si un compte existe pour cette adresse, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe. Ouvrez-le dans ce même navigateur. Pensez à regarder dans les courriers indésirables.' };
+}
+
+/**
  * Invitation (or new access link): checks the one-time token from the link, signs the person in and
  * sets the password they chose. A form, not a page load, so mail scanners opening the link don't
  * use the token up.
  */
 export async function acceptInvite(_: FormState, form: FormData): Promise<FormState> {
   const tokenHash = String(form.get('token_hash') ?? '');
+  // Link of the "mot de passe oublié" e-mail (PKCE: opened in the browser that asked for it)
+  const code = String(form.get('code') ?? '');
   const type = form.get('type') === 'recovery' ? 'recovery' : 'invite';
   const password = String(form.get('password') ?? '');
   const confirm = String(form.get('confirm') ?? '');
-  if (!tokenHash) return { message: 'Lien incomplet : ouvrez le lien reçu en entier.' };
+  if (!tokenHash && !code) return { message: 'Lien incomplet : ouvrez le lien reçu en entier.' };
   if (password.length < 10) return { message: 'Le mot de passe doit faire au moins 10 caractères.', errors: { password: 'Trop court' } };
   if (password !== confirm) return { message: 'Les deux mots de passe ne sont pas identiques.', errors: { confirm: 'Différent' } };
 
   const supabase = createSessionClient();
-  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-  if (error) return { message: 'Ce lien n’est plus valable (déjà utilisé ou expiré). Demandez un nouveau lien à un administrateur.' };
+  const { error } = code ? await supabase.auth.exchangeCodeForSession(code) : await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error) {
+    return {
+      message: code
+        ? 'Ce lien n’est plus valable (déjà utilisé, expiré, ou ouvert dans un autre navigateur que celui de la demande). Refaites une demande depuis « Mot de passe oublié ».'
+        : 'Ce lien n’est plus valable (déjà utilisé ou expiré). Demandez un nouveau lien à un administrateur.',
+    };
+  }
   const { error: pwError } = await supabase.auth.updateUser({ password });
   if (pwError) return { message: `Mot de passe refusé : ${pwError.message}` };
   const { data: isStaff } = await supabase.rpc('is_staff');
