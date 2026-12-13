@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { HONOURS, seasonYear, type Lang } from '@/lib/palmares';
+import { HONOURS, seasonYear, span, type Lang } from '@/lib/palmares';
 import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPanel';
 
 /**
@@ -41,7 +41,20 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
   const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, box, height }) => {
     const h = HONOURS.find((x) => x.id === id);
     if (!h?.photo?.mask) return [];
-    return [{ id, src: h.photo.src, mask: h.photo.mask, alt: h.photo.alt[lang], box, height, aspect: h.photo.width / h.photo.height }];
+    const { first, last } = span(h);
+    return [
+      {
+        id,
+        src: h.photo.src,
+        mask: h.photo.mask,
+        alt: h.photo.alt[lang],
+        name: h.name[lang],
+        years: first === last ? `${first}` : `${first} – ${last}`,
+        box,
+        height,
+        aspect: h.photo.width / h.photo.height,
+      },
+    ];
   });
 
   return (

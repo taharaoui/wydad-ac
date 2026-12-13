@@ -22,6 +22,9 @@ export interface ShelfTrophy {
   src: string;
   mask: string;
   alt: string;
+  /** Its name and the years it was won, for the label on its plinth */
+  name: string;
+  years: string;
   /** Silhouette inside the render: left, top, right, bottom, as fractions of the image */
   box: [number, number, number, number];
   /** Relative to the tallest trophy on the shelf (1) */
@@ -42,8 +45,8 @@ const CROP = 0.76;
 /** Below this width the wall is cropped at both sides rather than shrunk further, in px */
 const MIN_WALL = 560;
 /** Shares of the niche's height: the tallest trophy, and the plinths */
-const TROPHY = 0.8;
-const PLINTH = 0.15;
+const TROPHY = 0.72;
+const PLINTH = 0.24;
 
 /**
  * The home museum's interactive part: the trophies on the shelf, then the titles per competition up
@@ -126,7 +129,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
             const mask = `url(${s.mask}) center / 100% 100% no-repeat`;
             const inner = (h / (y1 - y0)) * s.aspect;
             return (
-              <li key={s.id} className="flex flex-col items-center" style={{ width: `${Math.max(w * 1.2, plinthH * 1.6)}cqh` }}>
+              <li key={s.id} className="flex flex-col items-center" style={{ width: `max(${w * 1.1}cqh, min(22cqh, 10.5cqw))` }}>
                 <div className="relative" style={{ width: `${w}cqh`, height: `${h}cqh` }}>
                   <div
                     className={`absolute transition-[opacity,filter] duration-500 motion-reduce:transition-none ${dim ? (titles ? 'opacity-40' : 'opacity-20 grayscale') : 'opacity-100'}`}
@@ -142,14 +145,17 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                     <Image src={s.src} alt={s.alt} fill sizes={`(min-width: 1024px) ${Math.ceil(inner * 6)}px, ${Math.ceil(inner * 2.2)}px`} className="object-cover" />
                   </div>
                 </div>
-                {/* The white plinth, with the number of times it was won */}
+                {/* The white plinth and its label, as in a museum: the trophy's name, then its years */}
                 <div
                   aria-hidden
-                  className="flex w-full items-center justify-center bg-gradient-to-b from-[#f6f7f8] to-[#d5d9dd] shadow-[0_6px_14px_-6px_rgb(0_0_0/0.55)]"
+                  className="flex w-full flex-col items-center justify-center bg-gradient-to-b from-[#f6f7f8] to-[#d5d9dd] px-[7%] text-center shadow-[0_6px_14px_-6px_rgb(0_0_0/0.55)]"
                   style={{ height: `${plinthH}cqh` }}
                 >
-                  <span className="hidden font-serif font-semibold leading-none text-[#3a434c] [font-variant-numeric:lining-nums_tabular-nums] sm:inline" style={{ fontSize: `${plinthH * 0.5}cqh` }}>
-                    {titles > 0 ? `× ${titles}` : ''}
+                  <span className="hidden font-body font-semibold leading-[1.15] text-[#2b3239] [overflow-wrap:anywhere] xl:line-clamp-2" style={{ fontSize: 'max(9px, 1.7cqh)' }}>
+                    {s.name}
+                  </span>
+                  <span className="mt-[0.5cqh] hidden font-body tracking-[0.08em] text-[#59626b] [font-variant-numeric:tabular-nums] xl:block" style={{ fontSize: 'max(8px, 1.4cqh)' }}>
+                    {s.years}
                   </span>
                 </div>
               </li>
