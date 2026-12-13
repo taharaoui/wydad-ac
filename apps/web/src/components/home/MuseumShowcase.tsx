@@ -1,13 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { HONOURS, seasonYear, span, type Lang } from '@/lib/palmares';
+import { HONOURS, seasonYear, type Lang } from '@/lib/palmares';
 import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPanel';
 
 /**
  * Trophies on the home shelf, left to right: the league plate and the Champions League trophy in the
  * middle, the others around them. `box` is the trophy's silhouette inside its render (left, top,
  * right, bottom, as fractions of the image), measured on public/trophies/<id>-mask.png, so every
- * trophy stands on its plinth whatever the framing of its render. `height` is relative to the
+ * trophy stands on the shelf whatever the framing of its render. `height` is relative to the
  * tallest (1). Renders exist only for these eight; the others are counted below the shelf.
  */
 const SHELF: { id: string; box: [number, number, number, number]; height: number }[] = [
@@ -41,20 +41,7 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
   const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, box, height }) => {
     const h = HONOURS.find((x) => x.id === id);
     if (!h?.photo?.mask) return [];
-    const { first, last } = span(h);
-    return [
-      {
-        id,
-        src: h.photo.src,
-        mask: h.photo.mask,
-        alt: h.photo.alt[lang],
-        name: h.name[lang],
-        years: first === last ? `${first}` : `${first} – ${last}`,
-        box,
-        height,
-        aspect: h.photo.width / h.photo.height,
-      },
-    ];
+    return [{ id, src: h.photo.src, mask: h.photo.mask, alt: h.photo.alt[lang], box, height, aspect: h.photo.width / h.photo.height }];
   });
 
   return (

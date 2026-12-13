@@ -22,9 +22,6 @@ export interface ShelfTrophy {
   src: string;
   mask: string;
   alt: string;
-  /** Its name and the years it was won, for the label on its plinth */
-  name: string;
-  years: string;
   /** Silhouette inside the render: left, top, right, bottom, as fractions of the image */
   box: [number, number, number, number];
   /** Relative to the tallest trophy on the shelf (1) */
@@ -35,8 +32,8 @@ export interface ShelfTrophy {
 
 /**
  * The museum wall (generated with Higgsfield, empty: the trophies are the club's own renders, set on
- * it here). Measured on the image: the lit niche starts at 35.5% of its height and the shelf's
- * surface, where the plinths stand, is at 63.5%. The wall is shown down to 76% of its height.
+ * it here). Measured on the image: the lit niche starts at 35.5% of its height and the trophies
+ * stand on the shelf's surface at 63.5%. The wall is shown down to 76% of its height.
  */
 const WALL = { src: '/images/honours/museum-wall.webp', ratio: 1520 / 2688 };
 const NICHE_TOP = 0.355;
@@ -44,9 +41,10 @@ const SHELF_LINE = 0.635;
 const CROP = 0.76;
 /** Below this width the wall is cropped at both sides rather than shrunk further, in px */
 const MIN_WALL = 560;
-/** Shares of the niche's height: the tallest trophy, and the plinths */
-const TROPHY = 0.72;
-const PLINTH = 0.24;
+/** The tallest trophy, as a share of the niche's height (the LED strip stays clear above it) */
+const TALLEST = 0.8;
+/** Share of the shelf's width the trophies may take together, so they always fit with air between */
+const FILL = 0.7;
 
 /**
  * The home museum's interactive part: the trophies on the shelf, then the titles per competition up
@@ -99,10 +97,12 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
     setYear((y) => Math.min(currentYear, Math.max(firstYear, y + step)));
   };
 
-  // Sizes on the shelf, in cqh of the stage: the niche's height, then each trophy and its plinth
+  // The tallest trophy's height: set by the niche's height (cqh of the stage), and capped by the
+  // stage's width (cqw) so the whole row always fits on the shelf
   const niche = ((SHELF_LINE - NICHE_TOP) / CROP) * 100;
-  const plinthH = PLINTH * niche;
   const silhouette = (s: ShelfTrophy) => ((s.box[2] - s.box[0]) * s.aspect) / (s.box[3] - s.box[1]);
+  const rowWidth = shelf.reduce((sum, s) => sum + s.height * silhouette(s), 0);
+  const tallest = `min(${TALLEST * niche}cqh, ${(FILL * 100) / rowWidth}cqw)`;
   const pct = currentYear > firstYear ? (year - firstYear) / (currentYear - firstYear) : 1;
 
   return (
@@ -118,21 +118,26 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
 
         <ul
           className="absolute flex items-end justify-evenly"
-          style={{ top: `${(NICHE_TOP / CROP) * 100}%`, bottom: `${(1 - SHELF_LINE / CROP) * 100}%`, insetInline: 'max(8px, 6%)' }}
+          style={{ top: `${(NICHE_TOP / CROP) * 100}%`, bottom: `${(1 - SHELF_LINE / CROP) * 100}%`, insetInline: 'max(12px, 7%)' }}
         >
           {shelf.map((s) => {
-            const h = s.height * TROPHY * niche;
-            const w = h * silhouette(s);
             const [x0, y0, x1, y1] = s.box;
             const titles = titlesOf(s.id);
-            const dim = titles === 0 || (lit !== null && lit !== s.id);
+            // Not won yet at the chosen year: its light is off. Another competition pointed at: dimmed
+            const light = titles === 0 ? 'brightness-[0.3] saturate-[0.3]' : lit !== null && lit !== s.id ? 'brightness-[0.55]' : '';
             const mask = `url(${s.mask}) center / 100% 100% no-repeat`;
-            const inner = (h / (y1 - y0)) * s.aspect;
+            const inner = (s.height / (y1 - y0)) * s.aspect;
             return (
-              <li key={s.id} className="flex flex-col items-center" style={{ width: `max(${w * 1.1}cqh, min(22cqh, 10.5cqw))` }}>
-                <div className="relative" style={{ width: `${w}cqh`, height: `${h}cqh` }}>
+              <li key={s.id} className="relative shrink-0" style={{ width: `calc(${tallest} * ${s.height * silhouette(s)})`, height: `calc(${tallest} * ${s.height})` }}>
+                {/* Where it touches the shelf */}
+                <div
+                  aria-hidden
+                  className="absolute -bottom-[0.5cqh] left-1/2 h-[1.6cqh] w-[115%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(0_0_0/0.6),transparent)]"
+                />
+                {/* Its shadow on the back wall, from the light above */}
+                <div className={`absolute inset-0 transition-[filter] duration-500 [filter:drop-shadow(0_0.9cqh_1.4cqh_rgb(8_12_16/0.4))] motion-reduce:transition-none`}>
                   <div
-                    className={`absolute transition-[opacity,filter] duration-500 motion-reduce:transition-none ${dim ? (titles ? 'opacity-40' : 'opacity-20 grayscale') : 'opacity-100'}`}
+                    className={`absolute transition-[filter] duration-500 motion-reduce:transition-none ${light}`}
                     style={{
                       width: `${100 / (x1 - x0)}%`,
                       height: `${100 / (y1 - y0)}%`,
@@ -142,21 +147,20 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                       WebkitMask: mask,
                     }}
                   >
-                    <Image src={s.src} alt={s.alt} fill sizes={`(min-width: 1024px) ${Math.ceil(inner * 6)}px, ${Math.ceil(inner * 2.2)}px`} className="object-cover" />
+                    <Image
+                      src={s.src}
+                      alt={s.alt}
+                      fill
+                      sizes={`(min-width: 1024px) ${Math.ceil(inner * 260)}px, ${Math.ceil(inner * 100)}px`}
+                      className="object-cover"
+                    />
+                    {/* The niche's cool light from above: brighter at the top, falling off at the base */}
+                    <div aria-hidden className="absolute inset-0 bg-[#c4d3e2] opacity-[0.14] mix-blend-color" />
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-b from-[rgb(226_236_246/0.45)] via-transparent to-[rgb(8_12_18/0.5)] mix-blend-soft-light"
+                    />
                   </div>
-                </div>
-                {/* The white plinth and its label, as in a museum: the trophy's name, then its years */}
-                <div
-                  aria-hidden
-                  className="flex w-full flex-col items-center justify-center bg-gradient-to-b from-[#f6f7f8] to-[#d5d9dd] px-[7%] text-center shadow-[0_6px_14px_-6px_rgb(0_0_0/0.55)]"
-                  style={{ height: `${plinthH}cqh` }}
-                >
-                  <span className="hidden font-body font-semibold leading-[1.15] text-[#2b3239] [overflow-wrap:anywhere] xl:line-clamp-2" style={{ fontSize: 'max(9px, 1.7cqh)' }}>
-                    {s.name}
-                  </span>
-                  <span className="mt-[0.5cqh] hidden font-body tracking-[0.08em] text-[#59626b] [font-variant-numeric:tabular-nums] xl:block" style={{ fontSize: 'max(8px, 1.4cqh)' }}>
-                    {s.years}
-                  </span>
                 </div>
               </li>
             );
