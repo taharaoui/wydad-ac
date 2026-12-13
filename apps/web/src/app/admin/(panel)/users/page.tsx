@@ -45,8 +45,8 @@ export default async function UsersPage() {
       </header>
 
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="mb-1 font-condensed text-2xl font-extrabold uppercase">Inviter un membre</h2>
-        <p className="mb-4 text-sm text-fg-secondary">Le compte est créé sans mot de passe ; vous recevez un lien à lui envoyer, où il choisit le sien.</p>
+        <h2 className="mb-1 font-condensed text-2xl font-extrabold uppercase">Ajouter un membre</h2>
+        <p className="mb-4 text-sm text-fg-secondary">Par un lien d’invitation (il choisit son mot de passe), ou en créant directement son compte avec un mot de passe que vous lui transmettez.</p>
         <InviteForm />
       </section>
 
