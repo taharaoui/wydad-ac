@@ -48,8 +48,9 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
 
   return (
     <section aria-labelledby="home-museum" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <h2 id="home-museum" className="font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-[#A61F24] sm:text-5xl lg:text-[3.6rem]">
-        {title ?? t('home_title')}
+      {/* Same title style as the home page's other sections (Actualités, Calendrier) */}
+      <h2 id="home-museum" className="font-condensed text-4xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic">
+        {title ?? t('home_honours')}
       </h2>
 
       <HonoursPanel
