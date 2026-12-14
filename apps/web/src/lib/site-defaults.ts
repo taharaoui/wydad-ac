@@ -31,6 +31,7 @@ export const PARTNERS: Partner[] = [
   { name: 'Kappa', logo_url: '/images/sponsors/kappa.svg' },
   { name: 'Coca-Cola', logo_url: '/images/sponsors/coca-cola.webp' },
   { name: 'Fiat', logo_url: '/images/sponsors/fiat.svg' },
+  { name: 'Or Blanc', logo_url: '/images/sponsors/or-blanc.svg' },
 ];
 
 export const FOOTER_CLUB_LINKS: NavLink[] = [
