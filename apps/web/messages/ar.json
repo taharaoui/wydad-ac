@@ -964,7 +964,9 @@
     "home_year_value": "السجل حتى سنة {year}",
     "home_total": "{count, plural, zero {لقب} one {لقب} two {لقبان} few {ألقاب} many {لقباً} other {لقب}}",
     "home_cta_full": "عرض السجل الكامل للألقاب",
-    "home_honours": "الألقاب"
+    "home_honours": "الألقاب",
+    "page_title": "الألقاب",
+    "page_total": "{count, plural, zero {{n} لقب} one {لقب واحد} two {لقبان} few {{n} ألقاب} many {{n} لقباً} other {{n} لقب}} منذ {first}"
   },
   "legal": {
     "ar_notice": "هذه الصفحة متوفرة حالياً باللغتين الفرنسية والإنجليزية فقط. النص أدناه نموذج بالفرنسية سيكمله النادي.",

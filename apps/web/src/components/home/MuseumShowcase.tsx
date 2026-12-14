@@ -6,23 +6,20 @@ import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPane
 
 /**
  * Trophies on the home shelf, left to right: the league plate and the Champions League trophy in the
- * middle, the others around them. `box` is the trophy's silhouette inside its render (left, top,
- * right, bottom, as fractions of the image), measured on public/trophies/<id>-mask.png, so every
- * trophy stands on the shelf whatever the framing of its render. `height` is relative to the
- * tallest (1). The bottom of `box` is the bottom of the trophy's own base: the Throne Cup and the
- * Super Cup renders stand on a display slab, cut off here (everything under it is clipped). Renders
- * exist only for these nine; the others are counted below the shelf.
+ * middle, the others around them. `height` is relative to the tallest (1). Each trophy is cut out of
+ * its render along its silhouette (lib/palmares.ts, `box`), so it stands on the shelf whatever the
+ * framing of its render. Renders exist only for these nine; the others are counted below the shelf.
  */
-const SHELF: { id: string; box: [number, number, number, number]; height: number }[] = [
-  { id: 'north-african-championship', box: [0.281, 0.012, 0.692, 0.952], height: 0.82 },
-  { id: 'arab-champions-cup', box: [0.242, 0.083, 0.806, 0.996], height: 0.78 },
-  { id: 'throne-cup', box: [0.089, 0.046, 0.883, 0.885], height: 0.82 },
-  { id: 'botola', box: [0.014, 0.102, 0.964, 0.861], height: 0.8 },
-  { id: 'caf-champions-league', box: [0.331, 0.098, 0.667, 0.888], height: 1 },
-  { id: 'mohammed-v-cup', box: [0.264, 0.063, 0.729, 0.809], height: 0.94 },
-  { id: 'african-cup-winners-cup', box: [0.256, 0.075, 0.714, 0.923], height: 0.82 },
-  { id: 'caf-super-cup', box: [0.228, 0.145, 0.783, 0.786], height: 0.72 },
-  { id: 'afro-asian-cup', box: [0.128, 0.05, 0.864, 0.871], height: 0.74 },
+const SHELF: { id: string; height: number }[] = [
+  { id: 'north-african-championship', height: 0.82 },
+  { id: 'arab-champions-cup', height: 0.78 },
+  { id: 'throne-cup', height: 0.82 },
+  { id: 'botola', height: 0.8 },
+  { id: 'caf-champions-league', height: 1 },
+  { id: 'mohammed-v-cup', height: 0.94 },
+  { id: 'african-cup-winners-cup', height: 0.82 },
+  { id: 'caf-super-cup', height: 0.72 },
+  { id: 'afro-asian-cup', height: 0.74 },
 ];
 
 /**
@@ -48,10 +45,10 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
     ],
   };
 
-  const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, box, height }) => {
+  const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, height }) => {
     const h = HONOURS.find((x) => x.id === id);
-    if (!h?.photo?.mask) return [];
-    return [{ id, src: h.photo.src, mask: h.photo.mask, alt: h.photo.alt[lang], box, height, aspect: h.photo.width / h.photo.height }];
+    if (!h?.photo?.mask || !h.photo.box) return [];
+    return [{ id, src: h.photo.src, mask: h.photo.mask, alt: h.photo.alt[lang], box: h.photo.box, height, aspect: h.photo.width / h.photo.height }];
   });
 
   return (

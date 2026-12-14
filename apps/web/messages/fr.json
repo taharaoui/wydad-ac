@@ -964,7 +964,9 @@
     "home_year_value": "Palmarès en {year}",
     "home_total": "{count, plural, one {titre} other {titres}}",
     "home_cta_full": "Voir le palmarès complet",
-    "home_honours": "Palmarès"
+    "home_honours": "Palmarès",
+    "page_title": "Palmarès",
+    "page_total": "{count, plural, one {{n} titre} other {{n} titres}} depuis {first}"
   },
   "legal": {
     "template_badge": "Modèle à compléter",

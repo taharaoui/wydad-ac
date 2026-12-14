@@ -964,7 +964,9 @@
     "home_year_value": "Honours as of {year}",
     "home_total": "{count, plural, one {title} other {titles}}",
     "home_cta_full": "See the full honours",
-    "home_honours": "Honours"
+    "home_honours": "Honours",
+    "page_title": "Honours",
+    "page_total": "{count, plural, one {{n} title} other {{n} titles}} since {first}"
   },
   "legal": {
     "template_badge": "Template to complete",
