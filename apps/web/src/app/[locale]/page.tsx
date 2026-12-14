@@ -80,11 +80,14 @@ export default async function HomePage({
     // Shown as long as one sport has games, even when the football feed is empty
     fixtures: (title) =>
       fixtureItems.length > 0 && <FixturesCarousel title={title} items={fixtureItems} nextMatch={upcoming[0]} extra={<BotolaRecordCard />} />,
-    standings: (title) => (
+    // Left out while the table can't be had (no demo table)
+    standings: (title) => (standings.length > 0 || basketballStandings.length > 0) && (
       <ScrollReveal delay={100}>
         <section className="pt-12 min-w-0">
           {/* Botola first; a button (or a swipe) slides to the basketball table, when there is one */}
-          {basketballStandings.length > 0 ? (
+          {standings.length === 0 ? (
+            <BasketballStandingsPreview rows={basketballStandings} wide />
+          ) : basketballStandings.length > 0 ? (
             <StandingsSlider
               label={tMatches('standings_tabs')}
               slides={[
