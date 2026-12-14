@@ -66,10 +66,13 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
   const counts = sport.competitions.map((c) => ({ ...c, count: c.years.filter((y) => y <= year).length }));
   const shown = counts.filter((c) => c.count > 0);
   const most = Math.max(1, ...shown.map((c) => c.count));
-  const football = sports.find((s) => s.key === 'football');
-  // The shelf holds the football trophies: on the basketball tab it shows them as they are today
-  const titlesOf = (trophy: string) =>
-    (football?.competitions.find((c) => c.id === trophy)?.years ?? []).filter((y) => y <= (sportKey === 'football' ? year : currentYear)).length;
+  // A trophy on the shelf follows the year slider when its sport's tab is open; otherwise it shows
+  // as it is today
+  const titlesOf = (trophy: string) => {
+    const owner = sports.find((s) => s.competitions.some((c) => c.id === trophy));
+    const until = owner?.key === sportKey ? year : currentYear;
+    return (owner?.competitions.find((c) => c.id === trophy)?.years ?? []).filter((y) => y <= until).length;
+  };
 
   const choose = (key: HonoursSport['key'], focus = false) => {
     setSportKey(key);

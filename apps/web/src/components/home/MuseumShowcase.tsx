@@ -1,14 +1,15 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { BASKETBALL_INTERNATIONAL, BASKETBALL_NATIONAL } from '@/lib/club-info';
-import { HONOURS, seasonYear, type Lang } from '@/lib/palmares';
+import { HONOURS, seasonYear, trophyPhoto, type Lang } from '@/lib/palmares';
 import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPanel';
 
 /**
  * Trophies on the home shelf, left to right: the league plate and the Champions League trophy in the
  * middle, the others around them. `height` is relative to the tallest (1). Each trophy is cut out of
  * its render along its silhouette (lib/palmares.ts, `box`), so it stands on the shelf whatever the
- * framing of its render. Renders exist only for these nine; the others are counted below the shelf.
+ * framing of its render. Renders exist only for these ten (nine football trophies and the basketball championship plate);
+ * the others are counted beside the shelf.
  */
 const SHELF: { id: string; height: number }[] = [
   { id: 'north-african-championship', height: 0.82 },
@@ -20,6 +21,7 @@ const SHELF: { id: string; height: number }[] = [
   { id: 'african-cup-winners-cup', height: 0.82 },
   { id: 'caf-super-cup', height: 0.72 },
   { id: 'afro-asian-cup', height: 0.74 },
+  { id: 'basket-championship', height: 0.84 },
 ];
 
 /**
@@ -46,9 +48,9 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
   };
 
   const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, height }) => {
-    const h = HONOURS.find((x) => x.id === id);
-    if (!h?.photo?.mask || !h.photo.box) return [];
-    return [{ id, src: h.photo.src, mask: h.photo.mask, alt: h.photo.alt[lang], box: h.photo.box, height, aspect: h.photo.width / h.photo.height }];
+    const photo = trophyPhoto(id);
+    if (!photo?.mask || !photo.box) return [];
+    return [{ id, src: photo.src, mask: photo.mask, alt: photo.alt[lang], box: photo.box, height, aspect: photo.width / photo.height }];
   });
 
   return (

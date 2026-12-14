@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { NewsTabs } from '@/components/news/NewsTabs';
 import { BASKETBALL_INTERNATIONAL, BASKETBALL_NATIONAL, type Trophy } from '@/lib/club-info';
-import { CLOSING_PHOTO, HONOURS, seasonYear, type Lang, type MuseumImage } from '@/lib/palmares';
+import { CLOSING_PHOTO, HONOURS, seasonYear, trophyPhoto, type Lang, type MuseumImage } from '@/lib/palmares';
 import { CompetitionIcon } from './CompetitionIcon';
 import { TrophyCutout } from './TrophyCutout';
 
@@ -22,7 +22,10 @@ interface Entry {
 const PHOTOS: Record<string, MuseumImage> = { botola: CLOSING_PHOTO };
 
 const fromTrophies = (list: Trophy[], scope: Entry['scope'], lang: Lang): Entry[] =>
-  list.map((t) => ({ id: t.id, name: t.name[lang], scope, seasons: t.years }));
+  list.map((t) => {
+    const render = trophyPhoto(t.id);
+    return { id: t.id, name: t.name[lang], scope, seasons: t.years, render: render?.box ? render : undefined };
+  });
 
 /** Most titles first; the club's own order for ties */
 const byTitles = (a: Entry, b: Entry) => b.seasons.length - a.seasons.length;
