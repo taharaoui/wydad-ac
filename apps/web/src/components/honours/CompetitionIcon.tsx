@@ -1,11 +1,14 @@
+import { CafSuperCupIcon } from './CafSuperCupIcon';
 import { CafTrophyIcon } from './CafTrophyIcon';
 
 /**
- * Filled trophies: the CAF Champions League's own trophy for it, otherwise a cup with handles for
- * national titles and a tall cup for international ones. Colour and size come from `className`.
+ * Filled trophies: the CAF Champions League's and Super Cup's own trophies for them, otherwise a
+ * cup with handles for national titles and a tall cup for international ones. Colour and size come
+ * from `className`.
  */
 export function CompetitionIcon({ id, scope, className = '' }: { id: string; scope: 'national' | 'international'; className?: string }) {
   if (id === 'caf-champions-league') return <CafTrophyIcon className={className} />;
+  if (id === 'caf-super-cup') return <CafSuperCupIcon className={className} />;
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>
       {scope === 'national' ? (
