@@ -66,13 +66,10 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
   const counts = sport.competitions.map((c) => ({ ...c, count: c.years.filter((y) => y <= year).length }));
   const shown = counts.filter((c) => c.count > 0);
   const most = Math.max(1, ...shown.map((c) => c.count));
-  // A trophy on the shelf follows the year slider when its sport's tab is open; otherwise it shows
-  // as it is today
-  const titlesOf = (trophy: string) => {
-    const owner = sports.find((s) => s.competitions.some((c) => c.id === trophy));
-    const until = owner?.key === sportKey ? year : currentYear;
-    return (owner?.competitions.find((c) => c.id === trophy)?.years ?? []).filter((y) => y <= until).length;
-  };
+  // The shelf shows the open tab's trophies only (football or basketball), following the year slider
+  const ownerOf = (trophy: string) => sports.find((s) => s.competitions.some((c) => c.id === trophy));
+  const onShelf = shelf.filter((s) => ownerOf(s.id)?.key === sportKey);
+  const titlesOf = (trophy: string) => (ownerOf(trophy)?.competitions.find((c) => c.id === trophy)?.years ?? []).filter((y) => y <= year).length;
 
   const choose = (key: HonoursSport['key'], focus = false) => {
     setSportKey(key);
@@ -104,7 +101,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
   // photo's visible width (cqw) so the whole row always fits on the shelf
   const niche = ((SHELF_LINE - NICHE_TOP) / CROP) * 100;
   const silhouette = (s: ShelfTrophy) => ((s.box[2] - s.box[0]) * s.aspect) / (s.box[3] - s.box[1]);
-  const rowWidth = shelf.reduce((sum, s) => sum + s.height * silhouette(s), 0);
+  const rowWidth = Math.max(1, onShelf.reduce((sum, s) => sum + s.height * silhouette(s), 0));
   const tallest = `min(${TALLEST * niche}cqh, ${(FILL * 100) / rowWidth}cqw)`;
   const pct = currentYear > firstYear ? (year - firstYear) / (currentYear - firstYear) : 1;
 
@@ -120,10 +117,11 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
             <Image src={WALL.src} alt="" fill sizes="(min-width: 1280px) 1500px, 150vw" className="object-cover" />
 
         <ul
+          key={sportKey}
           className="absolute flex items-end justify-evenly"
           style={{ top: `${NICHE_TOP * 100}%`, bottom: `${(1 - SHELF_LINE) * 100}%`, insetInline: 'calc((100% - 100cqw) / 2 + max(12px, 6cqw))' }}
         >
-          {shelf.map((s) => {
+          {onShelf.map((s) => {
             const [x0, y0, x1, y1] = s.box;
             const titles = titlesOf(s.id);
             // Not won yet at the chosen year: its light is off. Another competition pointed at: dimmed
