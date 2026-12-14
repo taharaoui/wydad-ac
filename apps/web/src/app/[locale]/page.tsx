@@ -26,6 +26,12 @@ import type { HomeSectionKey } from '@/lib/site-defaults';
 import type { ReactNode } from 'react';
 import { MatchAutoRefresh } from '@/components/matches/MatchAutoRefresh';
 
+/**
+ * The same space above every section after the standings, whatever the order set in the admin: one
+ * rhythm down the page (news, teams, honours, brand, Gold, Instagram), the newsletter closing it.
+ */
+const SECTION_GAP = 'pt-16 sm:pt-20 lg:pt-24';
+
 export default async function HomePage({
   params,
 }: {
@@ -111,12 +117,12 @@ export default async function HomePage({
         </section>
       </ScrollReveal>
     ),
-    // Gold Membership showcase right under the brand (same card film as the membership page)
+    // The brand's products, then the Gold Membership showcase (same card film as the membership page)
     brand: (title) => (
       <>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal delay={100}>
-            <div className="mt-16">
+            <div className={SECTION_GAP}>
               <BrandRail
                 products={brandProducts}
                 title={featuredTitle(featured, title)}
@@ -125,32 +131,31 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
         </div>
-        {/* A rounded black panel inset from the page edges (GoldShowcase); the margins keep it off the
-            brand rail above and whatever section comes next */}
-        <div className="my-10 sm:my-12 md:my-16">
-          <GoldShowcase locale={locale} />
-        </div>
+        <ScrollReveal delay={100}>
+          <div className={SECTION_GAP}>
+            <GoldShowcase locale={locale} />
+          </div>
+        </ScrollReveal>
       </>
     ),
     news: (title) => (
       <ScrollReveal delay={150}>
-        <section className="py-12 sm:py-16">
+        <section className={SECTION_GAP}>
           <NewsSection articles={articles} locale={locale} title={title} />
         </section>
       </ScrollReveal>
     ),
-    // The museum: a full-bleed panel like the Gold showcase (right under it, by default)
+    // The Palmarès: the museum photo and the club's titles
     museum: (title) => (
       <ScrollReveal delay={100}>
-        <div className="my-10 sm:my-12 md:my-16">
+        <div className={SECTION_GAP}>
           <MuseumShowcase locale={locale} title={title} />
         </div>
       </ScrollReveal>
     ),
-    // Its own space above: it can follow any section (the standings table, by default)
     teams: (title) => (
       <ScrollReveal delay={100}>
-        <div className="pt-12 sm:pt-16">
+        <div className={SECTION_GAP}>
           <TeamsHub title={title} />
         </div>
       </ScrollReveal>
@@ -166,7 +171,7 @@ export default async function HomePage({
     ),
     instagram: (title) => (
       <ScrollReveal delay={100}>
-        <div className="pb-16">
+        <div className={`${SECTION_GAP} pb-16`}>
           <InstagramStories profile={instagram.profile} posts={instagram.posts} title={title} />
         </div>
       </ScrollReveal>

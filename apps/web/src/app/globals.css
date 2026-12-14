@@ -175,21 +175,8 @@
   .jfc-chevron { opacity: var(--on); transform: translateY(calc((1 - var(--on)) * var(--slide) * -0.25rem)); transition: opacity var(--t) ease-in-out, transform var(--t) ease-in-out; }
 
   /* ── Gold vitrine (GoldVitrine) ──────────────────────────────────────────────────────────
-     A black case presenting the Gold card: the membership page's spinning film (GoldCardStage),
+     The dark stage presenting the Gold card on the home page: the membership page's spinning film (GoldCardStage),
      with a pool of light under it and a few sparkles. Animations move only transform and opacity. */
-  .gv-case {
-    background: linear-gradient(155deg, #2c2724 0%, #111010 16%, #070606 50%, #0e0c0b 82%, #27211f 100%);
-    box-shadow:
-      0 60px 100px -40px rgb(0 0 0 / 0.9),
-      0 0 0 1px rgb(0 0 0 / 0.85),
-      inset 0 1px 0 rgb(255 255 255 / 0.13),
-      inset 0 -1px 0 rgb(0 0 0 / 0.9),
-      inset 0 0 0 1px rgb(255 255 255 / 0.035),
-      inset 0 12px 18px -14px rgb(255 255 255 / 0.1);
-  }
-  /* Groove the gold lines sit in, between the lacquer and the interior */
-  .gv-bezel { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.9), inset 0 0 0 1px rgb(0 0 0 / 0.9), 0 1px 0 1px rgb(255 255 255 / 0.04); }
-  .gv-well { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7); }
   /* Deep matte interior with a fine velvet grain */
   .gv-velvet { background: radial-gradient(95% 75% at 50% 28%, #1d1517 0%, #100b0d 46%, #060405 100%); }
   .gv-velvet::after {
