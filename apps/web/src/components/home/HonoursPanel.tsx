@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { CafTrophyIcon } from './CafTrophyIcon';
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 
 export interface HonoursCompetition {
@@ -214,7 +215,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                   <div className="grid">
                     <ul className={`col-start-1 row-start-1 content-start ${GRID}`}>
                       {shown.map((c) => (
-                        <Stat key={c.id} name={c.name} scope={c.scope} count={c.count} share={c.count / most} onLight={(on) => setLit(on ? c.id : null)} />
+                        <Stat key={c.id} id={c.id} name={c.name} scope={c.scope} count={c.count} share={c.count / most} onLight={(on) => setLit(on ? c.id : null)} />
                       ))}
                     </ul>
                     <div aria-hidden className="invisible col-start-1 row-start-1">
@@ -268,17 +269,17 @@ function StatGrid({ competitions }: { competitions: HonoursCompetition[] }) {
   return (
     <ul className={GRID}>
       {competitions.map((c) => (
-        <Stat key={c.id} name={c.name} scope={c.scope} count={c.years.length} share={1} />
+        <Stat key={c.id} id={c.id} name={c.name} scope={c.scope} count={c.years.length} share={1} />
       ))}
     </ul>
   );
 }
 
-function Stat({ name, scope, count, share, onLight }: { name: string; scope: HonoursCompetition['scope']; count: number; share: number; onLight?: (on: boolean) => void }) {
+function Stat({ id, name, scope, count, share, onLight }: { id: string; name: string; scope: HonoursCompetition['scope']; count: number; share: number; onLight?: (on: boolean) => void }) {
   return (
     <li onMouseEnter={() => onLight?.(true)} onMouseLeave={() => onLight?.(false)}>
       <div className="flex items-center gap-2">
-        <CompetitionIcon scope={scope} />
+        <CompetitionIcon id={id} scope={scope} />
         <span aria-hidden className="font-body text-[2.1rem] font-extrabold leading-none tracking-tight text-fg [font-variant-numeric:tabular-nums]">
           <Counter value={count} />
         </span>
@@ -290,8 +291,12 @@ function Stat({ name, scope, count, share, onLight }: { name: string; scope: Hon
   );
 }
 
-/** Filled trophies: a cup with handles for national titles, a tall cup for international ones */
-function CompetitionIcon({ scope }: { scope: HonoursCompetition['scope'] }) {
+/**
+ * Filled trophies: the CAF Champions League's own trophy for it, otherwise a cup with handles for
+ * national titles and a tall cup for international ones
+ */
+function CompetitionIcon({ id, scope }: { id: string; scope: HonoursCompetition['scope'] }) {
+  if (id === 'caf-champions-league') return <CafTrophyIcon className="h-8 w-8 shrink-0 text-[#A61F24]" />;
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="h-8 w-8 shrink-0 text-[#A61F24]">
       {scope === 'national' ? (

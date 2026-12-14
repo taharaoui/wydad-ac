@@ -35,3 +35,12 @@ test('every museum image is in public/', () => {
   const files = [CLOSING_PHOTO, ...HONOURS.flatMap((h) => [h.photo, h.pennant])].filter(Boolean).map((i) => i!.src);
   for (const src of files) assert.ok(fs.existsSync(path.join('public', src)), src);
 });
+
+test('Wydad Basketball: 10 championships, 4 Throne Cups, 2 UMBB Champions Leagues (titles only)', async () => {
+  const { BASKETBALL_NATIONAL, BASKETBALL_INTERNATIONAL } = await import('../src/lib/club-info');
+  const counts = Object.fromEntries([...BASKETBALL_NATIONAL, ...BASKETBALL_INTERNATIONAL].map((t) => [t.id, t.years.length]));
+  assert.deepEqual(counts, { 'basket-championship': 10, 'basket-throne-cup': 4, 'basket-umbb-champions-league': 2 });
+  const years = [...BASKETBALL_NATIONAL, ...BASKETBALL_INTERNATIONAL].flatMap((t) => t.years.map(seasonYear));
+  assert.equal(Math.min(...years), 1962);
+  assert.equal(Math.max(...years), 2013);
+});
