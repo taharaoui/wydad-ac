@@ -27,11 +27,11 @@ export const SOCIAL_LINKS: SocialLink[] = [
 ];
 
 export const PARTNERS: Partner[] = [
-  { name: 'Ingelec', logo_url: '/images/sponsors/ingelec.png' },
-  { name: 'Kappa', logo_url: '/images/sponsors/kappa.svg' },
-  { name: 'Coca-Cola', logo_url: '/images/sponsors/coca-cola.webp' },
-  { name: 'Fiat', logo_url: '/images/sponsors/fiat.svg' },
-  { name: 'Or Blanc', logo_url: '/images/sponsors/or-blanc.svg' },
+  { name: 'Ingelec', logo_url: '/images/sponsors/ingelec.png', url: 'https://ingelec.ma/' },
+  { name: 'Kappa', logo_url: '/images/sponsors/kappa.svg', url: 'https://www.kappa.com/en-us' },
+  { name: 'Coca-Cola', logo_url: '/images/sponsors/coca-cola.webp', url: 'https://www.coca-cola.com/ma/fr' },
+  { name: 'Fiat', logo_url: '/images/sponsors/fiat.svg', url: 'https://www.fiat.ma/' },
+  { name: 'Or Blanc', logo_url: '/images/sponsors/or-blanc.svg', url: 'https://prolainat.ma/' },
 ];
 
 export const FOOTER_CLUB_LINKS: NavLink[] = [
