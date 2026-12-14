@@ -36,20 +36,15 @@ test('last season’s game with the same matchday is not the same game', () => {
   assert.equal(merged.filter((m) => m.matchday === 3).length, 2);
 });
 
-test('one request, cached 12 hours (200 a month); on failure the snapshot', async () => {
+test('the 1 Dec 2026 games cost no request (the live list comes from the season request)', async () => {
   process.env.STATS_API_KEY = 'k';
-  const calls: RequestInit[] = [];
-  const row = (id: string, matchday: number, home: string, away: string, status: string, score: unknown) => ({ id, matchday, status, score, utc_date: '2026-12-06T16:00:00Z', competition_id: 'comp_30610', home_team: { id: home }, away_team: { id: away } });
-  globalThis.fetch = (async (_u: string, init: RequestInit) => {
-    calls.push(init);
-    return Response.json({ data: [row('a', 9, 'tm_5227823', 'tm_805667', 'finished', { home: 0, away: 2 }), row('b', 9, 'tm_1', 'tm_805667', 'finished', { home: 9, away: 9 })] });
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls++;
+    return Response.json({ data: [] });
   }) as typeof fetch;
-  const games = await getSeasonComplement();
-  assert.deepEqual(games.map((g) => [g.id, g.score_home, g.score_away]), [['a', 0, 2]]);
-  assert.equal(calls.length, 1);
-  assert.equal((calls[0] as { next?: { revalidate: number } }).next?.revalidate, 43200);
-  globalThis.fetch = (async () => Response.json({ error: {} }, { status: 403 })) as typeof fetch;
   assert.equal(await getSeasonComplement(), SEASON_SNAPSHOT);
+  assert.equal(calls, 0);
 });
 
 test('ids Goal API gave to other matches lead to the Wydad game', () => {
