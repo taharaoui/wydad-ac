@@ -284,8 +284,8 @@ function Stat({ name, scope, count, share, onLight }: { name: string; scope: Hon
         </span>
         <span className="sr-only">{count}, </span>
       </div>
-      <p className="mt-2 text-[14px] font-medium leading-snug text-[#A61F24]">{name}</p>
-      <div aria-hidden className="mt-1.5 h-[5px] rounded-full bg-[#A61F24] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(share * 100, 6)}%` }} />
+      <p className="mt-2 text-[14px] font-medium leading-snug text-fg">{name}</p>
+      <div aria-hidden className="mt-1.5 h-[5px] rounded-full bg-fg-muted/60 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(share * 100, 6)}%` }} />
     </li>
   );
 }
