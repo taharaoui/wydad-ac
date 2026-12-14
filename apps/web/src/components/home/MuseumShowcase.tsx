@@ -1,75 +1,74 @@
-import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { BOTOLA, HONOURS, type Honour, type Lang } from '@/lib/palmares';
-
-const CHAMPIONS_LEAGUE = HONOURS.find((h) => h.id === 'caf-champions-league')!;
+import { HONOURS, seasonYear, type Lang } from '@/lib/palmares';
+import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPanel';
 
 /**
- * The museum on the home page, as the entrance of a real hall: the Botola plate and the Champions
- * League trophy side by side on one ledge under a single warm light, each with its museum label,
- * and the way in (/club/honours) set like carved signage. No figures, no effects. The whole panel
- * is clickable through its one link.
+ * Trophies on the home shelf, left to right: the league plate and the Champions League trophy in the
+ * middle, the others around them. `box` is the trophy's silhouette inside its render (left, top,
+ * right, bottom, as fractions of the image), measured on public/trophies/<id>-mask.png, so every
+ * trophy stands on the shelf whatever the framing of its render. `height` is relative to the
+ * tallest (1). The bottom of `box` is the bottom of the trophy's own base: the Throne Cup and the
+ * Super Cup renders stand on a display slab, cut off here (everything under it is clipped). Renders
+ * exist only for these eight; the others are counted below the shelf.
+ */
+const SHELF: { id: string; box: [number, number, number, number]; height: number }[] = [
+  { id: 'north-african-championship', box: [0.281, 0.012, 0.692, 0.952], height: 0.82 },
+  { id: 'arab-champions-cup', box: [0.242, 0.083, 0.806, 0.996], height: 0.78 },
+  { id: 'throne-cup', box: [0.089, 0.046, 0.883, 0.885], height: 0.82 },
+  { id: 'botola', box: [0.014, 0.102, 0.964, 0.861], height: 0.8 },
+  { id: 'caf-champions-league', box: [0.331, 0.098, 0.667, 0.888], height: 1 },
+  { id: 'african-cup-winners-cup', box: [0.256, 0.075, 0.714, 0.923], height: 0.82 },
+  { id: 'caf-super-cup', box: [0.228, 0.145, 0.783, 0.786], height: 0.72 },
+  { id: 'afro-asian-cup', box: [0.128, 0.05, 0.864, 0.871], height: 0.74 },
+];
+
+/**
+ * The museum on the home page: the club's trophies on the lit shelf of a museum wall, and under it
+ * the titles per competition up to a chosen year, for football and basketball. Counts come from the
+ * club's one list of honours (lib/club-info.ts, through lib/palmares.ts), never typed here. The full
+ * museum stays on /club/honours.
  */
 export async function MuseumShowcase({ locale, title }: { locale: string; title?: string }) {
   const t = await getTranslations('museum');
   const lang = locale as Lang;
 
+  const football: HonoursSport = {
+    key: 'football',
+    competitions: HONOURS.map((h) => ({ id: h.id, name: h.name[lang], scope: h.scope, years: h.seasons.map(seasonYear) })),
+  };
+  // No basketball honours are recorded on the site yet: the tab says so instead of showing numbers
+  const basket: HonoursSport = { key: 'basket', competitions: [] };
+
+  const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, box, height }) => {
+    const h = HONOURS.find((x) => x.id === id);
+    if (!h?.photo?.mask) return [];
+    return [{ id, src: h.photo.src, mask: h.photo.mask, alt: h.photo.alt[lang], box, height, aspect: h.photo.width / h.photo.height }];
+  });
+
   return (
-    <div className="relative mx-3 sm:mx-4 md:mx-8">
-      <section aria-labelledby="home-museum" className="group relative isolate overflow-hidden rounded-[1.25rem] bg-museum-hall text-museum-ivory sm:rounded-[1.5rem] md:rounded-[2rem]">
-        {/* One warm light from the ceiling; the floor falls into shadow */}
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(242_226_196/0.09),transparent_75%)]" aria-hidden />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/50 to-transparent" aria-hidden />
+    <section aria-labelledby="home-museum" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Same title style as the home page's other sections (Actualités, Calendrier) */}
+      <h2 id="home-museum" className="font-condensed text-4xl font-extrabold uppercase italic leading-none text-fg rtl:not-italic">
+        {title ?? t('home_honours')}
+      </h2>
 
-        <div className="mx-auto max-w-6xl px-6 pb-14 pt-14 text-center sm:px-10 sm:pb-20 sm:pt-20">
-          <p className="font-body text-[11px] font-medium uppercase tracking-[0.42em] text-museum-champagne sm:text-xs rtl:tracking-normal">{t('home_label')}</p>
-          <h2 id="home-museum" className="mx-auto mt-5 max-w-3xl font-serif text-[2.4rem] font-medium leading-[1.05] sm:text-6xl lg:text-[4.25rem]">
-            {title ?? t('home_title')}
-          </h2>
-
-          {/* The two trophies on one ledge */}
-          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 items-end gap-4 sm:mt-16 sm:gap-10">
-            {[BOTOLA, CHAMPIONS_LEAGUE].map((h) => (
-              <Exhibit key={h.id} honour={h} lang={lang} />
-            ))}
-          </div>
-          <div className="relative mx-auto -mt-6 h-px max-w-4xl bg-museum-champagne/25 sm:-mt-10" aria-hidden />
-          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-4 pt-5 sm:gap-10">
-            {[BOTOLA, CHAMPIONS_LEAGUE].map((h) => (
-              <p key={h.id} className="font-serif text-base italic leading-snug text-museum-ivory/75 sm:text-xl rtl:not-italic">
-                {h.name[lang]}
-              </p>
-            ))}
-          </div>
-
-          {/* The entrance, set like carved signage; its ::after makes the whole panel the link */}
+      <HonoursPanel
+        sports={[football, basket]}
+        shelf={shelf}
+        currentYear={new Date().getFullYear()}
+        cta={
           <Link
             href="/club/honours"
-            className="mx-auto mt-14 flex max-w-md items-center justify-center gap-3 py-3 font-serif text-[15px] uppercase tracking-[0.26em] sm:gap-5 sm:tracking-[0.34em] text-museum-ivory transition-colors duration-700 after:absolute after:inset-0 after:content-[''] group-hover:text-museum-champagne focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-museum-champagne sm:mt-16 sm:text-xl rtl:tracking-normal"
+            className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[17px] font-semibold text-[#A61F24] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A61F24] focus-visible:ring-offset-2"
           >
-            <span aria-hidden className="h-px w-8 shrink-0 bg-museum-champagne/50 transition-[width,background-color] duration-700 group-hover:w-12 group-hover:bg-museum-champagne motion-reduce:transition-none sm:w-16 sm:group-hover:w-24" />
-            <span className="shrink-0">{t('home_cta')}</span>
-            <span aria-hidden className="h-px w-8 shrink-0 bg-museum-champagne/50 transition-[width,background-color] duration-700 group-hover:w-12 group-hover:bg-museum-champagne motion-reduce:transition-none sm:w-16 sm:group-hover:w-24" />
+            {t('home_cta_full')}
+            <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-5 w-5 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">
+              <path d="M3 10h14m-5-5 5 5-5 5" />
+            </svg>
           </Link>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-/** A trophy on the ledge: the photograph only, its black backdrop melted into the hall */
-function Exhibit({ honour, lang }: { honour: Honour; lang: Lang }) {
-  const photo = honour.photo;
-  if (!photo) return <div />;
-  return (
-    <Image
-      src={photo.src}
-      alt={photo.alt[lang]}
-      width={photo.width}
-      height={photo.height}
-      sizes="(min-width: 1024px) 420px, 45vw"
-      className="mx-auto h-auto w-full max-w-[380px] mix-blend-lighten [mask-image:radial-gradient(ellipse_closest-side,black_74%,transparent)] transition-transform duration-1000 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-    />
+        }
+      />
+    </section>
   );
 }

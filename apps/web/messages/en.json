@@ -955,7 +955,16 @@
     "closing_caption": "Season {season} · Moroccan league title number {n}.",
     "home_label": "The Wydad Museum",
     "home_title": "A legacy written in glory.",
-    "home_cta": "Enter the museum"
+    "home_cta": "Enter the museum",
+    "home_sports": "Sport",
+    "home_football": "Football",
+    "home_basket": "Basketball",
+    "home_basket_empty": "The basketball section’s honours will be shown here soon.",
+    "home_year": "Honours year",
+    "home_year_value": "Honours as of {year}",
+    "home_total": "{count, plural, one {title} other {titles}}",
+    "home_cta_full": "See the full honours",
+    "home_honours": "Honours"
   },
   "legal": {
     "template_badge": "Template to complete",
