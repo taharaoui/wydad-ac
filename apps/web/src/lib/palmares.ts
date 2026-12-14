@@ -17,6 +17,12 @@ export interface MuseumImage {
   height: number;
   /** White silhouette of the trophy (same framing), for the moving light; renders only */
   mask?: string;
+  /**
+   * The trophy's silhouette inside the render (left, top, right, bottom, as fractions of the image),
+   * measured on the mask: it ends at the bottom of the trophy's own base, so a cut-out trophy stands
+   * on any surface (the render's display stand is left out)
+   */
+  box?: [number, number, number, number];
   alt: L10n;
 }
 
@@ -43,7 +49,19 @@ export interface Honour {
  * blank, never invented. The Botola plate is engraved « نادي الوداد الرياضي » with no year, as the
  * club asked. public/trophies/<id>-mask.png holds each trophy's silhouette, for light effects.
  */
-const render = (id: string, alt: L10n): MuseumImage => ({ src: `/trophies/${id}.jpg`, width: 899, height: 1205, mask: `/trophies/${id}-mask.png`, alt });
+const BOX: Record<string, MuseumImage['box']> = {
+  'north-african-championship': [0.281, 0.012, 0.692, 0.952],
+  'arab-champions-cup': [0.242, 0.083, 0.806, 0.996],
+  'throne-cup': [0.089, 0.046, 0.883, 0.885],
+  'botola': [0.014, 0.102, 0.964, 0.861],
+  'caf-champions-league': [0.331, 0.098, 0.667, 0.888],
+  'mohammed-v-cup': [0.264, 0.063, 0.729, 0.809],
+  'african-cup-winners-cup': [0.256, 0.075, 0.714, 0.923],
+  'caf-super-cup': [0.228, 0.145, 0.783, 0.786],
+  'afro-asian-cup': [0.128, 0.05, 0.864, 0.871],
+};
+
+const render = (id: string, alt: L10n): MuseumImage => ({ src: `/trophies/${id}.jpg`, width: 899, height: 1205, mask: `/trophies/${id}-mask.png`, box: BOX[id], alt });
 
 const PHOTOS: Record<string, MuseumImage> = {
   botola: render('botola', {

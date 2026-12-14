@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { CafTrophyIcon } from './CafTrophyIcon';
+import { CompetitionIcon } from '@/components/honours/CompetitionIcon';
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 
 export interface HonoursCompetition {
@@ -279,7 +279,7 @@ function Stat({ id, name, scope, count, share, onLight }: { id: string; name: st
   return (
     <li onMouseEnter={() => onLight?.(true)} onMouseLeave={() => onLight?.(false)}>
       <div className="flex items-center gap-2">
-        <CompetitionIcon id={id} scope={scope} />
+        <CompetitionIcon id={id} scope={scope} className="h-8 w-8 shrink-0 text-[#A61F24]" />
         <span aria-hidden className="font-body text-[2.1rem] font-extrabold leading-none tracking-tight text-fg [font-variant-numeric:tabular-nums]">
           <Counter value={count} />
         </span>
@@ -288,26 +288,6 @@ function Stat({ id, name, scope, count, share, onLight }: { id: string; name: st
       <p className="mt-2 text-[14px] font-medium leading-snug text-fg">{name}</p>
       <div aria-hidden className="mt-1.5 h-[5px] rounded-full bg-fg-muted/60 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(share * 100, 6)}%` }} />
     </li>
-  );
-}
-
-/**
- * Filled trophies: the CAF Champions League's own trophy for it, otherwise a cup with handles for
- * national titles and a tall cup for international ones
- */
-function CompetitionIcon({ id, scope }: { id: string; scope: HonoursCompetition['scope'] }) {
-  if (id === 'caf-champions-league') return <CafTrophyIcon className="h-8 w-8 shrink-0 text-[#A61F24]" />;
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="h-8 w-8 shrink-0 text-[#A61F24]">
-      {scope === 'national' ? (
-        <path
-          fillRule="evenodd"
-          d="M7 2h10v2h4v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 14.9V18h3v4H8v-4h3v-3.1A5 5 0 0 1 7.6 12 5 5 0 0 1 3 7V4h4V2Zm0 4H5v1a3 3 0 0 0 2 2.8V6Zm10 0v3.8A3 3 0 0 0 19 7V6h-2Z"
-        />
-      ) : (
-        <path d="M8 2h8c0 3.2-.8 5.6-1.8 7.5A4 4 0 0 1 16 13c0 1.9-1.3 3.4-3 3.9V19h3v3H8v-3h3v-2.1c-1.7-.5-3-2-3-3.9a4 4 0 0 1 1.8-3.5C8.8 7.6 8 5.2 8 2Z" />
-      )}
-    </svg>
   );
 }
 
