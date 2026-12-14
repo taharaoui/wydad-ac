@@ -336,7 +336,7 @@
   to { transform: scale(1.04); }
 }
 
-/* Home museum: the year slider (HonoursPanel). A thick track, filled in dark burgundy up to the
+/* Home museum: the year slider (HonoursPanel). A thick track, filled in the club's red up to the
    thumb's centre (--fill), from the right in Arabic. The native thumb is invisible: the framed year
    drawn over it (same 96 x 44 box) is what shows. */
 .honours-range {
@@ -349,10 +349,10 @@
 .honours-range::-webkit-slider-runnable-track {
   height: 16px;
   border-radius: 9999px;
-  background: linear-gradient(to right, #6e1418 0 var(--fill), #ececea var(--fill));
+  background: linear-gradient(to right, rgb(var(--color-wydad-red)) 0 var(--fill), #ececea var(--fill));
 }
 [dir='rtl'] .honours-range::-webkit-slider-runnable-track {
-  background: linear-gradient(to left, #6e1418 0 var(--fill), #ececea var(--fill));
+  background: linear-gradient(to left, rgb(var(--color-wydad-red)) 0 var(--fill), #ececea var(--fill));
 }
 .honours-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -370,7 +370,7 @@
 .honours-range::-moz-range-progress {
   height: 16px;
   border-radius: 9999px;
-  background: #6e1418;
+  background: rgb(var(--color-wydad-red));
 }
 .honours-range::-moz-range-thumb {
   width: 96px;
