@@ -196,6 +196,11 @@ export const TROPHIES_INTERNATIONAL: Trophy[] = [
     banner: '/images/honours/arab-super-cup.png',
   },
   {
+    id: 'mohammed-v-cup',
+    name: { fr: 'Coupe Mohammed V', en: 'Mohammed V Cup', ar: 'كأس محمد الخامس' },
+    years: ['1979'],
+  },
+  {
     id: 'north-african-championship',
     name: { fr: 'Championnat d’Afrique du Nord', en: 'North African Championship', ar: 'بطولة شمال إفريقيا' },
     years: ['1948', '1949', '1950'],
