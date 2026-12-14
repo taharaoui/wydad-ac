@@ -69,6 +69,12 @@ const PHOTOS: Record<string, MuseumImage> = {
     en: 'The Arab Club Champions Cup trophy',
     ar: 'كأس الأندية العربية البطلة',
   }),
+  // Rendered with Higgsfield from a photo of the trophy supplied by the club; its plaques are left blank
+  'mohammed-v-cup': render('mohammed-v-cup', {
+    fr: 'La Coupe Mohammed V, coupe en argent surmontée d’une flamme, sur un socle à pattes de lion',
+    en: 'The Mohammed V Cup, a silver cup topped by a flame, on a base with lion-paw feet',
+    ar: 'كأس محمد الخامس، كأس فضية تعلوها شعلة، على قاعدة بأرجل أسد',
+  }),
   'north-african-championship': render('north-african-championship', {
     fr: 'Le trophée du Championnat d’Afrique du Nord',
     en: 'The North African Championship trophy',
@@ -87,6 +93,7 @@ const GALLERY: Record<string, Gallery> = {
   'arab-champions-cup': 'arab',
   'arab-super-cup': 'arab',
   'afro-asian-cup': 'world',
+  'mohammed-v-cup': 'world',
 };
 export const GALLERIES: Gallery[] = ['morocco', 'africa', 'arab', 'world'];
 
