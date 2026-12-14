@@ -1,17 +1,12 @@
 import type { Match } from '@/types';
 import { WYDAD_TEAM_ID, isBotola, isWydad } from '@/lib/clubs';
 import { SEASON_SCHEDULE } from '@/lib/season-schedule';
-import { API_BASE } from '@/lib/stats-api';
 
 /**
- * Wydad's Botola Pro 2026-27 games from TheStatsAPI, completing the main data source (Goal API),
- * which has dropped matchdays 2 to 7.
- *
- * TheStatsAPI's plan allows 200 requests a MONTH: this is the only request made to it, cached 12
- * hours and shared by every page (about 60 a month). Never call it from anything that refreshes
- * more often. If it fails, the games as of 1 Dec 2026 below are used.
+ * Wydad's Botola Pro 2026-27 games as TheStatsAPI listed them on 1 Dec 2026: what the site shows
+ * when the API can't be reached (or its monthly quota is used up), instead of demo data. The live
+ * season list (services/matches) always wins over it.
  */
-const REVALIDATE = 12 * 3600;
 const COMPETITION = { id: 'comp_30610', name: 'Botola Pro', short_name: 'Botola Pro', country: 'Morocco' };
 const WYDAD = { id: WYDAD_TEAM_ID, name: 'Wydad Athletic Club', short_name: 'WAC' };
 
@@ -49,44 +44,9 @@ export const SEASON_SNAPSHOT: Match[] = (
   ] satisfies Row[] as Row[]
 ).map(fromRow);
 
-interface ApiGame {
-  id: string;
-  status: string;
-  utc_date: string;
-  matchday?: number;
-  competition_id?: string;
-  score?: { home: number | null; away: number | null };
-  home_team: { id: string };
-  away_team: { id: string };
-}
-
-/** The season's games from TheStatsAPI, or the snapshot above */
+/** The season's games as of 1 Dec 2026 (no request: the live list comes from services/matches) */
 export async function getSeasonComplement(): Promise<Match[]> {
-  const key = process.env.STATS_API_KEY;
-  if (!key) return SEASON_SNAPSHOT;
-  try {
-    const res = await fetch(`${API_BASE}/football/matches?team_id=${WYDAD_TEAM_ID}&date_from=2026-08-01&date_to=2027-07-31&per_page=100`, {
-      headers: { Authorization: `Bearer ${key}` },
-      next: { revalidate: REVALIDATE, tags: ['botola-season'] },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { data } = (await res.json()) as { data: ApiGame[] };
-    const games = data.flatMap((g): Match[] => {
-      const entry = SEASON_SCHEDULE.find((e) => e.matchday === g.matchday);
-      // Only the programme's own games: same opponent, same side
-      const opponent = entry?.home ? g.away_team.id : g.home_team.id;
-      if (!entry || opponent !== entry.opponent.id || g.competition_id !== COMPETITION.id) return [];
-      const score = g.status === 'finished' && g.score?.home != null && g.score.away != null ? ([g.score.home, g.score.away] as [number, number]) : null;
-      if (g.status === 'finished' && !score) return [];
-      if (g.status !== 'finished' && g.status !== 'scheduled') return [];
-      return [fromRow([g.id, entry.matchday, g.utc_date, score])];
-    });
-    if (games.length === 0) throw new Error('no game of the season');
-    return games;
-  } catch (err) {
-    console.warn('[botola-season] TheStatsAPI unavailable, using the 1 Dec 2026 games:', err instanceof Error ? err.message : err);
-    return SEASON_SNAPSHOT;
-  }
+  return SEASON_SNAPSHOT;
 }
 
 const isWydadBotola = (m: Match) => isBotola(m.competition) && (isWydad(m.home_team.id) || isWydad(m.away_team.id));

@@ -1,33 +1,16 @@
-import type { Match, MatchEvent, MatchStats, Lineup, StandingRow } from '@/types';
+import type { Match, StandingRow } from '@/types';
 import { mockMatches, mockStandings } from '@/lib/mock-data';
-import { isBotola, isWydad } from '@/lib/clubs';
+import { isWydad } from '@/lib/clubs';
 import { completeSeason, getSeasonComplement } from '@/lib/botola-season';
 import { currentMatchId } from '@/lib/legacy-match-ids';
 import {
   IS_MOCK,
-  fetchMatches as apiFetchMatches,
-  ESPOIR_TEAM_ID,
   fetchSeasonMatches,
-  getSeasonIds,
   getCurrentSeasonId,
-  fetchMatch as apiFetchMatch,
-  fetchMatchTimeline,
-  fetchMatchStats as apiFetchMatchStats,
-  fetchMatchLineups,
-  fetchMatchPlayerStats,
   fetchStandings as apiFetchStandings,
   type MappedMatch,
-  type MappedMatchEvent,
-  type MappedMatchStats,
   type MappedStandingRow,
-  type MappedLineup,
-  type MappedPlayerMatchStats,
 } from '@/lib/football-data';
-
-/** Log a warning and return mock data when the API is unreachable (e.g. during build). */
-function warnFallback(label: string, err: unknown): void {
-  console.warn(`[matches] ${label} failed, using mock data:`, err instanceof Error ? err.message : err);
-}
 
 // ── Mappers (API mapped types → our Zod types) ──
 
@@ -64,50 +47,6 @@ function toMatch(m: MappedMatch): Match {
   };
 }
 
-function toEvent(e: MappedMatchEvent): MatchEvent {
-  return {
-    id: e.id,
-    type: e.type,
-    minute: e.minute,
-    added_time: e.added_time,
-    player_name: e.player_name,
-    assist_name: e.assist_name,
-    team_id: e.team_id,
-  };
-}
-
-function toStats(s: MappedMatchStats): MatchStats {
-  return { groups: s.groups.map((g) => ({ key: g.key, rows: g.rows.map((r) => ({ ...r })) })) };
-}
-
-/** Merge a lineup with per-player ratings/stats, deriving substitution minutes. */
-function toLineup(l: MappedLineup, playerStats: Map<string, MappedPlayerMatchStats>): Lineup {
-  return {
-    formation: l.formation,
-    players: l.players.map((p) => {
-      const ps = playerStats.get(p.id);
-      // Source gives who-replaced-whom, not the minute: use the starter's minutes played
-      const outMinute = ps?.replaced_by ? ps.minutes : undefined;
-      const replaced = ps?.replaced ? playerStats.get(ps.replaced) : undefined;
-      return {
-        id: p.id,
-        name: p.name,
-        short_name: p.short_name,
-        number: p.number,
-        position: p.position,
-        is_starter: p.is_starter,
-        is_captain: p.is_captain,
-        substituted_out: outMinute,
-        substituted_in: replaced ? replaced.minutes : undefined,
-        replaced_player_id: ps?.replaced ?? undefined,
-        rating: ps?.rating ?? undefined,
-        minutes: ps ? ps.minutes : undefined,
-        stats: ps?.stats,
-      };
-    }),
-  };
-}
-
 function toStandingRow(r: MappedStandingRow): StandingRow {
   return {
     position: r.position,
@@ -130,138 +69,69 @@ function toStandingRow(r: MappedStandingRow): StandingRow {
 }
 
 // ── Public API ──
+//
+// Everything football comes from ONE request: Wydad's games of the current Botola season, cached 12
+// hours (TheStatsAPI allows 200 requests a month, see lib/stats-api.ts). If it fails, the games as
+// of 1 Dec 2026 are shown (lib/botola-season.ts), never demo data.
+
+/** Wydad's Botola games of the season, oldest first */
+async function seasonGames(): Promise<Match[]> {
+  const snapshot = await getSeasonComplement();
+  try {
+    const matches = await fetchSeasonMatches(await getCurrentSeasonId());
+    return completeSeason(matches.map(toMatch), snapshot);
+  } catch (err) {
+    console.warn('[matches] season list unavailable, using the 1 Dec 2026 games:', err instanceof Error ? err.message : err);
+    return snapshot;
+  }
+}
+
+const isOver = (m: Match) => m.status === 'finished';
+const isToCome = (m: Match) => m.status === 'scheduled' || m.status === 'live';
 
 /** All published Botola matches for the current season (fixtures + results). */
 export async function getMatches(): Promise<Match[]> {
   if (IS_MOCK) return mockMatches;
-
-  // Games the main source has dropped come from TheStatsAPI; if it fails altogether, they are the
-  // real season, not demo data
-  const complement = await getSeasonComplement();
-  try {
-    const matches = await fetchSeasonMatches(await getCurrentSeasonId());
-    return completeSeason(matches.map(toMatch), complement);
-  } catch (err) {
-    console.warn('[matches] getMatches failed, using TheStatsAPI games:', err instanceof Error ? err.message : err);
-    return complement;
-  }
+  return seasonGames();
 }
 
+/** A game of the season, with what the season list carries (score, date, teams): no match detail */
 export async function getMatchById(requestedId: string): Promise<Match | null> {
   const id = currentMatchId(requestedId);
   if (IS_MOCK) return mockMatches.find((m) => m.id === id) ?? null;
-
-  // A game the main source has dropped: its score, without the match detail
-  const dropped = id.startsWith('mt_') ? (await getSeasonComplement()).find((m) => m.id === id) : undefined;
-  if (dropped) return dropped;
-
-  try {
-    const match = await apiFetchMatch(id);
-    if (!match) return mockMatches.find((m) => m.id === id) ?? null;
-
-    const result = toMatch(match);
-    // Goal API reuses ids for other matches: never show one that isn't Wydad's or the Botola's
-    if (!isWydad(result.home_team.id) && !isWydad(result.away_team.id) && !isBotola(result.competition)) return null;
-
-    // Enrich with timeline, stats, and lineups in parallel
-    // Upcoming matches have no detail data; skip the calls (API is rate-limited)
-    if (match.status === 'scheduled') return result;
-
-    const [events, stats, lineups, playerStats] = await Promise.all([
-      fetchMatchTimeline(id),
-      apiFetchMatchStats(id),
-      fetchMatchLineups(id),
-      fetchMatchPlayerStats(id),
-    ]);
-
-    if (events.length > 0) result.events = events.map(toEvent);
-    if (stats) result.stats = toStats(stats);
-    if (lineups) {
-      const byPlayer = new Map(playerStats.map((ps) => [ps.player_id, ps]));
-      result.home_lineup = toLineup(lineups.home, byPlayer);
-      result.away_lineup = toLineup(lineups.away, byPlayer);
-    }
-
-    return result;
-  } catch (err) {
-    warnFallback('getMatchById', err);
-    return mockMatches.find((m) => m.id === id) ?? null;
-  }
+  return (await seasonGames()).find((m) => m.id === id) ?? null;
 }
 
 export async function getNextMatch(): Promise<Match | null> {
-  if (IS_MOCK) {
-    return mockMatches.find((m) => m.status === 'scheduled') ?? null;
-  }
-
-  try {
-    const matches = await apiFetchMatches({
-      status: 'scheduled',
-      sort: 'utc_date',
-      limit: 1,
-    });
-    return matches.length > 0 ? toMatch(matches[0]) : null;
-  } catch (err) {
-    warnFallback('getNextMatch', err);
-    return mockMatches.find((m) => m.status === 'scheduled') ?? null;
-  }
+  if (IS_MOCK) return mockMatches.find((m) => m.status === 'scheduled') ?? null;
+  return (await seasonGames()).find(isToCome) ?? null;
 }
 
 export async function getLatestResult(): Promise<Match | null> {
-  if (IS_MOCK) {
-    return mockMatches.find((m) => m.status === 'finished') ?? null;
-  }
-
-  try {
-    const matches = await apiFetchMatches({
-      status: 'finished',
-      sort: '-utc_date',
-      limit: 1,
-    });
-    return matches.length > 0 ? toMatch(matches[0]) : null;
-  } catch (err) {
-    warnFallback('getLatestResult', err);
-    return mockMatches.find((m) => m.status === 'finished') ?? null;
-  }
+  if (IS_MOCK) return mockMatches.find((m) => m.status === 'finished') ?? null;
+  return (await seasonGames()).filter(isOver).at(-1) ?? null;
 }
 
+/** The latest results and the next games, oldest first (the carousel reads left to right) */
 export async function getRecentMatches(limit = 8): Promise<Match[]> {
   if (IS_MOCK) return mockMatches.slice(0, limit);
-
-  const complement = await getSeasonComplement();
-  try {
-    // Latest results, and every game from yesterday on: the second list carries the game being
-    // played (status "live"), which neither a "finished" nor a "scheduled" filter would return
-    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-    const [finished, fromYesterday] = await Promise.all([
-      apiFetchMatches({ status: 'finished', sort: '-utc_date', limit }),
-      apiFetchMatches({ dateFrom: yesterday, sort: 'utc_date', limit: limit + 2 }),
-    ]);
-    const scheduled = fromYesterday.filter((m) => m.status !== 'finished' && m.status !== 'cancelled');
-
-    // Keep up to half the slots for upcoming games, fill the rest with the latest results,
-    // then order oldest → newest so the carousel reads left to right through time
-    const upcoming = scheduled.slice(0, Math.max(Math.ceil(limit / 2), limit - finished.length));
-    // Results the main source has dropped are put back before keeping the latest ones
-    const results = completeSeason([...finished, ...scheduled].map(toMatch), complement).filter((m) => m.status === 'finished');
-    const past = results.slice(-Math.max(1, limit - upcoming.length));
-    const next = upcoming.map(toMatch).filter((m) => !past.some((r) => r.id === m.id));
-    return [...past, ...next];
-  } catch (err) {
-    console.warn('[matches] getRecentMatches failed, using TheStatsAPI games:', err instanceof Error ? err.message : err);
-    return complement.slice(-limit);
-  }
+  const games = await seasonGames();
+  const finished = games.filter(isOver);
+  // Up to half the slots for the games to come, the rest for the latest results
+  const upcoming = games.filter(isToCome).slice(0, Math.max(Math.ceil(limit / 2), limit - finished.length));
+  const past = finished.slice(-Math.max(1, limit - upcoming.length));
+  return [...past, ...upcoming];
 }
 
+/** The Botola table, or nothing when it can't be had (the page then leaves it out) */
 export async function getStandings(): Promise<StandingRow[]> {
   if (IS_MOCK) return mockStandings;
-
   try {
     const standings = await apiFetchStandings();
     return standings.map(toStandingRow);
   } catch (err) {
-    warnFallback('getStandings', err);
-    return mockStandings;
+    console.warn('[matches] standings unavailable:', err instanceof Error ? err.message : err);
+    return [];
   }
 }
 
@@ -277,8 +147,8 @@ export interface MatchContext {
 }
 
 /**
- * TheStatsAPI has no head-to-head or form endpoint, so both are built from match lists:
- * Wydad's last two Botola seasons (past season cached for a day) plus the opponent's recent results.
+ * Built from Wydad's games of the season (TheStatsAPI has no head-to-head or form endpoint, and
+ * every other list would cost requests).
  */
 export async function getMatchContext(match: Match): Promise<MatchContext> {
   const opponent = isWydad(match.home_team.id) ? match.away_team : match.home_team;
@@ -286,42 +156,14 @@ export async function getMatchContext(match: Match): Promise<MatchContext> {
   const newestFirst = (a: Match, b: Match) => b.kickoff.localeCompare(a.kickoff);
   const vsOpponent = (m: Match) => m.home_team.id === opponent.id || m.away_team.id === opponent.id;
 
-  if (IS_MOCK) {
-    const past = mockMatches.filter(before).sort(newestFirst);
-    return { opponent, wydadForm: past.slice(0, 5), opponentForm: [], h2h: past.filter(vsOpponent) };
-  }
-
-  try {
-    const seasonIds = await getSeasonIds(2);
-    const [seasons, complement, opponentRecent] = await Promise.all([
-      Promise.all(seasonIds.map((sid, i) => fetchSeasonMatches(sid, { revalidate: i === 0 ? 60 : 86400 }))),
-      getSeasonComplement(),
-      apiFetchMatches({ teamId: opponent.id, status: 'finished', sort: '-utc_date', limit: 10 }),
-    ]);
-    const wydadPast = completeSeason(seasons.flat().map(toMatch), complement).filter(before).sort(newestFirst);
-    return {
-      opponent,
-      wydadForm: wydadPast.slice(0, 5),
-      opponentForm: opponentRecent.map(toMatch).filter(before).sort(newestFirst).slice(0, 5),
-      h2h: wydadPast.filter(vsOpponent),
-    };
-  } catch (err) {
-    warnFallback('getMatchContext', err);
-    return { opponent, wydadForm: [], opponentForm: [], h2h: [] };
-  }
+  const games = IS_MOCK ? mockMatches : await seasonGames();
+  const past = games.filter(before).sort(newestFirst);
+  // The opponent's other games and past seasons would cost requests: this season's games only
+  return { opponent, wydadForm: past.slice(0, 5), opponentForm: [], h2h: past.filter(vsOpponent) };
 }
 
 /** Wydad AC Espoir (U25) matches from the API, oldest first; empty when none are published. */
 export async function getEspoirMatches(): Promise<Match[]> {
-  if (IS_MOCK) return [];
-  try {
-    const [finished, scheduled] = await Promise.all([
-      apiFetchMatches({ teamId: ESPOIR_TEAM_ID, status: 'finished', sort: '-utc_date', limit: 30 }),
-      apiFetchMatches({ teamId: ESPOIR_TEAM_ID, status: 'scheduled', sort: 'utc_date', limit: 30 }),
-    ]);
-    return [...finished.reverse(), ...scheduled].map(toMatch);
-  } catch (err) {
-    console.warn('[matches] getEspoirMatches failed:', err instanceof Error ? err.message : err);
-    return [];
-  }
+  // Not requested: the reserve team's games would use the monthly quota (lib/stats-api.ts)
+  return [];
 }

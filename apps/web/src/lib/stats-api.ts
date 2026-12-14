@@ -43,22 +43,41 @@ class ApiError extends Error {
   }
 }
 
-/** The Starter plan allows 12 requests per minute (x-ratelimit-limit). */
+/**
+ * TheStatsAPI's plan allows 200 requests a MONTH for the whole site, local servers and builds
+ * included (x-monthly-quota-limit), and 12 a minute. Only three kinds of request go out, each cached
+ * and shared by every page:
+ *   - Wydad's games of the current Botola season (one list): every 12 hours
+ *   - the Botola table: every 12 hours
+ *   - a competition's details (its current season, its name): every 7 days
+ * About 4 requests a day, 130 a month. Anything else (match timelines, lineups, stats, referees,
+ * players, other teams' games, past seasons) is never requested: pages show what the season list
+ * carries. Before adding a request here, count it against the month.
+ */
+const HALF_DAY = 12 * 3600;
+const WEEK = 7 * 86400;
+
+/** How long a request's answer is kept, or null when it must not be sent */
+export function quotaPolicy(path: string): number | null {
+  if (path.startsWith('/football/matches?') && path.includes(`team_id=${TEAM_ID}`) && path.includes('season_id=')) return HALF_DAY;
+  if (new RegExp(`^/football/competitions/${COMPETITION_ID}/seasons/[^/?]+/standings$`).test(path)) return HALF_DAY;
+  if (/^\/football\/competitions\/[^/?]+$/.test(path)) return WEEK;
+  return null;
+}
+
 const IS_BUILD = process.env.NEXT_PHASE === 'phase-production-build';
 const IS_PROD_RUNTIME = !IS_BUILD && process.env.VERCEL_ENV === 'production';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/**
- * Shortest cache for a response (seconds). Only the match itself and the current season's list ask
- * for 60 s, so scores refresh during a game; everything else keeps 5 minutes or more.
- */
-const MIN_CACHE = 60;
-
+/** `revalidate` is kept by callers for reference; the quota policy above decides the real cache */
 async function apiFetch<T>(
   path: string,
-  options?: { revalidate?: number },
+  _options?: { revalidate?: number },
 ): Promise<T> {
   const url = `${API_BASE}${path}`;
+  const revalidate = quotaPolicy(path);
+  // Callers fall back to what they already have (the season list, or nothing)
+  if (revalidate === null) throw new ApiError(`Not requested, to stay within the monthly quota: ${path}`);
 
   let res: Response;
   try {
@@ -66,19 +85,21 @@ async function apiFetch<T>(
       headers: { Authorization: `Bearer ${API_KEY}` },
       // Responses are shared by every page through Next's data cache; keep them long enough to
       // stay well under the per-minute limit
-      next: { revalidate: Math.max(options?.revalidate ?? 300, MIN_CACHE) },
+      next: { revalidate },
     });
     // On 429, wait for the rate-limit window to reset instead of falling back to demo data: up to
     // four times (~1 min each) during the build, twice in production. Production pages are
     // regenerated in the background (visitors get the previous version meanwhile), so the wait
     // never shows; caching demo data there would show it until the next revalidation.
     const attempts = IS_BUILD ? 4 : IS_PROD_RUNTIME ? 2 : 0;
-    for (let attempt = 0; res.status === 429 && attempt < attempts; attempt++) {
+    // The month's quota used up: waiting won't help
+    const monthDone = () => res.headers.get('x-monthly-quota-remaining') === '0';
+    for (let attempt = 0; res.status === 429 && !monthDone() && attempt < attempts; attempt++) {
       const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
       await sleep(Math.min(IS_BUILD ? 65_000 : 30_000, Math.max(2_000, (reset || Date.now() + 60_000) - Date.now() + 500)));
       res = await fetch(url, {
         headers: { Authorization: `Bearer ${API_KEY}` },
-        next: { revalidate: Math.max(options?.revalidate ?? 300, MIN_CACHE) },
+        next: { revalidate },
       });
     }
   } catch (err) {

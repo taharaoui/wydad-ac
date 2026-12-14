@@ -42,6 +42,9 @@ export default async function StandingsPage({
         </div>
       </div>
 
+      {standings.length === 0 ? (
+        <p className="mt-8 rounded-2xl border border-border bg-surface px-6 py-10 text-center text-sm text-fg-secondary">{t('standings_unavailable')}</p>
+      ) : (
       <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-surface">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
@@ -114,6 +117,7 @@ export default async function StandingsPage({
           </tbody>
         </table>
       </div>
+      )}
 
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-fg-secondary">
         {ZONES.map((z) => (
