@@ -60,6 +60,7 @@ const BOX: Record<string, MuseumImage['box']> = {
   'caf-super-cup': [0.228, 0.145, 0.783, 0.786],
   'afro-asian-cup': [0.128, 0.05, 0.864, 0.871],
   'basket-championship': [0.058, 0.123, 0.923, 0.829],
+  'basket-throne-cup': [0.263, 0.155, 0.732, 0.911],
 };
 
 const render = (id: string, alt: L10n): MuseumImage => ({ src: `/trophies/${id}.jpg`, width: 899, height: 1205, mask: `/trophies/${id}-mask.png`, box: BOX[id], alt });
@@ -100,6 +101,12 @@ const PHOTOS: Record<string, MuseumImage> = {
     fr: 'Le plateau de champion du Maroc de basket-ball, en argent, sur son présentoir',
     en: 'The Moroccan basketball championship plate, in silver, on its stand',
     ar: 'درع بطولة المغرب لكرة السلة، من الفضة، على حامله',
+  }),
+  // Basketball: the Throne Cup, rendered from the club's photo; its plaque is left blank
+  'basket-throne-cup': render('basket-throne-cup', {
+    fr: 'La Coupe du Trône de basket-ball, coupe dorée sur un socle rouge',
+    en: 'The basketball Throne Cup, a gold cup on a red base',
+    ar: 'كأس العرش لكرة السلة، كأس ذهبية على قاعدة حمراء',
   }),
   'north-african-championship': render('north-african-championship', {
     fr: 'Le trophée du Championnat d’Afrique du Nord',

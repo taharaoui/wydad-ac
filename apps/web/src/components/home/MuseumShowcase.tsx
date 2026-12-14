@@ -6,10 +6,10 @@ import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPane
 
 /**
  * Trophies on the home shelf, left to right: the league plate and the Champions League trophy in the
- * middle, the others around them. `height` is relative to the tallest (1). Each trophy is cut out of
- * its render along its silhouette (lib/palmares.ts, `box`), so it stands on the shelf whatever the
- * framing of its render. Renders exist only for these ten (nine football trophies and the basketball championship plate);
- * the others are counted beside the shelf.
+ * middle, the others around them, and the basketball trophies (championship plate, Throne Cup) at
+ * the right end. `height` is relative to the tallest (1). Each trophy is cut out of its render
+ * along its silhouette (lib/palmares.ts, `box`), so it stands on the shelf whatever the framing of
+ * its render. Competitions without a render are counted beside the shelf only.
  */
 const SHELF: { id: string; height: number }[] = [
   { id: 'north-african-championship', height: 0.82 },
@@ -22,6 +22,7 @@ const SHELF: { id: string; height: number }[] = [
   { id: 'caf-super-cup', height: 0.72 },
   { id: 'afro-asian-cup', height: 0.74 },
   { id: 'basket-championship', height: 0.84 },
+  { id: 'basket-throne-cup', height: 0.86 },
 ];
 
 /**
