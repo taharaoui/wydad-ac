@@ -61,7 +61,7 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
         cta={
           <Link
             href="/club/honours"
-            className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[17px] font-semibold text-[#A61F24] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A61F24] focus-visible:ring-offset-2"
+            className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[17px] font-semibold text-wydad-red hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wydad-red focus-visible:ring-offset-2"
           >
             {t('home_cta_full')}
             <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-5 w-5 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">

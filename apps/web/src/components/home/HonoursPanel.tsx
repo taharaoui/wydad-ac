@@ -188,8 +188,8 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                   tabIndex={selected ? 0 : -1}
                   onClick={() => choose(s.key)}
                   onKeyDown={(e) => onTabKey(e, i)}
-                  className={`flex-1 rounded-full text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A61F24] focus-visible:ring-offset-2 ${
-                    selected ? 'bg-[#A61F24] text-white' : 'text-fg-secondary hover:text-fg'
+                  className={`flex-1 rounded-full text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wydad-red focus-visible:ring-offset-2 ${
+                    selected ? 'bg-wydad-red text-white' : 'text-fg-secondary hover:text-fg'
                   }`}
                 >
                   {t(s.key === 'football' ? 'home_football' : 'home_basket')}
@@ -240,7 +240,7 @@ export function HonoursPanel({ sports, shelf, currentYear, cta }: { sports: Hono
                       {/* The thumb as drawn: the year in a framed box, between its arrows */}
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute top-1/2 flex h-11 w-24 -translate-y-1/2 items-center justify-between rounded-xl border-2 border-[#A61F24] bg-white px-2 text-[17px] font-bold text-fg [font-variant-numeric:tabular-nums] peer-focus-visible:ring-2 peer-focus-visible:ring-[#A61F24] peer-focus-visible:ring-offset-2"
+                        className="pointer-events-none absolute top-1/2 flex h-11 w-24 -translate-y-1/2 items-center justify-between rounded-xl border-2 border-wydad-red bg-white px-2 text-[17px] font-bold text-fg [font-variant-numeric:tabular-nums] peer-focus-visible:ring-2 peer-focus-visible:ring-wydad-red peer-focus-visible:ring-offset-2"
                         style={{ insetInlineStart: `calc(${pct} * (100% - 96px))` }}
                       >
                         <Chevron />
