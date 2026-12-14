@@ -17,7 +17,12 @@ export function TrophyCutout({ image, alt, width, height, sizes }: { image: Muse
   const h = w / aspect;
   const mask = `url(${image.mask}) center / 100% 100% no-repeat`;
   return (
-    <div className="relative" style={{ width: `calc(var(--u) * ${w})`, height: `calc(var(--u) * ${h})` } as CSSProperties}>
+    // Clipped at the bottom of the trophy's own base, as on the home shelf: nothing of the render's
+    // display stand shows under it (the Throne Cup and the Super Cup were shot on a slab)
+    <div
+      className="relative [clip-path:inset(-20%_-20%_0_-20%)]"
+      style={{ width: `calc(var(--u) * ${w})`, height: `calc(var(--u) * ${h})` } as CSSProperties}
+    >
       <div
         className="absolute"
         style={{
