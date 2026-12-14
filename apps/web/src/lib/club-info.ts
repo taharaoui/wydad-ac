@@ -207,6 +207,31 @@ export const TROPHIES_INTERNATIONAL: Trophy[] = [
   },
 ];
 
+/**
+ * Wydad Basketball's honours, as supplied by the club (titles won only: finals and runner-up places
+ * are not counted). Seasons as the club writes them.
+ */
+export const BASKETBALL_NATIONAL: Trophy[] = [
+  {
+    id: 'basket-championship',
+    name: { fr: 'Championnat du Maroc', en: 'Moroccan Championship', ar: 'البطولة الوطنية' },
+    years: ['1964-65', '1965-66', '1972-73', '1975-76', '1977-78', '1981-82', '1982-83', '1984-85', '1999-00', '2012-13'],
+  },
+  {
+    id: 'basket-throne-cup',
+    name: { fr: 'Coupe du Trône', en: 'Throne Cup', ar: 'كأس العرش' },
+    years: ['1962', '1974', '1986', '2000'],
+  },
+];
+
+export const BASKETBALL_INTERNATIONAL: Trophy[] = [
+  {
+    id: 'basket-umbb-champions-league',
+    name: { fr: 'Ligue des champions de l’UMBB', en: 'UMBB Champions League', ar: 'دوري أبطال الاتحاد المغاربي لكرة السلة' },
+    years: ['1965', '1966'],
+  },
+];
+
 /** The six pennants, in the club's display order */
 export const BANNER_ORDER = [
   '/images/honours/botola.png',

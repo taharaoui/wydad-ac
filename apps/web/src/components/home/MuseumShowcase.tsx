@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { BASKETBALL_INTERNATIONAL, BASKETBALL_NATIONAL } from '@/lib/club-info';
 import { HONOURS, seasonYear, type Lang } from '@/lib/palmares';
 import { HonoursPanel, type HonoursSport, type ShelfTrophy } from './HonoursPanel';
 
@@ -38,8 +39,14 @@ export async function MuseumShowcase({ locale, title }: { locale: string; title?
     key: 'football',
     competitions: HONOURS.map((h) => ({ id: h.id, name: h.name[lang], scope: h.scope, years: h.seasons.map(seasonYear) })),
   };
-  // No basketball honours are recorded on the site yet: the tab says so instead of showing numbers
-  const basket: HonoursSport = { key: 'basket', competitions: [] };
+  // Wydad Basketball's titles (lib/club-info.ts); the shelf keeps the football trophies
+  const basket: HonoursSport = {
+    key: 'basket',
+    competitions: [
+      ...BASKETBALL_NATIONAL.map((h) => ({ id: h.id, name: h.name[lang], scope: 'national' as const, years: h.years.map(seasonYear) })),
+      ...BASKETBALL_INTERNATIONAL.map((h) => ({ id: h.id, name: h.name[lang], scope: 'international' as const, years: h.years.map(seasonYear) })),
+    ],
+  };
 
   const shelf: ShelfTrophy[] = SHELF.flatMap(({ id, box, height }) => {
     const h = HONOURS.find((x) => x.id === id);
