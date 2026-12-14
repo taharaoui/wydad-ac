@@ -59,8 +59,8 @@ const colLink = 'text-[17px] font-medium text-white transition-opacity hover:opa
 const LEGAL_LINKS = (Object.keys(LEGAL_PATHS) as LegalDoc[]).map((key) => ({ key, href: LEGAL_PATHS[key] }));
 
 /**
- * psg.fr-style footer in Wydad red: club links, social networks, legal pages, crest, partners, then
- * a full-width DIMA WYDAD wordmark. Focus rings are white: the site's red outline vanishes on red.
+ * Footer in Wydad red: the crest with the club's partners beside it, then the club links, social
+ * networks and legal pages, then a full-width DIMA WYDAD wordmark. Focus rings are white: the site's red outline vanishes on red.
  */
 export async function Footer() {
   const locale = await getLocale();
@@ -89,7 +89,39 @@ export async function Footer() {
   return (
     <footer className="overflow-hidden bg-[linear-gradient(135deg,#AE2126_0%,#A61F24_55%,#9C1D22_100%)] text-white [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white">
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+        {/* The crest, and the club's partners beside it */}
+        <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-14">
+          <Link href="/" className="shrink-0">
+            <Image src="/images/wydad-crest-white.svg" alt={tH('home_label')} width={150} height={190} className="h-36 w-auto lg:h-44" />
+          </Link>
+          <div className="hidden h-32 w-px shrink-0 bg-white/25 lg:block" aria-hidden />
+          <div className="w-full min-w-0 flex-1">
+            <h2 className="text-center font-condensed text-sm font-bold uppercase tracking-[0.16em] text-white lg:text-start rtl:tracking-normal">{t('sponsors')}</h2>
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6 lg:justify-between lg:gap-x-10">
+              {settings.partners.map((p) => {
+                const logo = (
+                  // Partner logos have various ratios: fixed height, natural width
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.logo_url} alt={t('partner_alt', { name: p.name })} className="h-10 w-auto brightness-0 invert opacity-80 transition-opacity hover:opacity-100" />
+                );
+                return (
+                  <li key={p.name}>
+                    {p.url ? (
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">
+                        {logo}
+                      </a>
+                    ) : (
+                      logo
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        {/* Club links, social networks and legal pages */}
+        <div className="mt-14 grid gap-12 border-t border-white/20 pt-12 sm:grid-cols-2 md:grid-cols-3">
           {column(t('club_name'), nav.footerClub)}
 
           <div>
@@ -123,35 +155,6 @@ export async function Footer() {
               ))}
             </ul>
           </nav>
-
-          <Link href="/" className="hidden lg:block">
-            <Image src="/images/wydad-crest-white.svg" alt={tH('home_label')} width={150} height={190} className="h-44 w-auto" />
-          </Link>
-        </div>
-
-        {/* Partners */}
-        <div className="mt-16 border-t border-white/20 pt-8">
-          <h2 className="text-center font-condensed text-sm font-bold uppercase tracking-[0.16em] text-white">{t('sponsors')}</h2>
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-            {settings.partners.map((p) => {
-              const logo = (
-                // Partner logos have various ratios: fixed height, natural width
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.logo_url} alt={t('partner_alt', { name: p.name })} className="h-9 w-auto brightness-0 invert opacity-80 transition-opacity hover:opacity-100" />
-              );
-              return (
-                <li key={p.name}>
-                  {p.url ? (
-                    <a href={p.url} target="_blank" rel="noopener noreferrer">
-                      {logo}
-                    </a>
-                  ) : (
-                    logo
-                  )}
-                </li>
-              );
-            })}
-          </ul>
         </div>
 
         {/* Wordmark, sized to the container width */}
