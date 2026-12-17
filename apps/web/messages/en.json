@@ -1078,7 +1078,7 @@
             "Google Fonts: the site’s fonts load from Google’s servers, which receive the visitor’s IP address.",
             "YouTube: videos are embedded in privacy-enhanced mode (youtube-nocookie.com). On a Wydad TV video page the player loads when the page opens; a match’s highlights load only on click. Video thumbnails come from YouTube’s servers.",
             "Images: some images (published photos, club crests, thumbnails) load directly from their source (Supabase storage, sports data providers, YouTube). Instagram and Facebook images go through the site’s server: Meta does not receive the visitor’s IP address.",
-            "Sports data (TheStatsAPI, Goal API) and social media feeds: queried by the site’s server, without passing on any visitor data."
+            "Sports data (Goal API) and social media feeds: queried by the site’s server, without passing on any visitor data."
           ]
         },
         {

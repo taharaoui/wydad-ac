@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: `${t('squad')} · ${t('espoirs')}` };
 }
 
-/** Wydad AC Espoir (U25) squad: the players entered in the CMS, else the few TheStatsAPI knows */
+/** Wydad AC Espoir (U25) squad: the players entered in the CMS, else the eight TheStatsAPI listed on 1 Dec 2026 (lib/espoirs) */
 export default async function EspoirsSquadPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

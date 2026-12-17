@@ -3,8 +3,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig = {
-  // One build worker: pages share TheStatsAPI responses through the data cache instead of
-  // fetching in parallel past the 12 requests/minute limit
+  // One build worker: pages share Goal API responses through the data cache instead of
+  // fetching the same lists in parallel
   experimental: { cpus: 1 },
   // A page may wait out the API rate limit (~65 s) during the build: give it room before Next retries
   staticPageGenerationTimeout: 180,

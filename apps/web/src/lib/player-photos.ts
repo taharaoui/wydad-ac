@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Player photos uploaded by the club. TheStatsAPI has no player images, so photos are
+ * Player photos uploaded by the club. The data feed has no player images, so photos are
  * dropped into public/assets/players/{player_id}.png|.webp|.jpg (id as in the API, e.g. pl_84592403).
  * Server-only: reads the folder and returns id → public URL for the players that have one.
  */

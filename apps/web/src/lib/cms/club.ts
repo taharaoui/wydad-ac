@@ -181,7 +181,7 @@ export function homeFixtureItems(football: Match[], manual: ManualFixtures, now 
     .map((match) => ({ match, ticketsUrl: match.status === 'finished' ? undefined : manual.tickets[match.id] }));
 }
 
-// ── Notes added to TheStatsAPI matches ──
+// ── Notes added to Goal API matches ──
 
 export interface MatchExtras extends MatchNote {
   highlightYoutubeId?: string;
@@ -203,7 +203,7 @@ export async function getMatchNote(matchId: string): Promise<MatchExtras | undef
   return found.note;
 }
 
-// ── Player photos set in the CMS for TheStatsAPI players ──
+// ── Player photos set in the CMS for data-feed players ──
 
 /** external id (pl_…) → photo URL, for published players that have one */
 export async function getCmsPlayerPhotos(externalIds: string[]): Promise<Record<string, string>> {
@@ -214,7 +214,7 @@ export async function getCmsPlayerPhotos(externalIds: string[]): Promise<Record<
   });
 }
 
-// ── Squads entered in the CMS (teams TheStatsAPI doesn't cover: Espoirs, basketball) ──
+// ── Squads entered in the CMS (teams Goal API doesn't cover: Espoirs, basketball) ──
 
 export interface CmsPlayer {
   id: string;

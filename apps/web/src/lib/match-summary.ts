@@ -1,7 +1,7 @@
 import type { Lineup, LineupPlayer, Match } from '@/types';
 
 /**
- * Key events rebuilt from per-player match stats. TheStatsAPI has no timeline for Botola,
+ * Key events rebuilt from per-player match stats. The data feed gives no timeline for Botola,
  * so goals and cards come without a minute; substitution minutes are the replaced
  * player's minutes on the pitch (approximate).
  */

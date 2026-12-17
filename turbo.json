@@ -10,7 +10,7 @@
         "!.next/cache/**"
       ],
       "env": [
-        "STATS_API_KEY",
+        "GOAL_API_KEY",
         "NEXT_PUBLIC_*",
         "CMS_SOURCE",
         "SUPABASE_SERVICE_ROLE_KEY"

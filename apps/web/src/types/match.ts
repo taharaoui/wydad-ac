@@ -32,7 +32,7 @@ export const MatchEventSchema = z.object({
 export type MatchEvent = z.infer<typeof MatchEventSchema>;
 
 // ── Match Stats ──
-// Grouped home/away team stats, keyed by TheStatsAPI field names (e.g. `ball_possession`).
+// Grouped home/away team stats, keyed by the site's stat names (e.g. `ball_possession`).
 export const StatRowSchema = z.object({
   key: z.string(),
   home: z.number(),

@@ -1078,7 +1078,7 @@
             "Google Fonts : les polices du site sont chargées depuis les serveurs de Google, qui reçoivent l’adresse IP du visiteur.",
             "YouTube : les vidéos sont intégrées en mode « confidentialité renforcée » (youtube-nocookie.com). Sur la page d’une vidéo Wydad TV, le lecteur se charge dès l’ouverture de la page ; le résumé d’un match ne se charge qu’au clic. Les miniatures des vidéos viennent des serveurs de YouTube.",
             "Images : certaines images (photos publiées, logos des clubs, miniatures) sont chargées directement depuis leur source (stockage Supabase, fournisseurs de données sportives, YouTube). Les images d’Instagram et de Facebook passent par le serveur du site : Meta ne reçoit pas l’adresse IP du visiteur.",
-            "Données sportives (TheStatsAPI, Goal API) et flux des réseaux sociaux : interrogés par le serveur du site, sans transmettre de données des visiteurs."
+            "Données sportives (Goal API) et flux des réseaux sociaux : interrogés par le serveur du site, sans transmettre de données des visiteurs."
           ]
         },
         {

@@ -3,7 +3,7 @@ import { STATUS_OPTIONS, type FieldDef, type Option, type ResourceDef } from './
 const KEBAB = '^[a-z0-9]+(-[a-z0-9]+)*$';
 /** Team slugs may also hold an underscore: basketball-tm_805667 */
 const TEAM_SLUG = '^[a-z0-9]+([-_][a-z0-9]+)*$';
-/** Crest id of a team: a TheStatsAPI club (tm_123456) or a basketball club without one (bb-as-sale) */
+/** Crest id of a team: a football club (tm_123456) or a basketball club without one (bb-as-sale) */
 export const TEAM_EXTERNAL_ID = '^(tm_[0-9]+|bb-[a-z0-9]+(-[a-z0-9]+)*)$';
 const KEBAB_MSG = 'Minuscules, chiffres et tirets uniquement (ex. victoire-face-au-raja)';
 
@@ -248,7 +248,7 @@ export const RESOURCES: ResourceDef[] = [
     label: 'Joueurs',
     singular: 'joueur',
     description:
-      'Effectifs non couverts par TheStatsAPI (basket, Espoirs U25, sections) et photos des joueurs de football : indiquez l’identifiant TheStatsAPI (pl_…) pour remplacer la photo d’un joueur de l’équipe première. Un joueur des Espoirs se rattache à l’équipe « Wydad AC Espoirs (U25) ».',
+      'Effectifs non couverts par Goal API (basket, Espoirs U25, sections) et photos des joueurs de football : indiquez l’identifiant du joueur (Goal API, ou ancien pl_…) pour remplacer la photo d’un joueur de l’équipe première. Un joueur des Espoirs se rattache à l’équipe « Wydad AC Espoirs (U25) ».',
     group: 'sport',
     statusFilter: true,
     search: { column: 'name' },
@@ -265,7 +265,7 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'name_ar', label: 'Nom (arabe)', type: 'text', half: true, max: 120 },
       { name: 'sport', label: 'Section', type: 'select', options: SPORTS, required: true, half: true },
       { name: 'team_id', label: 'Équipe', type: 'relation', relation: { table: 'teams', labelColumn: 'name' }, half: true },
-      { name: 'external_id', label: 'Identifiant TheStatsAPI', type: 'text', half: true, pattern: '^pl_[0-9]+$', patternMessage: 'Format pl_123456', help: 'Pour un joueur de football suivi par TheStatsAPI.' },
+      { name: 'external_id', label: 'Identifiant Goal API', type: 'text', half: true, pattern: '^(pl_[0-9]+|[a-z0-9]{20,32})$', patternMessage: 'Format cmr7becmb0ubgrx068u8wmv4q (ou ancien pl_123456)', help: 'Pour un joueur de football suivi par Goal API.' },
       { name: 'number', label: 'Numéro', type: 'number', min: 0, max: 99, half: true },
       { name: 'position', label: 'Poste', type: 'select', options: POSITIONS, half: true },
       { name: 'birth_date', label: 'Date de naissance', type: 'date', half: true },
@@ -280,7 +280,7 @@ export const RESOURCES: ResourceDef[] = [
     table: 'matches',
     label: 'Matchs (hors Botola)',
     singular: 'match',
-    description: 'Matchs saisis à la main (basket, sections). Les matchs de Botola viennent automatiquement de TheStatsAPI.',
+    description: 'Matchs saisis à la main (basket, sections). Les matchs de Botola viennent automatiquement de Goal API.',
     group: 'sport',
     statusFilter: true,
     search: { column: 'slug' },
@@ -335,7 +335,7 @@ export const RESOURCES: ResourceDef[] = [
     table: 'match_notes',
     label: 'Notes de match (Botola)',
     singular: 'note de match',
-    description: 'Compléments aux matchs de TheStatsAPI : arbitres, buteurs manquants, lieu, résumé vidéo.',
+    description: 'Compléments aux matchs de Goal API : arbitres, buteurs manquants, lieu, résumé vidéo.',
     group: 'sport',
     search: { column: 'external_match_id' },
     order: [{ column: 'updated_at', ascending: false }],
@@ -359,7 +359,7 @@ export const RESOURCES: ResourceDef[] = [
       },
       {
         name: 'goals',
-        label: 'Buts (remplacent ceux de TheStatsAPI)',
+        label: 'Buts (remplacent ceux du flux de données)',
         type: 'repeater',
         fields: [
           { name: 'side', label: 'Équipe', type: 'select', required: true, options: [{ value: 'home', label: 'Domicile' }, { value: 'away', label: 'Extérieur' }] },
@@ -423,7 +423,7 @@ export const RESOURCES: ResourceDef[] = [
         half: true,
         pattern: TEAM_EXTERNAL_ID,
         patternMessage: 'Format tm_123456 (club de football) ou bb-nom (ex. bb-as-sale)',
-        help: 'tm_… reprend l’écusson du club de football (TheStatsAPI) ; bb-… pour un club de basket sans équipe de football (ex. bb-as-sale).',
+        help: 'tm_… reprend l’écusson du club de football ; bb-… pour un club de basket sans équipe de football (ex. bb-as-sale).',
       },
       { name: 'is_wydad', label: 'C’est le Wydad', type: 'boolean' },
       { name: 'logo_url', label: 'Écusson', type: 'image', bucket: 'site-assets' },
@@ -434,7 +434,7 @@ export const RESOURCES: ResourceDef[] = [
     table: 'standings',
     label: 'Classements (hors Botola)',
     singular: 'ligne de classement',
-    description: 'Classements saisis à la main (basket…). Le classement de Botola vient de TheStatsAPI.',
+    description: 'Classements saisis à la main (basket…). Le classement de Botola vient de Goal API.',
     group: 'sport',
     order: [{ column: 'competition_id' }, { column: 'position' }],
     list: [

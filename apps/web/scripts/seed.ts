@@ -179,7 +179,7 @@ for (const m of BASKETBALL_FIXTURES) {
   );
 }
 
-// ── Notes on TheStatsAPI matches ──
+// ── Notes on Goal API matches ──
 for (const [matchId, note] of Object.entries(MATCH_NOTES)) {
   insert('match_notes', { external_match_id: matchId, venue: note.venue ?? null, officials: note.officials ?? [], goals: note.goals ?? [] }, '(external_match_id)');
 }

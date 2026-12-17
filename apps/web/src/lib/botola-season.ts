@@ -3,8 +3,8 @@ import { WYDAD_TEAM_ID, isBotola, isWydad } from '@/lib/clubs';
 import { SEASON_SCHEDULE } from '@/lib/season-schedule';
 
 /**
- * Wydad's Botola Pro 2026-27 games as TheStatsAPI listed them on 1 Dec 2026: what the site shows
- * when the API can't be reached (or its monthly quota is used up), instead of demo data. The live
+ * Wydad's Botola Pro 2026-27 games as Goal API listed them on 17 Dec 2026: what the site shows
+ * when the API can't be reached (or its daily quota is used up), instead of demo data. The live
  * season list (services/matches) always wins over it.
  */
 const COMPETITION = { id: 'comp_30610', name: 'Botola Pro', short_name: 'Botola Pro', country: 'Morocco' };
@@ -29,22 +29,25 @@ function fromRow([id, matchday, kickoff, score]: Row): Match {
   };
 }
 
-/** TheStatsAPI on 1 Dec 2026. Matchday 8 (AS FAR) has no date yet. */
+/** Goal API on 17 Dec 2026, ids included */
 export const SEASON_SNAPSHOT: Match[] = (
   [
-    ['mt_982767800', 1, '2026-09-26T20:00:00.000Z', [1, 3]],
-    ['mt_735424375', 2, '2026-10-03T18:00:00.000Z', [0, 2]],
-    ['mt_982177608', 3, '2026-10-11T20:00:00.000Z', [0, 0]],
-    ['mt_371866534', 4, '2026-10-18T20:00:00.000Z', [1, 1]],
-    ['mt_468151508', 5, '2026-10-24T18:00:00.000Z', [0, 1]],
-    ['mt_890646438', 6, '2026-10-31T18:00:00.000Z', [1, 0]],
-    ['mt_982484323', 7, '2026-11-07T16:00:00.000Z', [2, 1]],
-    ['mt_029820240', 9, '2026-12-06T16:00:00.000Z', null],
-    ['mt_896498953', 10, '2026-12-13T18:00:00.000Z', null],
+    ['cmtwihhyf5ec6qs07aa74zwqo', 1, '2026-09-26T20:00:00.000Z', [1, 3]],
+    ['cmu9exfop16wikm08sjxacs94', 2, '2026-10-03T18:00:00.000Z', [0, 2]],
+    ['cmuuzned3tv2vti07yy6v9d7j', 3, '2026-10-11T20:00:00.000Z', [0, 0]],
+    ['cmuuzodrtu4noti07roj377su', 4, '2026-10-18T20:00:00.000Z', [1, 1]],
+    ['cmvgff319ojujnv07n48jhibs', 5, '2026-10-24T18:00:00.000Z', [0, 1]],
+    ['cmvgfhvdir4bsnv073gb9a5t8', 6, '2026-10-31T18:00:00.000Z', [1, 0]],
+    ['cmvgfjihqrkpgnv0781rvevx8', 7, '2026-11-07T16:00:00.000Z', [2, 1]],
+    ['cmuvsfta533cyti07oe2tgllg', 9, '2026-12-06T16:00:00.000Z', [1, 3]],
+    ['cmuvsfy5e35doti07pv754n1c', 10, '2026-12-13T18:00:00.000Z', [0, 0]],
+    ['cmxpfo4jajr1ds107tp9p35aw', 11, '2026-12-24T18:00:00.000Z', null],
+    ['cmxpfo9pljrios107mkqmffkh', 12, '2026-12-27T18:00:00.000Z', null],
+    ['cmxpfoc6ujrwgs107877qcwuy', 8, '2026-12-30T18:00:00.000Z', null],
   ] satisfies Row[] as Row[]
 ).map(fromRow);
 
-/** The season's games as of 1 Dec 2026 (no request: the live list comes from services/matches) */
+/** The season's games as of 17 Dec 2026 (no request: the live list comes from services/matches) */
 export async function getSeasonComplement(): Promise<Match[]> {
   return SEASON_SNAPSHOT;
 }

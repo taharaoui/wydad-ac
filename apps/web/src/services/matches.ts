@@ -70,9 +70,9 @@ function toStandingRow(r: MappedStandingRow): StandingRow {
 
 // ── Public API ──
 //
-// Everything football comes from ONE request: Wydad's games of the current Botola season, cached 12
-// hours (TheStatsAPI allows 200 requests a month, see lib/stats-api.ts). If it fails, the games as
-// of 1 Dec 2026 are shown (lib/botola-season.ts), never demo data.
+// Everything football comes from ONE request: Wydad's games of the current Botola season, cached 10
+// minutes (Goal API allows 1,000 requests a day, see lib/goal-api.ts). If it fails, the games as
+// of 17 Dec 2026 are shown (lib/botola-season.ts), never demo data.
 
 /** Wydad's Botola games of the season, oldest first */
 async function seasonGames(): Promise<Match[]> {
@@ -81,7 +81,7 @@ async function seasonGames(): Promise<Match[]> {
     const matches = await fetchSeasonMatches(await getCurrentSeasonId());
     return completeSeason(matches.map(toMatch), snapshot);
   } catch (err) {
-    console.warn('[matches] season list unavailable, using the 1 Dec 2026 games:', err instanceof Error ? err.message : err);
+    console.warn('[matches] season list unavailable, using the 17 Dec 2026 games:', err instanceof Error ? err.message : err);
     return snapshot;
   }
 }
@@ -147,8 +147,8 @@ export interface MatchContext {
 }
 
 /**
- * Built from Wydad's games of the season (TheStatsAPI has no head-to-head or form endpoint, and
- * every other list would cost requests).
+ * Built from Wydad's games of the season (the other lists would cost requests
+ * from the daily quota).
  */
 export async function getMatchContext(match: Match): Promise<MatchContext> {
   const opponent = isWydad(match.home_team.id) ? match.away_team : match.home_team;
@@ -164,6 +164,6 @@ export async function getMatchContext(match: Match): Promise<MatchContext> {
 
 /** Wydad AC Espoir (U25) matches from the API, oldest first; empty when none are published. */
 export async function getEspoirMatches(): Promise<Match[]> {
-  // Not requested: the reserve team's games would use the monthly quota (lib/stats-api.ts)
+  // Goal API has no Wydad Espoir (U25) team
   return [];
 }

@@ -32,7 +32,7 @@ import { MatchAutoRefresh } from '@/components/matches/MatchAutoRefresh';
 
 /**
  * Rendered on first visit, then cached, instead of at build time: prerendering every page would
- * exceed TheStatsAPI's 12 requests/minute and bake demo data into them.
+ * use Goal API's daily quota and bake demo data into them.
  */
 export function generateStaticParams() {
   return [];
@@ -72,7 +72,7 @@ export default async function MatchDetailPage({
   const summary = buildMatchSummary(match);
   // Hand-entered scorers/venue when the source has none
   const note = await getMatchNote(match.id);
-  // Officials entered by hand win; otherwise the referee published by TheStatsAPI
+  // Officials entered by hand win; otherwise the referee published by Goal API
   const referee = note?.officials ? null : await fetchMatchReferee(match.id);
   if (note?.goals?.length) {
     summary.goals = note.goals.map((g) => ({ side: g.side, player: g.player, count: 1, assists: [], minute: g.minute, penalty: g.penalty }));

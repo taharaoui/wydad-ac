@@ -1,10 +1,10 @@
 /**
  * Club identity helpers shared by server and client code.
- * Crest files live in public/clubs/{team_id}.svg (or .png), named by TheStatsAPI team id.
+ * Crest files live in public/clubs/{team_id}.svg (or .png), named by the site's club id (tm_…; Goal API ids are translated to it in lib/goal-api).
  */
 
 /** Wydad's live API id, plus the id used in mock data. */
-/** The first team's TheStatsAPI id: crests and "is it Wydad" checks use it for every sport */
+/** The first team's site id: crests and "is it Wydad" checks use it for every sport */
 export const WYDAD_TEAM_ID = 'tm_805667';
 const WYDAD_IDS = new Set([WYDAD_TEAM_ID, 'wydad', 'tm_83439338']);
 
@@ -84,7 +84,7 @@ export function clubCrestUrl(teamId: string, teamName?: string): string | undefi
 /** The Botola Pro's full logo in colour (emblem and name), as supplied; viewBox 13.04 × 17.33 */
 export const BOTOLA_LOGO = { src: '/competitions/botola-pro.svg', width: 1304, height: 1733 };
 
-/** Botola Pro competition ids: TheStatsAPI's, and the one used by the demo data */
+/** Botola Pro competition ids: the site's (lib/goal-api maps Goal API's league to it), and the demo data's */
 const BOTOLA_IDS = new Set(['comp_30610', 'botola-pro']);
 
 /** True for the Botola Pro, whatever the source names it ("Botola Pro Inwi", "البطولة الاحترافية", …) */
@@ -96,7 +96,7 @@ export function isBotola(competition: { id: string; name: string; short_name?: s
 }
 
 /**
- * The club is always "Wydad Athletic Club", never "Wydad Casablanca" (as TheStatsAPI names it).
+ * The club is always "Wydad Athletic Club", never "Wydad Casablanca" (as data feeds name it).
  * Applied to every outside text: API responses, YouTube titles, Instagram captions.
  */
 export function clubName(text: string): string {

@@ -15,7 +15,7 @@ Ce document décrit comment le contenu du site est stocké dans Supabase, commen
 
 ### Ce qui reste hors de Supabase, volontairement
 
-- **Football de l'équipe première** (matchs, résultats, classement, effectif de Botola). Ces données viennent en direct de TheStatsAPI. Les copier créerait deux sources contradictoires. L'admin peut seulement les compléter :
+- **Football de l'équipe première** (matchs, résultats, classement, effectif de Botola). Ces données viennent en direct de Goal API. Les copier créerait deux sources contradictoires. L'admin peut seulement les compléter :
   - `match_notes` : arbitres, buteurs manquants, lieu, résumé vidéo ;
   - `players.external_id` : remplacer la photo d'un joueur.
 - **Flux externes** : vidéos YouTube, posts Instagram, catalogue de la boutique et billetterie. Ils sont lus en direct sur les sources officielles.
@@ -31,7 +31,7 @@ Ce document décrit comment le contenu du site est stocké dans Supabase, commen
 | À la une des sections | `section_highlights` | Pages Natation, Boxe, Escrime, Handball, Féminines, School, Basket |
 | Bandeau d'annonce | `announcements` | Bandeau en haut du site, affiché pendant ses dates |
 | Staff | `staff_members` | `/team/staff`, l'entraîneur principal étant mis en avant |
-| Joueurs | `players` | Photos des joueurs TheStatsAPI ; effectifs hors Botola |
+| Joueurs | `players` | Photos des joueurs du flux Goal API ; effectifs hors Botola |
 | Matchs (hors Botola) | `matches`, `competitions`, `teams` | Basket : calendrier de l'accueil et page Basket, avec la billetterie (guide : `docs/BASKETBALL.md`) |
 | Classements (hors Botola) | `standings` | Classement du basket (`/basketball/standings`) |
 | Notes de match | `match_notes` | Centre de match : arbitres, buteurs, lieu, résumé |
