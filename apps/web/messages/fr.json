@@ -80,6 +80,8 @@
     },
     "stat": {
       "ball_possession": "Possession",
+      "attacks": "Attaques",
+      "dangerous_attacks": "Attaques dangereuses",
       "expected_goals": "Buts attendus (xG)",
       "big_chances": "Grosses occasions",
       "total_shots": "Tirs",

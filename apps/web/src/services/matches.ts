@@ -5,6 +5,7 @@ import { completeSeason, getSeasonComplement } from '@/lib/botola-season';
 import { currentMatchId } from '@/lib/legacy-match-ids';
 import {
   IS_MOCK,
+  fetchMatchCentre,
   fetchSeasonMatches,
   getCurrentSeasonId,
   fetchStandings as apiFetchStandings,
@@ -133,6 +134,61 @@ export async function getStandings(): Promise<StandingRow[]> {
     console.warn('[matches] standings unavailable:', err instanceof Error ? err.message : err);
     return [];
   }
+}
+
+// ── Match centre ──
+
+const HOUR = 3_600_000;
+
+/**
+ * How long a match centre's Goal API answers are kept, or null when they aren't worth a request:
+ * 10 minutes in the two hours before kick-off (lineups come out), 2 minutes while the game is
+ * played, an hour for two days after (the feed completes its data), then a week.
+ */
+export function matchCentreTtl(m: Pick<Match, 'kickoff' | 'status'>, now = Date.now()): number | null {
+  const ko = Date.parse(m.kickoff);
+  if (m.status === 'postponed' || m.status === 'cancelled') return null;
+  if (m.status === 'live' || (now >= ko && now < ko + 2.5 * HOUR)) return 120;
+  if (m.status === 'finished' || now >= ko) return now - ko < 48 * HOUR ? 3600 : 7 * 86400;
+  return ko - now <= 2 * HOUR ? 600 : null;
+}
+
+export interface MatchCentreData {
+  match: Match;
+  referee: string | null;
+  /** Lineup player id → photo published by the feed */
+  photos: Record<string, string>;
+}
+
+/**
+ * A game of the season with its match centre: events, statistics and lineups from Goal API, and
+ * the live score when it is fresher than the season list's. The game alone when the feed has
+ * nothing (yet) or can't be reached.
+ */
+export async function getMatchCentre(requestedId: string): Promise<MatchCentreData | null> {
+  const match = await getMatchById(requestedId);
+  if (!match) return null;
+  const ttl = IS_MOCK ? null : matchCentreTtl(match);
+  const centre = ttl == null ? null : await fetchMatchCentre(match.id, ttl).catch(() => null);
+  if (!centre) return { match, referee: null, photos: {} };
+  const live = centre.match;
+  return {
+    match: {
+      ...match,
+      // The fixture is read more often than the season list during a game
+      status: live.status,
+      score_home: live.score_home ?? match.score_home,
+      score_away: live.score_away ?? match.score_away,
+      minute: live.minute,
+      venue: match.venue ?? live.venue,
+      events: centre.events.length ? centre.events : undefined,
+      stats: centre.stats ?? undefined,
+      home_lineup: centre.home_lineup ?? undefined,
+      away_lineup: centre.away_lineup ?? undefined,
+    },
+    referee: centre.referee,
+    photos: centre.photos,
+  };
 }
 
 // ── Match context: form + head-to-head ──

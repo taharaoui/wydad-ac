@@ -80,6 +80,8 @@
     },
     "stat": {
       "ball_possession": "Ball possession",
+      "attacks": "Attacks",
+      "dangerous_attacks": "Dangerous attacks",
       "expected_goals": "Expected goals (xG)",
       "big_chances": "Big chances",
       "total_shots": "Total shots",

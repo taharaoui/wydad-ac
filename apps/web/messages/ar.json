@@ -80,6 +80,8 @@
     },
     "stat": {
       "ball_possession": "الاستحواذ",
+      "attacks": "الهجمات",
+      "dangerous_attacks": "الهجمات الخطيرة",
       "expected_goals": "الأهداف المتوقعة (xG)",
       "big_chances": "فرص محققة",
       "total_shots": "مجموع التسديدات",

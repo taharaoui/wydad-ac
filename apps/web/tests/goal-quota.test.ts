@@ -11,8 +11,9 @@ test("Wydad's season fixtures and the Botola table are refreshed every 10 minute
   assert.equal(quotaPolicy(`/leagues/${BOTOLA}/standings`), 600);
 });
 
-test("a fixture's details are kept 6 hours, the league's a day", () => {
-  assert.equal(quotaPolicy('/fixtures/cmvgff319ojujnv07n48jhibs'), 6 * 3600);
+test("a fixture's details and lineups may be read for a match centre; the league is kept a day", () => {
+  assert.equal(quotaPolicy('/fixtures/cmvgff319ojujnv07n48jhibs'), 600);
+  assert.equal(quotaPolicy('/fixtures/cmvgff319ojujnv07n48jhibs/lineups'), 600);
   assert.equal(quotaPolicy(`/leagues/${BOTOLA}`), 86400);
 });
 
@@ -21,7 +22,8 @@ test('nothing else is requested', () => {
     `/teams/${WYDAD}/fixtures?limit=100&offset=0`,
     '/teams/cmr7djfq91kufrx06cbhe6u2r/fixtures?from=2026-07-01&to=2027-06-30&limit=100&offset=0',
     '/fixtures/cmvgff319ojujnv07n48jhibs/statistics',
-    '/fixtures/cmvgff319ojujnv07n48jhibs/lineups',
+    '/fixtures/cmvgff319ojujnv07n48jhibs/videos',
+    '/fixtures/mt_468151508',
     '/leagues/other/standings',
     `/teams/${WYDAD}/players`,
   ]) {

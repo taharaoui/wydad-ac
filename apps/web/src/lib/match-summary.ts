@@ -1,9 +1,8 @@
 import type { Lineup, LineupPlayer, Match } from '@/types';
 
 /**
- * Key events rebuilt from per-player match stats. The data feed gives no timeline for Botola,
- * so goals and cards come without a minute; substitution minutes are the replaced
- * player's minutes on the pitch (approximate).
+ * Key events of a match: from its timeline when the feed has one (Goal API: goals, cards and
+ * substitutions with their minute), else rebuilt from per-player match stats (no minutes).
  */
 export type Side = 'home' | 'away';
 
@@ -24,7 +23,27 @@ function sidePlayers(match: Match): [Side, LineupPlayer[]][] {
   ];
 }
 
+function fromEvents(match: Match): MatchSummary {
+  const side = (teamId: string): Side => (teamId === match.home_team.id ? 'home' : 'away');
+  const summary: MatchSummary = { goals: [], cards: [], subs: [] };
+  for (const e of match.events ?? []) {
+    if (e.type === 'goal' || e.type === 'penalty_scored' || e.type === 'own_goal') {
+      summary.goals.push({ side: side(e.team_id), player: e.player_name, count: 1, assists: e.assist_name ? [e.assist_name] : [], minute: e.minute, penalty: e.type === 'penalty_scored' });
+    } else if (e.type === 'yellow_card' || e.type === 'red_card') {
+      // A second yellow comes with its red: the red alone is kept
+      const color = e.type === 'red_card' ? 'red' : 'yellow';
+      const i = summary.cards.findIndex((c) => c.player === e.player_name && c.side === side(e.team_id));
+      if (i < 0) summary.cards.push({ side: side(e.team_id), player: e.player_name, color });
+      else if (color === 'red') summary.cards[i].color = 'red';
+    } else if (e.type === 'substitution') {
+      summary.subs.push({ side: side(e.team_id), playerIn: e.player_name, playerOut: e.assist_name, minute: e.minute });
+    }
+  }
+  return summary;
+}
+
 export function buildMatchSummary(match: Match): MatchSummary {
+  if (match.events?.length) return fromEvents(match);
   const summary: MatchSummary = { goals: [], cards: [], subs: [] };
 
   for (const [side, players] of sidePlayers(match)) {

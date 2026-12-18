@@ -1,17 +1,20 @@
 import { clubCrestUrl, clubName, isWydad } from '@/lib/clubs';
+import type { Lineup, LineupPlayer, MatchEvent, MatchStats, Position, StatRow } from '@/types';
 
 /**
  * Goal API client (https://api.goal-api.com/v1), the site's only football data source, configured by
  * GOAL_API_KEY alone. Without the key the site shows its demo data.
  *
  * The plan allows 1,000 requests a DAY (x-ratelimit-type: DAILY) for the whole site, local servers
- * and builds included. Only four kinds of request go out, each cached and shared by every page:
+ * and builds included. Only five kinds of request go out, each cached and shared by every page:
  *   - Wydad's fixtures of the current Botola season (one list): every 10 minutes
  *   - the Botola table: every 10 minutes
- *   - one fixture's details (its referee), for a match page: every 6 hours
  *   - the league's details (its current season): every day
- * About 300 requests a day. Anything else is never requested: pages show what the season list
- * carries. Before adding a request here, count it against the day.
+ *   - for a match centre, one fixture's details (events, cards, substitutions, statistics,
+ *     referee) and its lineups, kept by how the game stands (services/matches matchCentreTtl):
+ *     2 minutes while it is played, a week once it is long over, never asked days ahead
+ * About 300 requests a day, ~100 more on a match day. Anything else is never requested. Before
+ * adding a request here, count it against the day.
  *
  * Team ids are translated to the ids the site already uses for its clubs (crest files, aliases,
  * the admin's crest ids), so nothing downstream depends on the provider.
@@ -58,14 +61,15 @@ export function isWydadTeam(teamId: string): boolean {
 // ── Fetching, within the daily quota ──
 
 const TEN_MINUTES = 600;
-const SIX_HOURS = 6 * 3600;
 const DAY = 86400;
+/** A match centre's answers are kept at least this long, whatever the caller asks */
+export const MIN_MATCH_TTL = 120;
 
-/** How long a request's answer is kept, or null when it must not be sent */
+/** How long a request's answer is kept by default, or null when it must not be sent */
 export function quotaPolicy(path: string): number | null {
   if (path.startsWith(`/teams/${WYDAD_GOAL_ID}/fixtures?`) && path.includes('from=') && path.includes('to=')) return TEN_MINUTES;
   if (path === `/leagues/${BOTOLA_LEAGUE_ID}/standings`) return TEN_MINUTES;
-  if (/^\/fixtures\/[a-z0-9]{20,32}$/.test(path)) return SIX_HOURS;
+  if (/^\/fixtures\/[a-z0-9]{20,32}(\/lineups)?$/.test(path)) return TEN_MINUTES;
   if (path === `/leagues/${BOTOLA_LEAGUE_ID}`) return DAY;
   return null;
 }
@@ -77,11 +81,12 @@ class ApiError extends Error {
   }
 }
 
-async function goal<T>(path: string): Promise<T> {
+async function goal<T>(path: string, ttl?: number): Promise<T> {
   if (!API_KEY) throw new ApiError('GOAL_API_KEY is not set');
-  const revalidate = quotaPolicy(path);
+  const policy = quotaPolicy(path);
   // Callers fall back to what they already have (the season snapshot, or nothing)
-  if (revalidate === null) throw new ApiError(`Not requested, to stay within the daily quota: ${path}`);
+  if (policy === null) throw new ApiError(`Not requested, to stay within the daily quota: ${path}`);
+  const revalidate = ttl == null ? policy : Math.max(MIN_MATCH_TTL, ttl);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -216,15 +221,265 @@ export async function fetchSeasonMatches(seasonId: string): Promise<MappedMatch[
     .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
 }
 
-/** Referee as published with the fixture (e.g. "H. Temsamani"), else null */
-export async function fetchMatchReferee(matchId: string): Promise<string | null> {
-  if (IS_MOCK || !/^[a-z0-9]{20,32}$/.test(matchId)) return null;
-  try {
-    const res = await goal<{ data: GoalFixture }>(`/fixtures/${matchId}`);
-    return res.data.matchReferee?.trim() || null;
-  } catch {
-    return null;
+// ── Match centre ──
+
+interface GoalEvent {
+  id: string;
+  time: string;
+  type: string;
+  homeScorer: string | null;
+  homeScorerId?: string | null;
+  awayScorer: string | null;
+  awayScorerId?: string | null;
+  homeAssist?: string | null;
+  homeAssistId?: string | null;
+  awayAssist?: string | null;
+  awayAssistId?: string | null;
+  info: string | null;
+}
+interface GoalCard {
+  id?: string;
+  time: string;
+  card: string;
+  homeFault: string | null;
+  homePlayerId?: string | null;
+  awayFault: string | null;
+  awayPlayerId?: string | null;
+}
+interface GoalSub {
+  id: string;
+  time: string;
+  /** "player off | player on" */
+  substitution: string;
+  substitutionPlayerId?: string | null;
+  team: 'home' | 'away';
+}
+interface GoalStat {
+  type: string;
+  home: string;
+  away: string;
+  half?: string;
+}
+interface GoalFixtureDetail extends GoalFixture {
+  homeTeamSystem: string | null;
+  awayTeamSystem: string | null;
+  events?: GoalEvent[];
+  cards?: GoalCard[];
+  substitutions?: GoalSub[];
+  statistics?: GoalStat[];
+}
+interface GoalLineupPlayer {
+  playerId: string | null;
+  playerKey: string | null;
+  lineupPlayer: string;
+  lineupNumber: string;
+  lineupPosition: string;
+  playerPosition?: string | null;
+  playerImage?: string | null;
+}
+interface GoalLineupSide {
+  startingLineups: GoalLineupPlayer[];
+  substitutes?: GoalLineupPlayer[];
+}
+
+export interface MatchCentre {
+  /** The fixture as it stands (live score and minute) */
+  match: MappedMatch;
+  referee: string | null;
+  events: MatchEvent[];
+  stats: MatchStats | null;
+  home_lineup: Lineup | null;
+  away_lineup: Lineup | null;
+  /** Lineup player id → photo published by Goal API */
+  photos: Record<string, string>;
+}
+
+/** "45+4" → minute 45, added 4 */
+function minuteOf(time: string): { minute: number; added_time?: number } {
+  const [m, plus] = String(time).split('+').map((x) => parseInt(x, 10));
+  return { minute: Number.isFinite(m) ? m : 0, added_time: Number.isFinite(plus) ? plus : undefined };
+}
+const byTime = (a: { minute: number; added_time?: number }, b: { minute: number; added_time?: number }) =>
+  a.minute - b.minute || (a.added_time ?? 0) - (b.added_time ?? 0);
+const pair = (v: string | null | undefined) => (v ?? '').split('|').map((x) => x.trim());
+
+/** Goals, cards and substitutions, in the order they happened; team ids are the site's */
+function mapEvents(f: GoalFixtureDetail, homeId: string, awayId: string): MatchEvent[] {
+  const events: MatchEvent[] = [];
+  for (const e of f.events ?? []) {
+    if (!/goal/i.test(e.type)) continue;
+    const home = !!e.homeScorer;
+    const info = (e.info ?? '').toLowerCase();
+    events.push({
+      id: e.id,
+      type: info.includes('own') ? 'own_goal' : info.includes('penalty') ? 'penalty_scored' : 'goal',
+      ...minuteOf(e.time),
+      player_name: (home ? e.homeScorer : e.awayScorer) ?? '',
+      assist_name: (home ? e.homeAssist : e.awayAssist) || undefined,
+      team_id: home ? homeId : awayId,
+    });
   }
+  (f.cards ?? []).forEach((c, i) => {
+    const home = !!c.homeFault;
+    events.push({
+      id: c.id ?? `card-${i}`,
+      type: /red/i.test(c.card) ? 'red_card' : 'yellow_card',
+      ...minuteOf(c.time),
+      player_name: (home ? c.homeFault : c.awayFault) ?? '',
+      team_id: home ? homeId : awayId,
+    });
+  });
+  for (const s of f.substitutions ?? []) {
+    const [out, on] = pair(s.substitution);
+    events.push({ id: s.id, type: 'substitution', ...minuteOf(s.time), player_name: on ?? '', assist_name: out || undefined, team_id: s.team === 'home' ? homeId : awayId });
+  }
+  return events.sort(byTime);
+}
+
+/** Goal API stat names → the site's stat keys and groups (lib/i18n matches.stat.*) */
+const STATS: Record<string, { key: string; group: 'overview' | 'shots' | 'attack' | 'defending' }> = {
+  'Ball Possession': { key: 'ball_possession', group: 'overview' },
+  Corners: { key: 'corner_kicks', group: 'overview' },
+  'Yellow Cards': { key: 'yellow_cards', group: 'overview' },
+  'Red Cards': { key: 'red_cards', group: 'overview' },
+  'Shots Total': { key: 'total_shots', group: 'shots' },
+  'On Target': { key: 'shots_on_target', group: 'shots' },
+  'Off Target': { key: 'shots_off_target', group: 'shots' },
+  'Shots Blocked': { key: 'blocked_shots', group: 'shots' },
+  'Shots Inside Box': { key: 'shots_inside_box', group: 'shots' },
+  Attacks: { key: 'attacks', group: 'attack' },
+  'Dangerous Attacks': { key: 'dangerous_attacks', group: 'attack' },
+  'Free Kick': { key: 'free_kicks', group: 'attack' },
+  Offsides: { key: 'offsides', group: 'attack' },
+  'Throw In': { key: 'throw_ins', group: 'attack' },
+  Fouls: { key: 'fouls', group: 'defending' },
+  'Goal Kick': { key: 'goal_kicks', group: 'defending' },
+};
+/** Counts the feed leaves at 0-0 when it doesn't record them */
+const UNRECORDED_AT_ZERO = new Set(['free_kicks', 'throw_ins', 'goal_kicks', 'offsides', 'fouls']);
+
+function mapStats(rows: GoalStat[]): MatchStats | null {
+  const groups = new Map<string, StatRow[]>();
+  const seen = new Set<string>();
+  for (const s of rows) {
+    if (s.half && s.half !== 'full') continue;
+    const def = STATS[s.type];
+    const home = parseFloat(String(s.home).replace('%', ''));
+    const away = parseFloat(String(s.away).replace('%', ''));
+    // Unknown, empty and repeated rows ("Ball Possession" comes twice, the second empty)
+    if (!def || !Number.isFinite(home) || !Number.isFinite(away) || seen.has(def.key)) continue;
+    if (home === 0 && away === 0 && UNRECORDED_AT_ZERO.has(def.key)) continue;
+    seen.add(def.key);
+    groups.set(def.group, [...(groups.get(def.group) ?? []), { key: def.key, home, away, unit: def.key === 'ball_possession' ? 'percent' : 'count' }]);
+  }
+  const list = ['overview', 'shots', 'attack', 'defending'].filter((g) => groups.has(g)).map((g) => ({ key: g, rows: groups.get(g)! }));
+  return list.length ? { groups: list } : null;
+}
+
+const POSITION: Record<string, Position> = { goalkeepers: 'goalkeeper', defenders: 'defender', midfielders: 'midfielder', forwards: 'forward' };
+
+/** Position from the player's role, else from his slot in the formation (1 = keeper) */
+export function positionOf(role: string | null | undefined, slot: number, formation: string): Position {
+  const known = POSITION[(role ?? '').toLowerCase()];
+  if (known) return known;
+  if (!Number.isFinite(slot)) return 'midfielder';
+  if (slot === 1) return 'goalkeeper';
+  const lines = formation.split('-').map(Number).filter((n) => n > 0);
+  if (lines.length < 2) return slot <= 5 ? 'defender' : slot <= 9 ? 'midfielder' : 'forward';
+  let edge = 1;
+  for (let i = 0; i < lines.length; i++) {
+    edge += lines[i];
+    if (slot <= edge) return i === 0 ? 'defender' : i === lines.length - 1 ? 'forward' : 'midfielder';
+  }
+  return 'forward';
+}
+
+/** Initial and surname, as the feed writes players in events ("O. Zemraoui") */
+function shortName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? parts.slice(1).join(' ') : name;
+}
+
+/**
+ * One side's lineup, with what the events say of each player: goals, assists, cards, and when he
+ * came on or off. Players are matched by Goal API's player key, which events, cards and
+ * substitutions carry too.
+ */
+function mapLineup(side: GoalLineupSide, formation: string, f: GoalFixtureDetail, which: 'home' | 'away', photos: Record<string, string>): Lineup {
+  const id = (p: GoalLineupPlayer) => p.playerKey ?? p.playerId ?? p.lineupPlayer;
+  const stats = new Map<string, Record<string, number>>();
+  const add = (key: string | null | undefined, stat: string) => {
+    if (!key) return;
+    const s = stats.get(key) ?? {};
+    s[stat] = (s[stat] ?? 0) + 1;
+    stats.set(key, s);
+  };
+  for (const e of f.events ?? []) {
+    if (!/goal/i.test(e.type) || /own/i.test(e.info ?? '')) continue;
+    add(which === 'home' ? e.homeScorerId : e.awayScorerId, 'goals');
+    add(which === 'home' ? e.homeAssistId : e.awayAssistId, 'assists');
+  }
+  for (const c of f.cards ?? []) add(which === 'home' ? c.homePlayerId : c.awayPlayerId, /red/i.test(c.card) ? 'red_cards' : 'yellow_cards');
+  const off = new Map<string, number>();
+  const on = new Map<string, { minute: number; replaced: string }>();
+  for (const s of f.substitutions ?? []) {
+    if (s.team !== which) continue;
+    const [outKey, inKey] = pair(s.substitutionPlayerId);
+    const { minute } = minuteOf(s.time);
+    if (outKey) off.set(outKey, minute);
+    if (inKey) on.set(inKey, { minute, replaced: outKey });
+  }
+  const finished = /FINISHED/i.test(f.matchStatus);
+  const player = (p: GoalLineupPlayer, starter: boolean): LineupPlayer => {
+    const key = id(p);
+    if (p.playerImage) photos[key] = p.playerImage;
+    const out = off.get(key);
+    const came = on.get(key);
+    const s = stats.get(key);
+    return {
+      id: key,
+      name: p.lineupPlayer,
+      short_name: shortName(p.lineupPlayer),
+      number: num(p.lineupNumber) ?? 0,
+      position: positionOf(p.playerPosition, parseInt(p.lineupPosition, 10), formation),
+      is_starter: starter,
+      substituted_out: out,
+      substituted_in: came?.minute,
+      replaced_player_id: came?.replaced || undefined,
+      // Only once the game is over: while it is played, minutes would be out of date
+      minutes: finished ? (starter ? out ?? 90 : came ? Math.max(1, 90 - came.minute) : 0) : undefined,
+      stats: s,
+    };
+  };
+  return {
+    formation,
+    players: [...side.startingLineups.map((p) => player(p, true)), ...(side.substitutes ?? []).map((p) => player(p, false))],
+  };
+}
+
+/**
+ * A match centre: the fixture's details and lineups, two requests kept `ttl` seconds (at least
+ * MIN_MATCH_TTL). Null when the fixture can't be read; lineups null until they are published.
+ */
+export async function fetchMatchCentre(matchId: string, ttl: number): Promise<MatchCentre | null> {
+  if (IS_MOCK || !/^[a-z0-9]{20,32}$/.test(matchId)) return null;
+  const [detail, lineups] = await Promise.all([
+    goal<{ data: GoalFixtureDetail }>(`/fixtures/${matchId}`, ttl).then((r) => r.data).catch(() => null),
+    goal<{ data: { home?: GoalLineupSide; away?: GoalLineupSide } }>(`/fixtures/${matchId}/lineups`, ttl).then((r) => r.data).catch(() => null),
+  ]);
+  if (!detail) return null;
+  const match = mapFixture(detail);
+  const photos: Record<string, string> = {};
+  const both = lineups?.home?.startingLineups?.length && lineups.away?.startingLineups?.length;
+  return {
+    match,
+    referee: detail.matchReferee?.trim() || null,
+    events: mapEvents(detail, match.home_team.id, match.away_team.id),
+    stats: mapStats(detail.statistics ?? []),
+    home_lineup: both ? mapLineup(lineups!.home!, detail.homeTeamSystem ?? '', detail, 'home', photos) : null,
+    away_lineup: both ? mapLineup(lineups!.away!, detail.awayTeamSystem ?? '', detail, 'away', photos) : null,
+    photos,
+  };
 }
 
 // ── Standings ──
