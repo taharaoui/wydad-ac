@@ -30,6 +30,34 @@ const fromTrophies = (list: Trophy[], scope: Entry['scope'], lang: Lang): Entry[
 /** Most titles first; the club's own order for ties */
 const byTitles = (a: Entry, b: Entry) => b.seasons.length - a.seasons.length;
 
+function basketballEntries(lang: Lang): Entry[] {
+  return [...fromTrophies(BASKETBALL_NATIONAL, 'national', lang), ...fromTrophies(BASKETBALL_INTERNATIONAL, 'international', lang)].sort(byTitles);
+}
+
+async function Panel({ entries, lang }: { entries: Entry[]; lang: Lang }) {
+  const t = await getTranslations({ locale: lang, namespace: 'museum' });
+  const total = entries.reduce((n, e) => n + e.seasons.length, 0);
+  const first = Math.min(...entries.flatMap((e) => e.seasons.map(seasonYear)));
+  return (
+    <div>
+      <p className="text-sm font-medium text-fg-secondary">{t('page_total', { count: total, n: String(total), first: String(first) })}</p>
+      <ul className="mt-6 space-y-5 sm:space-y-6">
+        {entries.map((e) => (
+          <Card key={e.id} entry={e} lang={lang} titles={t('titles', { count: e.seasons.length })} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Wydad Basketball's honours, the trophies of the home shelf's Basket-ball tab: the same cards as
+ * the palmarès page's basketball tab, for the basketball section's own Palmarès page
+ */
+export function BasketballHonours({ lang }: { lang: Lang }) {
+  return <Panel entries={basketballEntries(lang)} lang={lang} />;
+}
+
 /**
  * The club's honours, one card per competition: the trophy, how many times it was won, and every
  * season, with a photograph of the team holding it when the club has one. Football and basketball
@@ -47,22 +75,7 @@ export async function HonoursPage({ lang }: { lang: Lang }) {
     pennant: h.pennant,
     photo: PHOTOS[h.id],
   })).sort(byTitles);
-  const basketball = [...fromTrophies(BASKETBALL_NATIONAL, 'national', lang), ...fromTrophies(BASKETBALL_INTERNATIONAL, 'international', lang)].sort(byTitles);
-
-  const panel = (entries: Entry[]) => {
-    const total = entries.reduce((n, e) => n + e.seasons.length, 0);
-    const first = Math.min(...entries.flatMap((e) => e.seasons.map(seasonYear)));
-    return (
-      <div>
-        <p className="text-sm font-medium text-fg-secondary">{t('page_total', { count: total, n: String(total), first: String(first) })}</p>
-        <ul className="mt-6 space-y-5 sm:space-y-6">
-          {entries.map((e) => (
-            <Card key={e.id} entry={e} lang={lang} titles={t('titles', { count: e.seasons.length })} />
-          ))}
-        </ul>
-      </div>
-    );
-  };
+  const panel = (entries: Entry[]) => <Panel entries={entries} lang={lang} />;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:px-8">
@@ -74,7 +87,7 @@ export async function HonoursPage({ lang }: { lang: Lang }) {
           defaultKey="football"
           panels={[
             { key: 'football', label: t('home_football'), content: panel(football) },
-            { key: 'basket', label: t('home_basket'), content: panel(basketball) },
+            { key: 'basket', label: t('home_basket'), content: panel(basketballEntries(lang)) },
           ]}
         />
       </div>

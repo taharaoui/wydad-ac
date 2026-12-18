@@ -25,6 +25,10 @@ export const isDislog = (competition: Pick<Match['competition'], 'id'>) => compe
 export const BASKETBALL_TICKETS: Record<string, string> = {};
 
 const WAC = { id: 'tm_805667', name: 'Wydad AC', short_name: 'WAC' };
+const MAS = { id: 'tm_446779', name: 'MAS Fès', short_name: 'MAS' };
+/** Sofascore lists it as "Rabat" */
+const FAR = { id: 'tm_029484', name: 'AS FAR', short_name: 'ASFAR' };
+const CODM = { id: 'tm_446704', name: 'CODM Meknès', short_name: 'CODM' };
 const CLUB = {
   fus: { id: 'tm_337870', name: 'FUS Rabat', short_name: 'FUS' },
   ass: { id: 'bb-as-sale', name: 'AS Salé', short_name: 'ASS' },
@@ -54,8 +58,8 @@ const result = (id: string, kickoff: string, home: Match['home_team'], away: Mat
   ...extra,
 });
 
-// Wydad's 2026-27 results, from Sofascore (Division Excellence 26/27) on 30 Nov 2026, home team first;
-// matchdays from the club's season programme
+// Wydad's 2026-27 results, from Sofascore (Division Excellence 26/27) on 30 Nov and 17 Dec 2026, home
+// team first; matchdays from the club's season programme
 export const BASKETBALL_FIXTURES: Match[] = [
   result('bb-wac-ase-2026-10-11', '2026-10-11T12:00:00Z', WAC, CLUB.ase, [94, 48], { matchday: 1 }),
   result('bb-rsb-wac-2026-10-18', '2026-10-18T12:00:00Z', CLUB.rsb, WAC, [56, 66], { matchday: 2 }),
@@ -67,11 +71,9 @@ export const BASKETBALL_FIXTURES: Match[] = [
   result('bb-kacm-wac-2026-11-23', '2026-11-23T12:00:00Z', CLUB.kacm, WAC, [63, 74], { matchday: 7 }),
   // Club and webook graphics: Monday 30 Nov, 19:00, Salle Complexe Sportif Med V
   result('bb-wac-ass-2026-11-30', '2026-11-30T19:00:00Z', WAC, CLUB.ass, [76, 53], { matchday: 8, venue: HOME_VENUE }),
+  result('bb-far-wac-2026-12-09', '2026-12-09T12:00:00Z', FAR, WAC, [51, 64], { matchday: 9 }),
+  result('bb-wac-codm-2026-12-14', '2026-12-14T12:00:00Z', WAC, CODM, [76, 51], { matchday: 10 }),
 ];
-
-const MAS = { id: 'tm_446779', name: 'MAS Fès', short_name: 'MAS' };
-const FAR = { id: 'tm_029484', name: 'AS FAR', short_name: 'ASFAR' };
-const CODM = { id: 'tm_446704', name: 'CODM Meknès', short_name: 'CODM' };
 
 /**
  * Wydad's 2026-27 league programme, from the club's poster "Championnat national – Programme saison
@@ -166,7 +168,7 @@ export interface BasketballStandingRow {
   points: number;
 }
 
-// Sofascore, Division Excellence 26/27, 30 Nov 2026 (after Wydad 76-53 AS Salé). Clubs without a
+// Sofascore, Division Excellence 26/27, 17 Dec 2026 (after Wydad 76-51 CODM, matchday 10). Clubs without a
 // football id get a bb- id and show their initials.
 const standing = (position: number, team: BasketballStandingRow['team'], won: number, lost: number, point_diff: number): BasketballStandingRow => ({
   position,
@@ -179,18 +181,18 @@ const standing = (position: number, team: BasketballStandingRow['team'], won: nu
 });
 
 export const BASKETBALL_STANDINGS: BasketballStandingRow[] = [
-  standing(1, WAC, 8, 0, 191),
-  standing(2, MAS, 7, 1, 214),
-  standing(3, CLUB.fus, 6, 1, 197),
-  standing(4, CLUB.ass, 5, 3, 11),
-  standing(5, CLUB.irt, 5, 3, -91),
-  standing(6, CLUB.kacm, 4, 4, 13),
-  standing(7, CLUB.asc, 3, 5, -55),
-  standing(8, FAR, 3, 4, 32),
-  standing(9, CODM, 2, 6, -90),
-  standing(10, CLUB.rsb, 2, 6, -74),
-  standing(11, CLUB.ase, 2, 6, -94),
-  standing(12, CLUB.mtb, 0, 8, -254),
+  standing(1, WAC, 10, 0, 229),
+  standing(2, CLUB.fus, 9, 1, 228),
+  standing(3, MAS, 8, 2, 230),
+  standing(4, CLUB.ass, 7, 3, 24),
+  standing(5, CLUB.irt, 6, 4, -87),
+  standing(6, CLUB.kacm, 5, 5, 6),
+  standing(7, CLUB.asc, 4, 6, -47),
+  standing(8, FAR, 4, 6, 26),
+  standing(9, CLUB.rsb, 3, 7, -83),
+  standing(10, CODM, 2, 8, -139),
+  standing(11, CLUB.ase, 2, 8, -112),
+  standing(12, CLUB.mtb, 0, 10, -275),
 ];
 
 /** Points difference of a standings row: the one entered, else scored − conceded when both are known */
@@ -205,16 +207,3 @@ export function formatDiff(diff: number | null): string {
   if (diff == null) return '—';
   return diff > 0 ? `+${diff}` : String(diff);
 }
-
-export interface BasketballTrophy {
-  name: { ar: string; fr: string; en: string };
-  years: string[];
-  /** Number of titles when the seasons aren't listed */
-  count?: number;
-}
-
-/** As given by the club; the seasons of each title aren't listed yet */
-export const BASKETBALL_HONOURS: BasketballTrophy[] = [
-  { name: { fr: 'Botola Pro', en: 'Botola Pro', ar: 'البطولة الاحترافية' }, years: [], count: 10 },
-  { name: { fr: 'Coupe du Trône', en: 'Throne Cup', ar: 'كأس العرش' }, years: [], count: 4 },
-];
