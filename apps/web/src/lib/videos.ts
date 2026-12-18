@@ -88,7 +88,8 @@ export const WAC_CHANNEL_FEED = `https://www.youtube.com/feeds/videos.xml?channe
 export const YOUTUBE_TOPIC = `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${WAC_CHANNEL_ID}`;
 
 /**
- * Snapshot plus newer uploads from the channel RSS feed, newest first. The feed is re-read every
+ * Snapshot plus newer uploads from the channel RSS feed, newest first, Shorts left out (the home
+ * hero, Wydad TV and the news feed show videos only). The feed is re-read every
  * 10 minutes, and at once when YouTube notifies a new upload.
  */
 export async function getVideos(): Promise<Video[]> {
@@ -105,7 +106,9 @@ export async function getVideos(): Promise<Video[]> {
       if (id && count) views.set(id, Number(count));
       const title = entry.match(/<title>([^<]+)</)?.[1];
       const published = entry.match(/<published>([^<]+)</)?.[1];
-      if (!id || !title || !published || known.has(id) || /#shorts/i.test(title)) continue;
+      // Videos only: YouTube links a Short as /shorts/{id} in the feed (its title rarely says #shorts)
+      const short = /<link rel="alternate" href="[^"]*\/shorts\//.test(entry) || /#shorts/i.test(title ?? '');
+      if (!id || !title || !published || known.has(id) || short) continue;
       const clean = clubName(title).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
       fresh.push(withCategory({ id, title: clean, published_at: new Date(published).toISOString() }));
     }
