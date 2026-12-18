@@ -27,12 +27,15 @@ const POSITIONS: Position[] = ['goalkeeper', 'defender', 'midfielder', 'forward'
 type Filter = 'all' | Position;
 
 /** Name particles that belong to the family name: "Abderrazak El Wadi" → "El Wadi" */
+const SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii']);
 const PARTICLES = new Set(['el', 'al', 'ben', 'bel', 'ait', 'aït', 'ould', 'abou', 'bou', 'ibn', 'van', 'de', 'da', 'dos', 'du']);
 
 /** First name(s) and family name: "El Mehdi Benabid" → ["El Mehdi", "Benabid"], "Ayman El Wafi" → ["Ayman", "El Wafi"] */
-function splitName(name: string): [string, string] {
+export function splitName(name: string): [string, string] {
   const words = name.trim().split(/\s+/);
   let start = words.length - 1;
+  // "Fuller Jr": the suffix goes with the family name, which is then the whole name
+  if (start > 0 && SUFFIXES.has(words[start].toLowerCase().replace('.', ''))) start--;
   while (start > 1 && PARTICLES.has(words[start - 1].toLowerCase())) start--;
   return [words.slice(0, start).join(' '), words.slice(start).join(' ')];
 }

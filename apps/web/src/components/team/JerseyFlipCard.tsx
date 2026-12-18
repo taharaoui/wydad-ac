@@ -16,11 +16,37 @@ export interface JerseyCardPlayer {
   back?: { src: string; alt: string };
   /** Has a profile page at /team/{id} */
   profile?: boolean;
+  /** Position as shown, when it isn't one of football's (basketball) */
+  positionLabel?: string;
+  /**
+   * Lettering the site prints on a blank kit (basketball): the name and number on the back, the
+   * number on the front. Image models garble lettering, so it isn't baked into the mockups.
+   */
+  print?: { name: string; number: number | null };
 }
 
 const SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw';
 /** Soft floor shadow under the cut-out shirt (the mockups have a transparent background) */
 const SHIRT = 'object-contain [filter:drop-shadow(0_10px_8px_rgb(0_0_0/0.12))]';
+
+/**
+ * Name and number printed on a blank basketball kit, placed in fractions of the 4:5 mockup (the
+ * card has the same ratio, so they follow the shirt at every size). Measured on
+ * public/assets/jerseys/basketball-*.webp.
+ */
+function Print({ side, name, number }: { side: 'front' | 'back'; name: string; number: number | null }) {
+  const lettering = 'absolute inset-x-0 text-center font-condensed font-extrabold uppercase leading-none text-white [text-shadow:0_0.15cqw_0.3cqw_rgb(0_0_0/0.25)]';
+  return (
+    <span className="absolute inset-0 [container-type:size]" aria-hidden>
+      {side === 'back' && (
+        <span className={`${lettering} top-[17.5%] mx-auto max-w-[34%] truncate text-[4.6cqw] tracking-[0.06em]`}>{name}</span>
+      )}
+      {number != null && (
+        <span className={`${lettering} ${side === 'back' ? 'top-[23%] text-[27cqw]' : 'top-[31%] text-[15cqw]'} tracking-[-0.02em] [font-variant-numeric:lining-nums]`}>{number}</span>
+      )}
+    </span>
+  );
+}
 
 /** Neutral shirt with the number, for a player when the club's front mockup is missing */
 function ShirtPlaceholder({ number }: { number: number | null }) {
@@ -65,9 +91,10 @@ export function JerseyFlipCard({ player, front, selected, onToggle }: { player: 
   const fullName = `${player.firstName} ${player.lastName}`.trim();
   const turns = Boolean(front && player.back);
   const shown = front ?? player.back?.src;
-  const position = player.position && (
+  const positionText = player.positionLabel ?? (player.position ? tHeader(`pos_${player.position}`) : null);
+  const position = positionText && (
     <>
-      {tHeader(`pos_${player.position}`)}
+      {positionText}
       <span className="jfc-chevron inline-flex" aria-hidden>
         <svg viewBox="0 0 16 16" className="h-4 w-4 text-wydad-red rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 3.5 10.5 8 6 12.5" />
@@ -99,9 +126,11 @@ export function JerseyFlipCard({ player, front, selected, onToggle }: { player: 
             <span className="jfc-turn relative block h-full w-full">
               <span className="jfc-face jfc-front absolute inset-0">
                 <Image src={front!} alt="" fill sizes={SIZES} className={SHIRT} />
+                {player.print && <Print side="front" name={player.print.name} number={player.print.number} />}
               </span>
               <span className="jfc-face jfc-back absolute inset-0">
                 <Image src={player.back!.src} alt="" fill sizes={SIZES} className={SHIRT} />
+                {player.print && <Print side="back" name={player.print.name} number={player.print.number} />}
               </span>
             </span>
           </span>
